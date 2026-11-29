@@ -1,14 +1,14 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-11-24. Every script in this repo, one page per topic.*
+*Edition of 2026-11-28. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **594 scripts** in 9 chapters
-- **326** on the PC, **219** on the NUC, **27** on the Pi, **22** on the NAS
-- **296** have their own doc, **298** have only their header
+- **595 scripts** in 9 chapters
+- **327** on the PC, **219** on the NUC, **27** on the Pi, **22** on the NAS
+- **296** have their own doc, **299** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -22,7 +22,7 @@ How to read an entry: the first line is the script's own header line (the same l
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 31 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 89 scripts
-- [10 Workshop](#10-workshop): 71 scripts
+- [10 Workshop](#10-workshop): 72 scripts
 
 ---
 
@@ -4318,6 +4318,14 @@ Close finished to-do items: tick, add Done/Review lines, move the block to TODO-
 - **Where:** PC · **File:** `tools/close_items_20261118.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
 
+### `close_pc_ports.ps1`
+
+2026-11-28 (Jason: "close unused ports, I'll open them when needed").
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/close_pc_ports.ps1`
+- **Last changed:** 2026-11-28 · **Documented:** no
+
 ### `dedupe_media.py`
 
 set aside duplicate media files (2026-11-14, Claude, for Jason).
@@ -4804,7 +4812,7 @@ todo_next.py (T1017): print the ONE prompt that moves a to-do item to its next p
 
 - **Run:** `python3 ~/learning-src/todo_next.py T1012`
 - **Where:** PC · **File:** `tools/todo_next.py`
-- **Last changed:** 2026-11-22 · **Documented:** no
+- **Last changed:** 2026-11-27 · **Documented:** no
 
 ### `todo_renumber.py`
 

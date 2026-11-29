@@ -115,9 +115,18 @@ def prompt(p):
 
 
 def first_items():
-    """Open [first] items, then P1, in list order."""
+    """Open [first] items, then P1, then the rest of the '## Now' block, in list order.
+
+    OUTCOME 2026-11-27 autopilot (T1044 loose end): since the 11-26 layout every [first]/P1 item was in
+    autopilot-skip.txt, so 'first' printed 'no open item: first' on 11-26 and 11-27 and the run picked T1028
+    by hand from the Now block (HANDOFF section 0). Now-block items come last, in list order, skipping the
+    "Jason's checks" section (his own steps). Tested 11-27 on the live list: first --json -> T1030.
+    """
     allx = [i for i in sp.items() if not i["done"]]
-    return [i for i in allx if "[first]" in i["head"]] + [i for i in allx if "[P1]" in i["head"] and "[first]" not in i["head"]]
+    out = [i for i in allx if "[first]" in i["head"]] + [i for i in allx if "[P1]" in i["head"] and "[first]" not in i["head"]]
+    seen = {i["id"] for i in out}
+    out += [i for i in allx if i["comp"] == "Now" and i["id"] not in seen and "Jason's checks" not in (i["sec"] or "")]
+    return out
 
 
 def main(argv):
