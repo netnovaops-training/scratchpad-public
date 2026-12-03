@@ -77,7 +77,9 @@ Row ("$bl" -eq 'yes') 'Backlog data folder (T0970)' "~/backlog-page/feed present
 # --- PC apps and the site ---
 $lan = docker ps --filter name=^landing$ --format '{{.Status}}' 2>$null
 Row ("$lan" -match 'healthy') 'PC Docker: landing (root page)' "$lan"
-$code = curl.exe -s -o NUL -w '%{http_code}' https://example.org/todo/
+# 2026-11-29 (T1080): was example.org, which stopped resolving 11-28 (HTTP 000 = always FAIL).
+# Checked 11-29: https://example.com/todo/ answers 303 (sign-in), zapto answers 000.
+$code = curl.exe -s -o NUL -w '%{http_code}' https://example.com/todo/
 Row ($code -in '200', '302', '303') 'Site /todo/ answers' "HTTP $code (303 = sign-in, expected)"
 
 ""
