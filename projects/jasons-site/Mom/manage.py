@@ -8,7 +8,7 @@
   sudo -u momhelp momhelp alerts
   sudo -u momhelp momhelp memory mom
 """
-import argparse, getpass, secrets, string, sys
+import argparse, getpass, secrets, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app import core  # noqa: E402
@@ -67,7 +67,7 @@ def main():
         if args.generate: print("Readable on purpose -- she has to type it once on her phone.")
     elif args.cmd == "passwd":
         pw = args.password or (genpw() if args.generate else getpass.getpass("New password: "))
-        core.set_password(args.username, pw); print(f"Updated." + (f" Password: {pw}" if args.generate else ""))
+        core.set_password(args.username, pw); print("Updated." + (f" Password: {pw}" if args.generate else ""))
     elif args.cmd == "users":
         for r in core.list_users(): print(f"{r['username']:20} {r['role']:6} {r['display_name']}")
     elif args.cmd == "status":
