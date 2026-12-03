@@ -387,7 +387,7 @@ async def resolve_ingredients(recipe: dict, parsed: list) -> tuple:
     )
     user = (f"Recipe: {recipe.get('title', '')}\n\n"
            f"All ingredients:\n" + "\n".join(recipe.get("ingredients") or []) +
-           f"\n\nSteps:\n" + "\n".join(recipe.get("steps") or []) +
+           "\n\nSteps:\n" + "\n".join(recipe.get("steps") or []) +
            f"\n\nDoubtful lines to check:\n{lines}")
     try:
         # NOT core.LLM_LABEL -- CAUGHT LIVE running the first real migration

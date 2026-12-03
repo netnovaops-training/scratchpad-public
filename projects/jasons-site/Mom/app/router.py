@@ -54,11 +54,10 @@ blander answers, and on this hardware it doubles the wait for the privilege.
 """
 from __future__ import annotations
 
-import json
 import os
 import time
 from dataclasses import dataclass, field
-from typing import Callable, Optional
+from typing import Optional
 
 import httpx
 
