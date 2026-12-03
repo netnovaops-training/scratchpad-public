@@ -1,14 +1,14 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-11-28. Every script in this repo, one page per topic.*
+*Edition of 2026-12-02. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **595 scripts** in 9 chapters
-- **327** on the PC, **219** on the NUC, **27** on the Pi, **22** on the NAS
-- **296** have their own doc, **299** have only their header
+- **603 scripts** in 9 chapters
+- **329** on the PC, **220** on the NUC, **27** on the Pi, **27** on the NAS
+- **296** have their own doc, **307** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -21,8 +21,8 @@ How to read an entry: the first line is the script's own header line (the same l
 - [06 Website Pages](#06-website-pages): 304 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 31 scripts
-- [09 Operations and Backups](#09-operations-and-backups): 89 scripts
-- [10 Workshop](#10-workshop): 72 scripts
+- [09 Operations and Backups](#09-operations-and-backups): 90 scripts
+- [10 Workshop](#10-workshop): 79 scripts
 
 ---
 
@@ -3258,7 +3258,7 @@ one PASS/FAIL check of everything a fresh session needs (Proton Pass on all thre
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/start_check.ps1`
-- **Last changed:** 2026-11-18 · **Documented:** no
+- **Last changed:** 2026-11-29 · **Documented:** no
 
 ### `sync_main.sh`
 
@@ -3998,7 +3998,7 @@ Break-finder (T1012): list every file or folder this machine's jobs depend on, a
 
 - **Run:** `python3 break_finder.py [--out FILE] [--no-scripts]`
 - **Where:** PC · **File:** `tools/break_finder.py`
-- **Last changed:** 2026-11-19 · **Documented:** no
+- **Last changed:** 2026-12-01 · **Documented:** no
 
 ### `code_backup.py`
 
@@ -4168,6 +4168,14 @@ Google Takeout check (Jason 11-24): are the Takeout photos duplicates of the lib
 - **Where:** NAS · **File:** `tools/photos_syno/nas_takeout.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
 
+### `restore_drill.py`
+
+photo library ticket (P1-BAK-photo-library-everything-p-nas-pictures): Verification Gate.
+
+- **Run:** `python3 ~/t1014/restore_drill.py OPS.jsonl:JOURNAL.jsonl[:N] [...] --out /volume1/homes/jay/_restore-drill-YYYY-MM-DD`
+- **Where:** NAS · **File:** `tools/restore_drill.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
+
 ### `nas_api_defs.py`
 
 READ-ONLY: print the DSM web API definitions (methods/versions) for the snapshot and
@@ -4326,6 +4334,14 @@ Close finished to-do items: tick, add Done/Review lines, move the block to TODO-
 - **Where:** PC · **File:** `tools/close_pc_ports.ps1`
 - **Last changed:** 2026-11-28 · **Documented:** no
 
+### `conv_dupe_ops.py`
+
+photo library ticket: hold the RAW->JPG conversions that duplicate a camera JPG.
+
+- **Run:** `python3 ~/t1014/conv_dupe_ops.py CHECK.json OPS-OUT.jsonl`
+- **Where:** NAS · **File:** `tools/conv_dupe_ops.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
+
 ### `dedupe_media.py`
 
 set aside duplicate media files (2026-11-14, Claude, for Jason).
@@ -4349,6 +4365,14 @@ Copy the documents missing from the master into a STAGING folder (T0936 step 3, 
 - **Run:** `python doc_stage_copy.py <cmp_dir> <stage_dir> [--dry-run]`
 - **Where:** PC · **File:** `tools/doc_stage_copy.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
+
+### `dupe_hold_ops.py`
+
+P1-BAK-photo-library: turn dupe-plan.tsv (keep&lt;TAB>remove) into nas_move.py ops. Run ON the NAS.
+
+- **Run:** `python3 ~/t1014/dupe_hold_ops.py dupe-plan.tsv ops-3-hold.jsonl HOLD_ROOT [--skip-top MobileBackup ...]`
+- **Where:** NAS · **File:** `tools/dupe_hold_ops.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
 
 ### `env_copies_to_pass.py`
 
@@ -4405,6 +4429,14 @@ move the SYSTEM task's script to an admin-only folder (audit 2026-11-24, High #2
 - **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path]`
 - **Where:** PC · **File:** `tools/hwmon/hwmon_pc_fix_task_path.ps1`
 - **Last changed:** 2026-11-24 · **Documented:** no
+
+### `miner_watch.py`
+
+every 5 minutes: does anything on the NUC or Pi look like a crypto miner? (2026-12-02)
+
+- **Run:** `python3 ~/hwmon/miner_watch.py`
+- **Where:** NUC · **File:** `tools/hwmon/miner_watch.py`
+- **Last changed:** 2026-12-02 · **Documented:** no
 
 ### `nuc_hwmon_root_setup.sh`
 
@@ -4678,6 +4710,14 @@ tag every not-yet-worked-on project for a Gitea pre-scan (T0630, Jason 2026-11-1
 - **Where:** PC · **File:** `tools/prescan_tags.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `raw_check_convert.py`
+
+photo library ticket: make a full-size JPG for each 'check' RAW (the RAW is the only
+
+- **Run:** `python [path] ROWS.tsv LOG.jsonl [--minutes N]`
+- **Where:** NAS · **File:** `tools/raw_check_convert.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
+
 ### `raw_check_hold.py`
 
 T0005: move the 57 'raw-check' RAWs that have a same-name JPG into the holding folder.
@@ -4685,6 +4725,22 @@ T0005: move the 57 'raw-check' RAWs that have a same-name JPG into the holding f
 - **Run:** `python raw_check_hold.py list`
 - **Where:** PC · **File:** `tools/raw_check_hold.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `raw_hold_ops.py`
+
+photo library ticket: turn raw-rule-plan.tsv hold rows into nas_move.py ops. Run ON the NAS.
+
+- **Run:** `python3 ~/t1014/raw_hold_ops.py raw-rule-plan.tsv ops-4-raw-hold.jsonl HOLD_ROOT`
+- **Where:** NAS · **File:** `tools/raw_hold_ops.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
+
+### `raw_rule_plan.py`
+
+photo library ticket (P1-BAK-photo-library-everything-p-nas-pictures): RAW rule DRY RUN.
+
+- **Run:** `python3 ~/t1014/raw_rule_plan.py [DIR ...]`
+- **Where:** PC · **File:** `tools/raw_rule_plan.py`
+- **Last changed:** 2026-12-01 · **Documented:** no
 
 ### `raw_to_jpg.py`
 
@@ -4829,6 +4885,14 @@ apply the 2026-11-18 to-do renumber map to the PC-side files that name T-numbers
 - **Run:** `python todo_renumber_pc.py MAP.csv [--write]`
 - **Where:** PC · **File:** `tools/todo_renumber_pc.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `topdf.ps1`
+
+topdf.ps1 IN [OUT] - turn any document into a PDF with the Pi's Gotenberg (T1146, 2026-11-30).
+
+- **Run:** `powershell -File [path] report.md`
+- **Where:** PC · **File:** `tools/topdf.ps1`
+- **Last changed:** 2026-11-30 · **Documented:** no
 
 ### `verify_photos.py`
 

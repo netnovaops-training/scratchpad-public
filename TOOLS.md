@@ -571,3 +571,4 @@ One line per script, taken from each script's own header. Regenerate with `pytho
 - `rotate_backlog_key.py`: Rotate the Caddy -> backlog shared key (X-Backlog-Key). T0023 step 1, 2026-11-18 autopilot.
 - `rotate_garden_dbadmin.py`: Rotate the Garden for All MariaDB password for user dbadmin. T0024 step 2-6, 2026-11-19 autopilot.
 - `rotate_notes_key_env.py`: Rotate the Caddy -> notes_api house key (X-Notes-Key), env-file way. T0023, 2026-11-18 autopilot.
+- `topdf.ps1 IN [OUT]` - any document (Word/Excel/PowerPoint/ODF/RTF/TXT/CSV/HTML/Markdown) to PDF via the Pi Gotenberg (T1146, 2026-11-30)

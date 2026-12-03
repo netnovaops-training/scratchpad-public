@@ -57,18 +57,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <div class="wrap"><header class="mast">
 <div class="kicker">Public edition · scripts of the home lab</div>
 <h1>The Scratchpad Catalog</h1>
-<div class="issue">Edition of 2026-11-28</div></header>
+<div class="issue">Edition of 2026-12-02</div></header>
 <div class="cover"><div>
 <p>Every script in this repo, gathered into chapters like a magazine: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up.</p>
 <p>Start with the contents, or type in the search box: it filters by name, folder, machine or any word from the description. Each card's first line is the script's own header line.</p>
 </div><div class="stats">
-<div class="stat"><b>595</b><span>scripts</span></div>
+<div class="stat"><b>603</b><span>scripts</span></div>
 <div class="stat"><b>9</b><span>chapters</span></div>
 <div class="stat"><b>296</b><span>with their own doc</span></div>
-<div class="stat"><b>327</b><span>run on the PC</span></div>
-<div class="stat"><b>219</b><span>run on the NUC</span></div>
+<div class="stat"><b>329</b><span>run on the PC</span></div>
+<div class="stat"><b>220</b><span>run on the NUC</span></div>
 <div class="stat"><b>27</b><span>run on the Pi</span></div>
-<div class="stat"><b>22</b><span>run on the NAS</span></div>
+<div class="stat"><b>27</b><span>run on the NAS</span></div>
 </div></div>
 <div class="search"><label class="kicker" for="q">Search the catalog</label>
 <input id="q" type="search" placeholder="Try: backup, NUC, rotate, docker" autocomplete="off">
@@ -81,8 +81,8 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <li><a href="#ch06"><span class="n">6</span><span>Website Pages</span><span class="c">304</span></a></li>
 <li><a href="#ch07"><span class="n">7</span><span>Developer Tools</span><span class="c">32</span></a></li>
 <li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">31</span></a></li>
-<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">89</span></a></li>
-<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">72</span></a></li>
+<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">90</span></a></li>
+<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">79</span></a></li>
 </ol></nav>
 <section class="ch" id="ch01"><div class="kicker">Chapter 1</div>
 <h2>Sign-in and People</h2>
@@ -2510,7 +2510,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/start_check.ps1 one pass/fail check of everything a fresh session needs (proton pass on all three machines,  pc developer tools undocumented"><h3><code>start_check.ps1</code></h3>
 <p>one PASS/FAIL check of everything a fresh session needs (Proton Pass on all three machines,</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-18</span>
+<span class="tag">changed 2026-11-29</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/start_check.ps1</div></article>
 <article data-s="tools/sync_main.sh bring `main` up to date in every clone on this pc, fast-forward only (2026-11-19). bash [path] pc developer tools undocumented"><h3><code>sync_main.sh</code></h3>
@@ -3066,7 +3066,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/break_finder.py break-finder (t1012): list every file or folder this machine&#x27;s jobs depend on, and say which are missing. python3 break_finder.py [--out file] [--no-scripts] pc operations and backups undocumented"><h3><code>break_finder.py</code></h3>
 <p>Break-finder (T1012): list every file or folder this machine&#x27;s jobs depend on, and say which are missing.</p><code class="run">python3 break_finder.py [--out FILE] [--no-scripts]</code><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-19</span>
+<span class="tag">changed 2026-12-01</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/break_finder.py</div></article>
 <article data-s="tools/code_backup.py back up all code to the nas (2026-11-23, jason: &quot;backup the entire code base to the nas all of it&quot;). py -3.14 -i [path] pc operations and backups undocumented"><h3><code>code_backup.py</code></h3>
@@ -3195,6 +3195,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/photos_syno/nas_takeout.py</div></article>
+<article data-s="tools/restore_drill.py photo library ticket (p1-bak-photo-library-everything-p-nas-pictures): verification gate. python3 ~/t1014/restore_drill.py ops.jsonl:journal.jsonl[:n] [...] --out /volume1/homes/jay/_restore-drill-yyyy-mm-dd nas operations and backups undocumented"><h3><code>restore_drill.py</code></h3>
+<p>photo library ticket (P1-BAK-photo-library-everything-p-nas-pictures): Verification Gate.</p><code class="run">python3 ~/t1014/restore_drill.py OPS.jsonl:JOURNAL.jsonl[:N] [...] --out /volume1/homes/jay/_restore-drill-YYYY-MM-DD</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/restore_drill.py</div></article>
 <article data-s="tools/security/nas_api_defs.py read-only: print the dsm web api definitions (methods/versions) for the snapshot and  pc operations and backups undocumented"><h3><code>nas_api_defs.py</code></h3>
 <p>READ-ONLY: print the DSM web API definitions (methods/versions) for the snapshot and</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3314,6 +3320,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-28</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/close_pc_ports.ps1</div></article>
+<article data-s="tools/conv_dupe_ops.py photo library ticket: hold the raw-&gt;jpg conversions that duplicate a camera jpg. python3 ~/t1014/conv_dupe_ops.py check.json ops-out.jsonl nas workshop undocumented"><h3><code>conv_dupe_ops.py</code></h3>
+<p>photo library ticket: hold the RAW-&gt;JPG conversions that duplicate a camera JPG.</p><code class="run">python3 ~/t1014/conv_dupe_ops.py CHECK.json OPS-OUT.jsonl</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/conv_dupe_ops.py</div></article>
 <article data-s="tools/dedupe_media.py set aside duplicate media files (2026-11-14, claude, for jason). py -3 -i dedupe_media.py nas workshop undocumented"><h3><code>dedupe_media.py</code></h3>
 <p>set aside duplicate media files (2026-11-14, Claude, for Jason).</p><code class="run">py -3 -I dedupe_media.py</code><div class="meta">
 <span class="tag m-NAS">NAS</span>
@@ -3332,6 +3344,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/doc_stage_copy.py</div></article>
+<article data-s="tools/dupe_hold_ops.py p1-bak-photo-library: turn dupe-plan.tsv (keep&lt;tab&gt;remove) into nas_move.py ops. run on the nas. python3 ~/t1014/dupe_hold_ops.py dupe-plan.tsv ops-3-hold.jsonl hold_root [--skip-top mobilebackup ...] nas workshop undocumented"><h3><code>dupe_hold_ops.py</code></h3>
+<p>P1-BAK-photo-library: turn dupe-plan.tsv (keep&lt;TAB&gt;remove) into nas_move.py ops. Run ON the NAS.</p><code class="run">python3 ~/t1014/dupe_hold_ops.py dupe-plan.tsv ops-3-hold.jsonl HOLD_ROOT [--skip-top MobileBackup ...]</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/dupe_hold_ops.py</div></article>
 <article data-s="tools/env_copies_to_pass.py clean the leftover plain-text .env copies on the pc, with a rollback copy in pass (2026-11-24).  pc workshop undocumented"><h3><code>env_copies_to_pass.py</code></h3>
 <p>clean the leftover plain-text .env copies on the PC, with a rollback copy in Pass (2026-11-24).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3374,6 +3392,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/hwmon/hwmon_pc_fix_task_path.ps1</div></article>
+<article data-s="tools/hwmon/miner_watch.py every 5 minutes: does anything on the nuc or pi look like a crypto miner? (2026-12-02) python3 ~/hwmon/miner_watch.py nuc workshop undocumented"><h3><code>miner_watch.py</code></h3>
+<p>every 5 minutes: does anything on the NUC or Pi look like a crypto miner? (2026-12-02)</p><code class="run">python3 ~/hwmon/miner_watch.py</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-02</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/hwmon/miner_watch.py</div></article>
 <article data-s="tools/hwmon/nuc_hwmon_root_setup.sh the one sudo step on the nuc for hardware-health monitoring (2026-11-24). sudo bash ~/hwmon/nuc_hwmon_root_setup.sh nuc workshop undocumented"><h3><code>nuc_hwmon_root_setup.sh</code></h3>
 <p>the ONE sudo step on the NUC for hardware-health monitoring (2026-11-24).</p><code class="run">sudo bash ~/hwmon/nuc_hwmon_root_setup.sh</code><div class="meta">
 <span class="tag m-NUC">NUC</span>
@@ -3578,12 +3602,30 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/prescan_tags.sh</div></article>
+<article data-s="tools/raw_check_convert.py photo library ticket: make a full-size jpg for each &#x27;check&#x27; raw (the raw is the only python [path] rows.tsv log.jsonl [--minutes n] nas workshop undocumented"><h3><code>raw_check_convert.py</code></h3>
+<p>photo library ticket: make a full-size JPG for each &#x27;check&#x27; RAW (the RAW is the only</p><code class="run">python [path] ROWS.tsv LOG.jsonl [--minutes N]</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/raw_check_convert.py</div></article>
 <article data-s="tools/raw_check_hold.py t0005: move the 57 &#x27;raw-check&#x27; raws that have a same-name jpg into the holding folder. python raw_check_hold.py list pc workshop undocumented"><h3><code>raw_check_hold.py</code></h3>
 <p>T0005: move the 57 &#x27;raw-check&#x27; RAWs that have a same-name JPG into the holding folder.</p><code class="run">python raw_check_hold.py list</code><div class="meta">
 <span class="tag m-PC">PC</span>
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/raw_check_hold.py</div></article>
+<article data-s="tools/raw_hold_ops.py photo library ticket: turn raw-rule-plan.tsv hold rows into nas_move.py ops. run on the nas. python3 ~/t1014/raw_hold_ops.py raw-rule-plan.tsv ops-4-raw-hold.jsonl hold_root nas workshop undocumented"><h3><code>raw_hold_ops.py</code></h3>
+<p>photo library ticket: turn raw-rule-plan.tsv hold rows into nas_move.py ops. Run ON the NAS.</p><code class="run">python3 ~/t1014/raw_hold_ops.py raw-rule-plan.tsv ops-4-raw-hold.jsonl HOLD_ROOT</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/raw_hold_ops.py</div></article>
+<article data-s="tools/raw_rule_plan.py photo library ticket (p1-bak-photo-library-everything-p-nas-pictures): raw rule dry run. python3 ~/t1014/raw_rule_plan.py [dir ...] pc workshop undocumented"><h3><code>raw_rule_plan.py</code></h3>
+<p>photo library ticket (P1-BAK-photo-library-everything-p-nas-pictures): RAW rule DRY RUN.</p><code class="run">python3 ~/t1014/raw_rule_plan.py [DIR ...]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-01</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/raw_rule_plan.py</div></article>
 <article data-s="tools/raw_to_jpg.py t1014 phase 2: convert the raw-only shots (action raw-convert) to jpg, keeping date + exif. python [path] [--limit n] pc workshop undocumented"><h3><code>raw_to_jpg.py</code></h3>
 <p>T1014 phase 2: convert the RAW-only shots (action raw-convert) to JPG, keeping date + EXIF.</p><code class="run">python [path] [--limit N]</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3692,6 +3734,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/todo_renumber_pc.py</div></article>
+<article data-s="tools/topdf.ps1 topdf.ps1 in [out] - turn any document into a pdf with the pi&#x27;s gotenberg (t1146, 2026-11-30). powershell -file [path] report.md pc workshop undocumented"><h3><code>topdf.ps1</code></h3>
+<p>topdf.ps1 IN [OUT] - turn any document into a PDF with the Pi&#x27;s Gotenberg (T1146, 2026-11-30).</p><code class="run">powershell -File [path] report.md</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-11-30</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/topdf.ps1</div></article>
 <article data-s="tools/verify_photos.py prove which files on [path] already have an identical copy on the nas. deletes nothing. py -3 -i [path] nas workshop undocumented"><h3><code>verify_photos.py</code></h3>
 <p>prove which files on [path] already have an identical copy on the NAS. Deletes nothing.</p><code class="run">py -3 -I [path]</code><div class="meta">
 <span class="tag m-NAS">NAS</span>
