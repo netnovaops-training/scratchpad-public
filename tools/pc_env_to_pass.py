@@ -1,6 +1,10 @@
 """pc_env_to_pass.py - move the last plain secrets in the PC's ai-stack .env into Proton Pass (2026-11-24).
 
     py -3.14 -I D:\\scratchpad\\tools\\pc_env_to_pass.py
+    py -3.14 -I D:\\scratchpad\\tools\\pc_env_to_pass.py --vault "NUC services" --date 2026-12-07 NAME [NAME ...]
+
+2026-12-07: optional args (vault, date, names) added for P2-SEC-move-plain-text-nas-homelab-password. With no
+args it behaves exactly as the 11-24 run; re-running skips names already holding a pass:// reference.
 
 SECRETS-TO-PASS-PLAN.md step 2 (PC). Of 91 plain .env entries, a name/shape scan found these to move:
 INTAKE_KEY and PORTAINER_AGENT_SECRET (real secrets), TWILIO_ACCOUNT_SID (an account id; moved too). The other
@@ -10,6 +14,7 @@ then the .env line becomes `NAME=pass://API keys/<title>/password` (ai-compose.c
 `pass-cli run --env-file .env`). A mismatch leaves the line unchanged. No backup copy of the plain file is made:
 Pass holds the value before the line is changed. Re-running skips names already holding a pass:// reference.
 """
+import argparse
 import hashlib
 import json
 import pathlib
@@ -21,6 +26,13 @@ ENV = pathlib.Path(r"C:\Jasons New Site\www\ai-stack\.env")
 VAULT = "API keys"
 NAMES = ["INTAKE_KEY", "PORTAINER_AGENT_SECRET", "TWILIO_ACCOUNT_SID"]
 DATE = "2026-11-24"
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--vault", default=VAULT)
+_ap.add_argument("--date", default=DATE)
+_ap.add_argument("names", nargs="*", default=NAMES)
+_a = _ap.parse_args()
+VAULT, DATE, NAMES = _a.vault, _a.date, _a.names
 
 
 def fp(v: str) -> str:

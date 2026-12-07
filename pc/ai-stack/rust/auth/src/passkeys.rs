@@ -47,7 +47,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use webauthn_rs::prelude::{
-    DiscoverableAuthentication, DiscoverableKey, Passkey, PasskeyAuthentication,
+    DiscoverableAuthentication, Passkey, PasskeyAuthentication,
     PasskeyRegistration, PublicKeyCredential, RegisterPublicKeyCredential, Url, Uuid, Webauthn,
     WebauthnBuilder,
 };
@@ -3372,7 +3372,9 @@ pub async fn login_finish(
     let Some(kidx) = file.users[idx]
         .keys
         .iter()
-        .position(|k| k.passkey.cred_id().as_ref() == cred_id.as_slice())
+        // webauthn-rs 0.6 (2026-11-20): CredentialID is a plain Vec<u8> now, so `.as_ref()` had two
+        // meanings and did not compile; compare the byte slices directly.
+        .position(|k| k.passkey.cred_id().as_slice() == cred_id.as_slice())
     else {
         // Revoked (or never ours): read fresh from the file on every attempt,
         // so a revoke takes effect on the very next request.
@@ -3402,11 +3404,13 @@ pub async fn login_finish(
             "Sign in with your password this time. Passkeys work after that.",
         );
     }
-    let dk = DiscoverableKey::from(&file.users[idx].keys[kidx].passkey);
-    let res = match pk
-        .webauthn
-        .finish_discoverable_authentication(&cred, st, &[dk])
-    {
+    // webauthn-rs 0.6 (2026-11-20): the _v2 call checks the answer against the ONE key already picked
+    // above by its id (the old call took a list and was deprecated). Same checks, same outcome.
+    let res = match pk.webauthn.finish_discoverable_authentication_v2(
+        &cred,
+        st,
+        &file.users[idx].keys[kidx].passkey,
+    ) {
         Ok(r) => r,
         Err(_) => {
             fail(Some(&email));

@@ -248,8 +248,10 @@ fn session_cookie(st: &AppState) -> String {
     format!("sso={}", crate::make_cookie_value(st, EMAIL, &p.hash))
 }
 
-fn soft() -> WebauthnAuthenticator<SoftPasskey> {
-    WebauthnAuthenticator::new(SoftPasskey::new(true))
+// webauthn-authenticator-rs 0.6 (2026-11-20): WebauthnAuthenticator is now a trait that every backend
+// implements, so the software key is used directly instead of through a wrapper struct.
+fn soft() -> SoftPasskey {
+    SoftPasskey::new(true)
 }
 
 fn origin_url() -> Url {
@@ -259,7 +261,7 @@ fn origin_url() -> Url {
 /// Run a whole enrolment. Returns the status of the final step.
 async fn enrol(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     cookie: &str,
     name: &str,
     password: &str,
@@ -269,7 +271,7 @@ async fn enrol(
 
 async fn enrol_at(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     cookie: &str,
     name: &str,
     password: &str,
@@ -288,7 +290,7 @@ async fn enrol_at(
 /// The device half and the finish call, for any start response `v`.
 async fn finish_enrol(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     v: serde_json::Value,
     origin: &str,
     cookie: Option<&str>,
@@ -327,7 +329,7 @@ const IPHONE_UA: &str = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) 
 /// Start a sign-in, answer it with the device, return the finish request body.
 async fn sign_in_body(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     cred_id_b64: &str,
     user_handle: Vec<u8>,
     next: &str,
@@ -2080,7 +2082,7 @@ async fn only_an_owner_sets_labels_and_keys_are_named_automatically() {
 /// Enrol the way the pages do: no name sent.
 async fn enrol_auto(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     cookie: &str,
 ) -> StatusCode {
     let r = register_start(
@@ -2328,7 +2330,7 @@ fn set_owners(st: &mut Arc<AppState>, owners: &[&str]) {
 /// owner's own passkey, confirm.
 async fn owner_do(
     st: &Arc<AppState>,
-    dev: &mut WebauthnAuthenticator<SoftPasskey>,
+    dev: &mut SoftPasskey,
     cookie: &str,
     action: serde_json::Value,
 ) -> (StatusCode, serde_json::Value) {

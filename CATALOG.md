@@ -1,14 +1,14 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-02. Every script in this repo, one page per topic.*
+*Edition of 2026-12-07. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **603 scripts** in 9 chapters
-- **329** on the PC, **220** on the NUC, **27** on the Pi, **27** on the NAS
-- **296** have their own doc, **307** have only their header
+- **610 scripts** in 9 chapters
+- **333** on the PC, **223** on the NUC, **27** on the Pi, **27** on the NAS
+- **296** have their own doc, **314** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -18,11 +18,11 @@ How to read an entry: the first line is the script's own header line (the same l
 - [02 Secrets and Proton Pass](#02-secrets-and-proton-pass): 8 scripts
 - [03 Hermes and AI](#03-hermes-and-ai): 47 scripts
 - [05 Documents and Paperless](#05-documents-and-paperless): 7 scripts
-- [06 Website Pages](#06-website-pages): 304 scripts
+- [06 Website Pages](#06-website-pages): 307 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 31 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 90 scripts
-- [10 Workshop](#10-workshop): 79 scripts
+- [10 Workshop](#10-workshop): 83 scripts
 
 ---
 
@@ -1437,6 +1437,30 @@ T0962 point 4: re-check uploads that were held only because the virus scanner wa
 - **Run:** `docker exec intake python rescan_held.py`
 - **Where:** NUC · **File:** `nuc/intake/rescan_held.py`
 - **Last changed:** 2026-11-23 · **Documented:** yes
+
+### `patch_reserve.py`
+
+patch_reserve.py (2026-12-06 autopilot, P2-API-novashare-reserve-disk-space-across-concurrent).
+
+- **Run:** no usage line in the header
+- **Where:** NUC · **File:** `nuc/intake/reserve-2026-12-06/patch_reserve.py`
+- **Last changed:** 2026-12-06 · **Documented:** no
+
+### `test_reserve.py`
+
+test_reserve.py (2026-12-06 autopilot, P2-API-novashare-reserve-disk-space-across-concurrent). SANDBOX only.
+
+- **Run:** `python3 test_reserve.py SERIAL_BASE MULTIPART_BASE`
+- **Where:** NUC · **File:** `nuc/intake/reserve-2026-12-06/test_reserve.py`
+- **Last changed:** 2026-12-06 · **Documented:** no
+
+### `test_reserve.sh`
+
+test_reserve.sh (2026-12-06 autopilot): build SRC into a throw-away image, run two sandboxes whose reserve makes
+
+- **Run:** `bash test_reserve.sh SRC TAG`
+- **Where:** NUC · **File:** `nuc/intake/reserve-2026-12-06/test_reserve.sh`
+- **Last changed:** 2026-12-06 · **Documented:** no
 
 ### `resumable.py`
 
@@ -4342,6 +4366,14 @@ photo library ticket: hold the RAW->JPG conversions that duplicate a camera JPG.
 - **Where:** NAS · **File:** `tools/conv_dupe_ops.py`
 - **Last changed:** 2026-12-01 · **Documented:** no
 
+### `inventory.py`
+
+Patch + CVE watch, part 1/9: read-only inventory of every machine.
+
+- **Run:** `python inventory.py [--out PATH] [--skip-wu]`
+- **Where:** PC · **File:** `tools/cve_watch/inventory.py`
+- **Last changed:** 2026-12-06 · **Documented:** no
+
 ### `dedupe_media.py`
 
 set aside duplicate media files (2026-11-14, Claude, for Jason).
@@ -4469,6 +4501,14 @@ T1018 (Jason 11-18: "do the recommended"): rebuild ~/languagetool-ngrams, lost i
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/ngrams_fetch.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
+
+### `os_update.sh`
+
+OS patch + tidy run for the NUC and the Pi (ticket
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/os_update/os_update.sh`
+- **Last changed:** 2026-12-07 · **Documented:** no
 
 ### `pass_find_items.py`
 
@@ -4853,6 +4893,22 @@ unit tests for photo_meta.py (T1014). Run: python [path]
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/test_photo_meta.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `legacy_recover.py`
+
+rebuild per-session and per-ticket work stats from the PC's Claude Code session logs.
+
+- **Run:** `python legacy_recover.py [--since 2026-11-01]`
+- **Where:** PC · **File:** `tools/ticket_stats/legacy_recover.py`
+- **Last changed:** 2026-12-06 · **Documented:** no
+
+### `legacy_report.py`
+
+turn out/sessions.json + out/tickets.json into one PDF for Paperless (Jason 2026-12-06:
+
+- **Run:** `python legacy_report.py`
+- **Where:** PC · **File:** `tools/ticket_stats/legacy_report.py`
+- **Last changed:** 2026-12-06 · **Documented:** no
 
 ### `todo_api.py`
 

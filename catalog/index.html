@@ -57,16 +57,16 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <div class="wrap"><header class="mast">
 <div class="kicker">Public edition · scripts of the home lab</div>
 <h1>The Scratchpad Catalog</h1>
-<div class="issue">Edition of 2026-12-02</div></header>
+<div class="issue">Edition of 2026-12-07</div></header>
 <div class="cover"><div>
 <p>Every script in this repo, gathered into chapters like a magazine: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up.</p>
 <p>Start with the contents, or type in the search box: it filters by name, folder, machine or any word from the description. Each card's first line is the script's own header line.</p>
 </div><div class="stats">
-<div class="stat"><b>603</b><span>scripts</span></div>
+<div class="stat"><b>610</b><span>scripts</span></div>
 <div class="stat"><b>9</b><span>chapters</span></div>
 <div class="stat"><b>296</b><span>with their own doc</span></div>
-<div class="stat"><b>329</b><span>run on the PC</span></div>
-<div class="stat"><b>220</b><span>run on the NUC</span></div>
+<div class="stat"><b>333</b><span>run on the PC</span></div>
+<div class="stat"><b>223</b><span>run on the NUC</span></div>
 <div class="stat"><b>27</b><span>run on the Pi</span></div>
 <div class="stat"><b>27</b><span>run on the NAS</span></div>
 </div></div>
@@ -78,11 +78,11 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <li><a href="#ch02"><span class="n">2</span><span>Secrets and Proton Pass</span><span class="c">8</span></a></li>
 <li><a href="#ch03"><span class="n">3</span><span>Hermes and AI</span><span class="c">47</span></a></li>
 <li><a href="#ch05"><span class="n">5</span><span>Documents and Paperless</span><span class="c">7</span></a></li>
-<li><a href="#ch06"><span class="n">6</span><span>Website Pages</span><span class="c">304</span></a></li>
+<li><a href="#ch06"><span class="n">6</span><span>Website Pages</span><span class="c">307</span></a></li>
 <li><a href="#ch07"><span class="n">7</span><span>Developer Tools</span><span class="c">32</span></a></li>
 <li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">31</span></a></li>
 <li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">90</span></a></li>
-<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">79</span></a></li>
+<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">83</span></a></li>
 </ol></nav>
 <section class="ch" id="ch01"><div class="kicker">Chapter 1</div>
 <h2>Sign-in and People</h2>
@@ -1146,6 +1146,24 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-23</span>
 <span class="tag">documented</span></div>
 <div class="path">nuc/intake/rescan_held.py</div></article>
+<article data-s="nuc/intake/reserve-2026-12-06/patch_reserve.py patch_reserve.py (2026-12-06 autopilot, p2-api-novashare-reserve-disk-space-across-concurrent).  nuc website pages undocumented"><h3><code>patch_reserve.py</code></h3>
+<p>patch_reserve.py (2026-12-06 autopilot, P2-API-novashare-reserve-disk-space-across-concurrent).</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">nuc/intake/reserve-2026-12-06/patch_reserve.py</div></article>
+<article data-s="nuc/intake/reserve-2026-12-06/test_reserve.py test_reserve.py (2026-12-06 autopilot, p2-api-novashare-reserve-disk-space-across-concurrent). sandbox only. python3 test_reserve.py serial_base multipart_base nuc website pages undocumented"><h3><code>test_reserve.py</code></h3>
+<p>test_reserve.py (2026-12-06 autopilot, P2-API-novashare-reserve-disk-space-across-concurrent). SANDBOX only.</p><code class="run">python3 test_reserve.py SERIAL_BASE MULTIPART_BASE</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">nuc/intake/reserve-2026-12-06/test_reserve.py</div></article>
+<article data-s="nuc/intake/reserve-2026-12-06/test_reserve.sh test_reserve.sh (2026-12-06 autopilot): build src into a throw-away image, run two sandboxes whose reserve makes bash test_reserve.sh src tag nuc website pages undocumented"><h3><code>test_reserve.sh</code></h3>
+<p>test_reserve.sh (2026-12-06 autopilot): build SRC into a throw-away image, run two sandboxes whose reserve makes</p><code class="run">bash test_reserve.sh SRC TAG</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">nuc/intake/reserve-2026-12-06/test_reserve.sh</div></article>
 <article data-s="nuc/intake/resumable.py resumable uploads for atomic share: big files survive a dropped signal (t0884 step 1, 2026-11-18).  nuc website pages documented"><h3><code>resumable.py</code></h3>
 <p>Resumable uploads for Atomic Share: big files survive a dropped signal (T0884 step 1, 2026-11-18).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-NUC">NUC</span>
@@ -3326,6 +3344,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-12-01</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/conv_dupe_ops.py</div></article>
+<article data-s="tools/cve_watch/inventory.py patch + cve watch, part 1/9: read-only inventory of every machine. python inventory.py [--out path] [--skip-wu] pc workshop undocumented"><h3><code>inventory.py</code></h3>
+<p>Patch + CVE watch, part 1/9: read-only inventory of every machine.</p><code class="run">python inventory.py [--out PATH] [--skip-wu]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/cve_watch/inventory.py</div></article>
 <article data-s="tools/dedupe_media.py set aside duplicate media files (2026-11-14, claude, for jason). py -3 -i dedupe_media.py nas workshop undocumented"><h3><code>dedupe_media.py</code></h3>
 <p>set aside duplicate media files (2026-11-14, Claude, for Jason).</p><code class="run">py -3 -I dedupe_media.py</code><div class="meta">
 <span class="tag m-NAS">NAS</span>
@@ -3422,6 +3446,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/ngrams_fetch.sh</div></article>
+<article data-s="tools/os_update/os_update.sh os patch + tidy run for the nuc and the pi (ticket  pc workshop undocumented"><h3><code>os_update.sh</code></h3>
+<p>OS patch + tidy run for the NUC and the Pi (ticket</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/os_update.sh</div></article>
 <article data-s="tools/pass_find_items.py find proton pass items by title match and report found / not found only. python pass_find_items.py --vault &quot;nuc services&quot; --pattern paperless --pattern jellyfin --field password pc workshop undocumented"><h3><code>pass_find_items.py</code></h3>
 <p>Find Proton Pass items by title match and report found / not found only.</p><code class="run">python pass_find_items.py --vault &quot;NUC services&quot; --pattern paperless --pattern jellyfin --field password</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3710,6 +3740,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/test_photo_meta.py</div></article>
+<article data-s="tools/ticket_stats/legacy_recover.py rebuild per-session and per-ticket work stats from the pc&#x27;s claude code session logs. python legacy_recover.py [--since 2026-11-01] pc workshop undocumented"><h3><code>legacy_recover.py</code></h3>
+<p>rebuild per-session and per-ticket work stats from the PC&#x27;s Claude Code session logs.</p><code class="run">python legacy_recover.py [--since 2026-11-01]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/ticket_stats/legacy_recover.py</div></article>
+<article data-s="tools/ticket_stats/legacy_report.py turn out/sessions.json + out/tickets.json into one pdf for paperless (jason 2026-12-06: python legacy_report.py pc workshop undocumented"><h3><code>legacy_report.py</code></h3>
+<p>turn out/sessions.json + out/tickets.json into one PDF for Paperless (Jason 2026-12-06:</p><code class="run">python legacy_report.py</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-06</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/ticket_stats/legacy_report.py</div></article>
 <article data-s="tools/todo_api.py the /todo page: one unified to-do list, kept in a plain file (2026-11-16, v2).  pc workshop undocumented"><h3><code>todo_api.py</code></h3>
 <p>the /todo page: ONE unified to-do list, kept in a plain file (2026-11-16, v2).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>

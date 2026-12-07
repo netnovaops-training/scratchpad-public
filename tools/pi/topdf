@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# topdf IN [OUT] - convert a document to PDF with the Pi's Gotenberg (127.0.0.1:3005). T1146, 2026-11-30.
+# Office/ODF/RTF/TXT -> LibreOffice route; .html/.htm -> Chromium; .md -> wrapped in a minimal HTML page with the
+# Markdown file beside it (Gotenberg's markdown route). Exit 1 with the HTTP code on failure; never deletes input.
+# 2026-12-04 (autopilot audit, P2-API-document-pdf-service-everything-gotenberg-pi): IN is first COPIED into a
+# private temp folder as in.<ext>, because curl -F reads ';' and ',' in a path as option separators (a file named
+# "a;b.docx" failed before). Same fix as team-mcp make_pdf. Old copy: ~/archive/2026-12-04/topdf.before-safename.
+# The temp folder holds only files this script made and is removed by its own literal names (no recursive rm:
+# hook rule after the 11-15 wipe).
+set -euo pipefail
+in="$1"; out="${2:-${in%.*}.pdf}"
+[[ -f "$in" ]] || { echo "topdf: no such file: $in" >&2; exit 1; }
+G=http://127.0.0.1:3005
+ext=".${in##*.}"; ext="${ext,,}"
+[[ "$ext" =~ ^\.[a-z0-9]{1,5}$ ]] || { echo "topdf: odd extension: $in" >&2; exit 1; }
+tmp=$(mktemp -d)
+cleanup() { rm -f -- "$tmp/in$ext" "$tmp/index.html" "$tmp/out.pdf"; rmdir -- "$tmp" 2>/dev/null || true; }
+trap cleanup EXIT
+cp -- "$in" "$tmp/in$ext"
+case "$ext" in
+  .html|.htm) code=$(curl -s -o "$tmp/out.pdf" -w '%{http_code}' -F "files=@$tmp/in$ext;filename=index.html" "$G/forms/chromium/convert/html") ;;
+  .md)
+    printf '%s' '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:sans-serif;max-width:46em;margin:2em auto;line-height:1.5}pre,code{background:#f4f4f4}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px}</style></head><body>{{ toHTML "in.md" }}</body></html>' > "$tmp/index.html"
+    code=$(curl -s -o "$tmp/out.pdf" -w '%{http_code}' -F "files=@$tmp/index.html;filename=index.html" -F "files=@$tmp/in.md;filename=in.md" "$G/forms/chromium/convert/markdown") ;;
+  *) code=$(curl -s -o "$tmp/out.pdf" -w '%{http_code}' -F "files=@$tmp/in$ext" "$G/forms/libreoffice/convert") ;;
+esac
+if [[ "$code" != 200 ]] || [[ "$(head -c 5 "$tmp/out.pdf" 2>/dev/null)" != "%PDF-" ]]; then
+  echo "topdf: HTTP $code for $in" >&2; exit 1
+fi
+cp -- "$tmp/out.pdf" "$out"
+echo "$out"
