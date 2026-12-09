@@ -34,7 +34,6 @@ to invalidate it by hand.
 """
 import hashlib
 import re
-from pathlib import Path
 
 import httpx
 

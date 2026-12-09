@@ -273,7 +273,7 @@ _IRREGULAR = {
     "children": "child", "teeth": "tooth", "feet": "foot", "geese": "goose",
     "molasses": "molasses", "asparagus": "asparagus", "hummus": "hummus",
     "couscous": "couscous", "greens": "greens", "grits": "grits",
-    "oats": "oats", "chives": "chive", "berries": "berry",
+    "oats": "oats", "berries": "berry",
 }
 
 

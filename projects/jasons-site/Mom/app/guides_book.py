@@ -35,7 +35,6 @@ lookup happens at all.
 """
 from __future__ import annotations
 
-import os
 import re
 import time
 from typing import Optional

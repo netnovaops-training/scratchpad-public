@@ -127,7 +127,7 @@ async def elaborate(title: str, ingredients: list, steps: list) -> list:
     if not steps:
         return steps
     user = (f"Recipe: {title}\n\nIngredients:\n" + "\n".join(ingredients or []) +
-           f"\n\nSteps:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
+           "\n\nSteps:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
     try:
         async with vram.parsing():
             data = await llm.chat_json(SYSTEM, user, model=core.LLM_READ,

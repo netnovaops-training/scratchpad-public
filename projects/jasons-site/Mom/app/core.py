@@ -11,7 +11,6 @@ import re
 import secrets
 import socket
 import sqlite3
-import subprocess
 import threading
 import time
 from contextlib import contextmanager

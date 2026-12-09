@@ -11,7 +11,6 @@ import re
 import secrets
 import threading
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -21,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context as jinja_pass_context
 
-from . import (backlog, core, distill, guides_book, linkfix, mailer, memory,
+from . import (backlog, core, distill, guides_book, linkfix, memory,
                otobo, otobo_handoff, router, safety, tickets, webhook)
 # Imported under another name deliberately. `kb` is already a local variable in
 # build_system_prompt below, where it holds the hand-written RULES text -- two
