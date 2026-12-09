@@ -78,9 +78,9 @@ Row ("$bl" -eq 'yes') 'Backlog data folder (T0970)' "~/backlog-page/feed present
 $lan = docker ps --filter name=^landing$ --format '{{.Status}}' 2>$null
 Row ("$lan" -match 'healthy') 'PC Docker: landing (root page)' "$lan"
 # 2026-11-29 (T1080): was example.org, which stopped resolving 11-28 (HTTP 000 = always FAIL).
-# Checked 11-29: https://example.com/todo/ answers 303 (sign-in), zapto answers 000.
-$code = curl.exe -s -o NUL -w '%{http_code}' https://example.com/todo/
-Row ($code -in '200', '302', '303') 'Site /todo/ answers' "HTTP $code (303 = sign-in, expected)"
+# Checked 11-29: /todo/ answered 303. 2026-12-09: /todo was removed 12-07 for /tickets/ (ticket 1092), so check /tickets/.
+$code = curl.exe -s -o NUL -w '%{http_code}' https://example.com/tickets/
+Row ($code -in '200', '302', '303') 'Site /tickets/ answers' "HTTP $code (303 = sign-in, expected)"
 
 ""
 if ($fails) { "$fails FAIL line(s). Known open items are named in brackets." } else { "All PASS." }

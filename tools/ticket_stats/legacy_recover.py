@@ -37,6 +37,19 @@ TNUM_RE = re.compile(r"\bT(\d{4})\b")
 URL_RE = re.compile(r"https?://[^\s\"'<>)\]}`\\]+")
 PY_RE = re.compile(r"\bpython[0-9.]*(?:\.exe)?\s+(?:-[A-Za-z]+\s+)*([^\s\"';|&]+\.py)\b")
 SECRET_Q = re.compile(r"(key|token|sig|auth|pass|code|secret|session|cred)", re.I)
+# Round 6 (12-08): what may switch the ticket a session's work is credited to (see process()).
+STRONG_RE = re.compile(r"tickets(?:_v2)?\.py\s+(?:show|note|close|status|part|parts|part-add|resume|prompt|answer|reopen|"
+                       r"rename|address)\s+['\"]?(P[0-3]-[A-Z]+-[a-z0-9-]+)")
+FILE_RE = re.compile(r"tickets/(P[0-3]-[A-Z]+-[a-z0-9-]+)\.md")
+NOTE_RE = re.compile(r"tickets(?:_v2)?\.py\s+(?:note|close)\s+\S+\s+(['\"])(.{8,600}?)\1", re.S)
+EXPIRE_S = 3600          # credit goes back to legacy:<session> after 60 min with no signal for the current ticket
+NOTES_MAX = 40
+# notes scrub: an item that still looks secret after masking is dropped, never kept
+SECRET_ITEM = re.compile(r"(?i)\b[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSW(?:OR)?D|PWD|AUTH|COOKIE|BEARER)[A-Z0-9_]*\s*[=:]\s*\S{6,}"
+                         r"|\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}"
+                         r"|xox[abprs]-[\w-]{10,}|AIza[0-9A-Za-z_-]{30,}|glpat-[\w-]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY"
+                         r"|[A-Za-z0-9+/_=-]{40,}")
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 GAP_CAP_S = 300          # a pause longer than 5 min between log entries does not count as active time
 LANG = {".py": "py", ".sh": "bash", ".bash": "bash", ".ps1": "powershell", ".js": "js", ".mjs": "js", ".ts": "ts",
         ".css": "css", ".html": "html", ".md": "md", ".rs": "rust", ".toml": "toml", ".yml": "yaml", ".yaml": "yaml",
@@ -125,7 +138,8 @@ def tool_text(inp):
 
 
 def process(files, tmap, since):
-    sessions, tickets = {}, collections.defaultdict(new_bucket)
+    """(sessions, tickets, notes) from the session logs; see the module doc and STRONG_RE for how work is credited."""
+    sessions, tickets, notes = {}, collections.defaultdict(new_bucket), collections.defaultdict(list)
     for main in files:
         sid = pathlib.Path(main).stem
         sub = glob.glob(os.path.join(os.path.dirname(main), sid, "subagents", "*.jsonl"))
@@ -133,6 +147,7 @@ def process(files, tmap, since):
         s.update({"id": sid, "project": pathlib.Path(main).parent.name, "title": "", "first_prompt": "",
                   "tickets": collections.Counter()})
         current = f"legacy:{sid}"
+        signal_t = None   # time of the last strong signal for `current`
         seen_msg = set()
         last_t = None
         for part_i, f in enumerate([main] + sub):
@@ -153,6 +168,8 @@ def process(files, tmap, since):
                             s["active_s"] += gap
                             tickets[current]["active_s"] += gap
                     last_t = t
+                    if not is_sub and signal_t and not current.startswith("legacy:") and (t - signal_t).total_seconds() > EXPIRE_S:
+                        current, signal_t = f"legacy:{sid}", None   # round 6: credit expires
                     tb = tickets[current]
                     tb["first"] = min(filter(None, [tb["first"], t]))
                     tb["last"] = max(filter(None, [tb["last"], t]))
@@ -161,12 +178,18 @@ def process(files, tmap, since):
                     continue
                 role = m.get("role")
                 content = m.get("content")
-                if role == "user" and not is_sub and not s["first_prompt"]:
+                if role == "user" and not is_sub:
                     txt = content if isinstance(content, str) else " ".join(
                         c.get("text", "") for c in (content or []) if isinstance(c, dict) and c.get("type") == "text")
-                    txt = re.sub(r"<[^>]+>", " ", txt or "").strip()
-                    if txt and not txt.startswith(("Caveat", "[Request")):
-                        s["first_prompt"] = re.sub(r"\s+", " ", txt)[:140]
+                    txt = strip_blocks(txt or "")   # round 6: reminders / pasted text name tickets Jason did not
+                    if txt and not txt.startswith(("Caveat", "[Request", "This session is being continued")):
+                        if not s["first_prompt"]:
+                            s["first_prompt"] = re.sub(r"\s+", " ", txt)[:140]
+                        named = list(dict.fromkeys(NAME_RE.findall(txt) + [tmap[f"T{n}"] for n in TNUM_RE.findall(txt) if f"T{n}" in tmap]))
+                        if 0 < len(named) <= 2:   # Jason named the ticket: strong signal
+                            current, signal_t = named[-1], t or signal_t
+                            s["tickets"][current] += 1
+                        add_note(notes, current, "you", scrub(txt, 300))
                 if role == "assistant":
                     u, mid = m.get("usage") or {}, m.get("id")
                     if u and mid not in seen_msg:
@@ -185,10 +208,28 @@ def process(files, tmap, since):
                     if c.get("type") == "tool_use":
                         name, inp = c.get("name", "?"), c.get("input") or {}
                         txt = tool_text(inp)
-                        names = NAME_RE.findall(txt) + [tmap[f"T{n}"] for n in TNUM_RE.findall(txt) if f"T{n}" in tmap]
-                        if names and not is_sub:
-                            current = names[-1]
-                            s["tickets"][current] += 1
+                        names = list(dict.fromkeys(NAME_RE.findall(txt) + [tmap[f"T{n}"] for n in TNUM_RE.findall(txt) if f"T{n}" in tmap]))
+                        # the ticket file counts only when opened or changed by Read/Edit/Write; a grep / sed peek in a
+                        # shell does not (12-08: one grep gave P1-DOC-unified-folder-structure 970M tokens)
+                        strong = STRONG_RE.findall(txt) + (FILE_RE.findall(str(inp.get("file_path", "")))
+                                                           if name in ("Read", "Edit", "Write") else [])
+                        if not is_sub and len(names) <= 2:
+                            # round 6: a tickets.py command or the ticket file switches; an old T-number (pre 12-01 tooling)
+                            # mentioned alone also does. A mention of the CURRENT ticket only renews its credit.
+                            pick = strong[-1] if strong else (names[-1] if names and TNUM_RE.search(txt) else None)
+                            if pick:
+                                current, signal_t = pick, last_t or signal_t
+                                s["tickets"][current] += 1
+                            elif current in names:
+                                signal_t = last_t or signal_t
+                        if not is_sub:
+                            for _q, ev in NOTE_RE.findall(inp.get("command", "") if isinstance(inp.get("command"), str) else ""):
+                                add_note(notes, current, "note", scrub(ev, 400))
+                            fp = inp.get("file_path") or ""
+                            if name in ("Edit", "Write", "Read") and fp:
+                                add_note(notes, current, "tool", f"{name} {os.path.basename(fp)}")
+                            elif name in ("Bash", "PowerShell") and inp.get("description"):
+                                add_note(notes, current, "tool", scrub(f"{name}: {inp['description']}", 140))
                         b2 = (s, tickets[current])
                         for b in b2:
                             b["tools"][name] += 1
@@ -221,6 +262,8 @@ def process(files, tmap, since):
                                 for b in b2:
                                     b["links"].add(cu)
                     elif c.get("type") == "text" and role == "assistant":
+                        if not is_sub:
+                            add_note(notes, current, "claude", scrub(c.get("text", ""), 400))
                         for u_ in URL_RE.findall(c.get("text", "")):
                             cu = clean_url(u_)
                             if cu:
@@ -228,7 +271,37 @@ def process(files, tmap, since):
                                 tickets[current]["links"].add(cu)
         if s["first"]:
             sessions[sid] = s
-    return sessions, tickets
+    return sessions, tickets, notes
+
+
+def strip_blocks(txt):
+    """Prompt text without harness blocks (system reminders, command output, pasted text) and tags."""
+    t = re.sub(r"(?s)<(system-reminder|command-[a-z-]+|local-command-[a-z-]+|task-notification)>.*?</\1>", " ", str(txt or ""))
+    t = re.sub(r"(?s)<pasted_content[^>]*>.*?</pasted_content[^>]*>", " [pasted text] ", t)
+    return re.sub(r"<[^>]+>", " ", t).strip()
+
+
+def scrub(txt, n):
+    """Short, single-line, secret-free text or '' (dropped). Emails masked, URL query secrets redacted."""
+    t = strip_blocks(txt)   # harness blocks inside a prompt are not Jason's words
+    t = re.sub(r"\s+", " ", t).strip()
+    t = URL_RE.sub(lambda m: clean_url(m.group(0)) or "[link]", t)
+    t = EMAIL.sub("[email]", t)
+    if not t or SECRET_ITEM.search(t):
+        return ""
+    return t[:n] + ("..." if len(t) > n else "")
+
+
+def add_note(notes, ticket, kind, text):
+    """Append one work note to a ticket (consecutive duplicates skipped, newest NOTES_MAX kept)."""
+    if not text or ticket.startswith("legacy:"):
+        return
+    q = notes[ticket]
+    if q and q[-1][1:] == [kind, text]:
+        return
+    q.append([None, kind, text])
+    if len(q) > NOTES_MAX:
+        del q[0]
 
 
 def cost(by_model, prices):
@@ -258,8 +331,9 @@ def main():
     a = ap.parse_args()
     prices = {k: v for k, v in json.loads((HERE / "prices.json").read_text()).items() if not k.startswith("_")} if (HERE / "prices.json").exists() else {}
     files = sorted(glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl")))
-    sessions, tickets = process(files, load_map(), a.since)
+    sessions, tickets, notes = process(files, load_map(), a.since)
     OUT.mkdir(exist_ok=True)
+    before = json.loads((OUT / "tickets.json").read_text(encoding="utf-8")) if (OUT / "tickets.json").exists() else {}
     sj = {}
     for sid, s in sessions.items():
         r = to_json(s, prices)
@@ -268,6 +342,15 @@ def main():
     tj = {k: to_json(v, prices) for k, v in tickets.items() if v["first"]}
     (OUT / "sessions.json").write_text(json.dumps(sj, indent=1), encoding="utf-8")
     (OUT / "tickets.json").write_text(json.dumps(tj, indent=1), encoding="utf-8")
+    # round 6: short scrubbed work notes per ticket for the local-AI summary (ticket_brief.py on the NUC)
+    (OUT / "notes.json").write_text(json.dumps({k: [[kd, tx] for _, kd, tx in v] for k, v in notes.items() if v},
+                                               indent=1, ensure_ascii=False), encoding="utf-8")
+    if before:
+        ch = sorted(((before.get(k, {}).get("tokens_total", 0), tj.get(k, {}).get("tokens_total", 0), k)
+                     for k in set(before) | set(tj) if not k.startswith("legacy:")), key=lambda x: -abs(x[1] - x[0]))[:10]
+        print("biggest token changes (before -> after):")
+        for b0, b1, k in ch:
+            print(f"  {b0:>14,} -> {b1:>14,}  {k}")
     real = {k: v for k, v in tj.items() if not k.startswith("legacy:")}
     leg = {k: v for k, v in tj.items() if k.startswith("legacy:")}
     tot = lambda d, f: sum(f(v) for v in d.values())  # noqa: E731

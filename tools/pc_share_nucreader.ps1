@@ -31,6 +31,11 @@ Notes:
         foreach ($f in <the four folders>) { icacls $f /remove nucreader }
         Remove-LocalUser nucreader      (then delete the Pass item by hand if wanted)
 #>
+# 2026-12-07: the password is made here or read from Proton Pass, never written in the file; it has to become a
+# SecureString for New-LocalUser / Set-LocalUser. PSScriptAnalyzer flags every ConvertTo-SecureString -AsPlainText
+# (code-health failed on every push of the repo for this one line). Suppressed for this rule only, with the reason.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '',
+    Justification = 'Password is generated or read from Pass at run time, never stored in the script')]
 param(
     [string]$Documents = 'C:\Users\USER\OneDrive - Empire State University\Documents',
     [string]$Downloads = 'C:\Users\USER\Downloads',

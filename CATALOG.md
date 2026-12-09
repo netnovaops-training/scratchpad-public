@@ -1,14 +1,14 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-07. Every script in this repo, one page per topic.*
+*Edition of 2026-12-09. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **610 scripts** in 9 chapters
-- **333** on the PC, **223** on the NUC, **27** on the Pi, **27** on the NAS
-- **296** have their own doc, **314** have only their header
+- **637 scripts** in 9 chapters
+- **355** on the PC, **226** on the NUC, **29** on the Pi, **27** on the NAS
+- **296** have their own doc, **341** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -20,9 +20,9 @@ How to read an entry: the first line is the script's own header line (the same l
 - [05 Documents and Paperless](#05-documents-and-paperless): 7 scripts
 - [06 Website Pages](#06-website-pages): 307 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
-- [08 PC Care](#08-pc-care): 31 scripts
-- [09 Operations and Backups](#09-operations-and-backups): 90 scripts
-- [10 Workshop](#10-workshop): 83 scripts
+- [08 PC Care](#08-pc-care): 32 scripts
+- [09 Operations and Backups](#09-operations-and-backups): 94 scripts
+- [10 Workshop](#10-workshop): 105 scripts
 
 ---
 
@@ -3282,7 +3282,7 @@ one PASS/FAIL check of everything a fresh session needs (Proton Pass on all thre
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/start_check.ps1`
-- **Last changed:** 2026-11-29 · **Documented:** no
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `sync_main.sh`
 
@@ -3529,6 +3529,14 @@ back up, then remove Docker leftovers on the PC (2026-11-13, Claude).
 - **Run:** `powershell -File docker_trim.ps1`
 - **Where:** PC · **File:** `tools/docker_trim.ps1`
 - **Last changed:** 2026-11-16 · **Documented:** yes
+
+### `pc_driver_check.ps1`
+
+.SYNOPSIS
+
+- **Run:** `pc_driver_check.ps1 -NoMail`
+- **Where:** PC · **File:** `tools/os_update/pc_driver_check.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
 
 ### `pc_drive_admin_setup.ps1`
 
@@ -3992,6 +4000,14 @@ Watch the other machine, and say so on Telegram when it stops answering.
 - **Where:** PC · **File:** `pc/ai-stack/watchdog/watch.py`
 - **Last changed:** 2026-11-19 · **Documented:** yes
 
+### `apt-auto.sh`
+
+Pi 5 "alex": apt update check daily, apt upgrade twice a week (2026-11-18).
+
+- **Run:** `apt-auto.sh check`
+- **Where:** Pi · **File:** `pi/apt-auto.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `pi_controld.py`
 
 Control D as the DNS of the Pi's VPN stack (2026-11-23). Run on the Pi in ~/stack.
@@ -4007,6 +4023,14 @@ move the Pi's download lane onto the NAS Downloads share (2026-11-23, T0082).
 - **Run:** `python3 ~/stack/pi_downloads_to_nas.py`
 - **Where:** Pi · **File:** `pi/pi_downloads_to_nas.py`
 - **Last changed:** 2026-11-23 · **Documented:** no
+
+### `swap-care.sh`
+
+Pi 5 "alex": reboot when an update asks for it, else refresh swap safely (2026-11-18).
+
+- **Run:** no usage line in the header
+- **Where:** Pi · **File:** `pi/swap-care.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `qbt_fix.py`
 
@@ -4103,6 +4127,22 @@ add the [path] folders that were in no backup to the PC's KopiaUI repo
 - **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path] [-NoSnapshot]`
 - **Where:** PC · **File:** `tools/kopia_add_d_sources.ps1`
 - **Last changed:** 2026-11-18 · **Documented:** no
+
+### `machine_restore.sh`
+
+the undo for machine_snapshot.sh (2026-11-19). Run ON the NUC or the Pi.
+
+- **Run:** `bash machine_restore.sh ~/archive/2026-11-19/code-snapshot-2026-11-19_1832.tar.gz`
+- **Where:** NUC · **File:** `tools/machine_restore.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `machine_snapshot.sh`
+
+one "before" copy of every script and config on the NUC and the Pi 5 (2026-11-19).
+
+- **Run:** `bash [path]`
+- **Where:** NUC · **File:** `tools/machine_snapshot.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `nas_move.py`
 
@@ -4326,6 +4366,14 @@ copy only the CHANGED files of the PC's feed/ to the NUC backlog page, over SSH.
 - **Where:** PC · **File:** `tools/backlog/push-feed-changed.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `binit.py`
+
+Jason's bin: removed things go to the system trash and a log says what, from where, when and why.
+
+- **Run:** `binit.py add PATH... --why "reason"`
+- **Where:** PC · **File:** `tools/binit.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `broadview_batches.py`
 
 Turn broadview.json (broadview_parse.py) into Actual import batches (2026-11-17, money import).
@@ -4422,6 +4470,14 @@ check each file env_copies_to_pass.py rewrote against its Pass backup note (2026
 - **Where:** PC · **File:** `tools/env_copies_verify.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
 
+### `env_survey.py`
+
+names-only survey of .env files: duplicates and plain secrets (2026-12-07).
+
+- **Run:** `py -3.14 -I [path] FILE [FILE ...]`
+- **Where:** PC · **File:** `tools/env_survey.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `folder_inventory.py`
 
 read-only list of every top folder on this machine, one CSV row each (T0002 step 1).
@@ -4429,6 +4485,30 @@ read-only list of every top folder on this machine, one CSV row each (T0002 step
 - **Run:** `python3 folder_inventory.py MACHINE OUT.csv ROOT[:DEPTH] [ROOT[:DEPTH] ...]`
 - **Where:** PC · **File:** `tools/folder_inventory.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `folder_move_dryrun.ps1`
+
+read-only dry run for P1-DOC-unified-folder-structure-code-documents-data (step 3/4).
+
+- **Run:** `powershell -NoProfile -File [path]`
+- **Where:** PC · **File:** `tools/folder_move_dryrun.ps1`
+- **Last changed:** 2026-12-08 · **Documented:** no
+
+### `folder_move_gfa_slice.ps1`
+
+step 4, first slice of P1-DOC-unified-folder-structure-code-documents-data.
+
+- **Run:** `pwsh -File folder_move_gfa_slice.ps1`
+- **Where:** PC · **File:** `tools/folder_move_gfa_slice.ps1`
+- **Last changed:** 2026-12-08 · **Documented:** no
+
+### `gpu_power_cap.ps1`
+
+.SYNOPSIS
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/hwmon/gpu_power_cap.ps1`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `hw_pc_smart.ps1`
 
@@ -4502,6 +4582,30 @@ T1018 (Jason 11-18: "do the recommended"): rebuild ~/languagetool-ngrams, lost i
 - **Where:** PC · **File:** `tools/ngrams_fetch.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `nuc_compose_envfile_to_env.py`
+
+step 2 of the NUC one-.env merge (2026-12-07, after nuc_env_merge.py apply).
+
+- **Run:** `python3 nuc_compose_envfile_to_env.py`
+- **Where:** PC · **File:** `tools/nuc_compose_envfile_to_env.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `nuc_env_merge.py`
+
+fold every NUC env/refs file into ONE ~/nuc-homelab/.env with no secrets in it (2026-12-07).
+
+- **Run:** `python3 nuc_env_merge.py snapshot before`
+- **Where:** PC · **File:** `tools/nuc_env_merge.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `image_updates.ps1`
+
+.SYNOPSIS
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/os_update/image_updates.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
 ### `os_update.sh`
 
 OS patch + tidy run for the NUC and the Pi (ticket
@@ -4509,6 +4613,54 @@ OS patch + tidy run for the NUC and the Pi (ticket
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/os_update/os_update.sh`
 - **Last changed:** 2026-12-07 · **Documented:** no
+
+### `pc_maintenance.ps1`
+
+.SYNOPSIS
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/os_update/pc_maintenance.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
+### `pc_nvidia_driver.ps1`
+
+.SYNOPSIS
+
+- **Run:** `pc_nvidia_driver.ps1 -DryRun`
+- **Where:** PC · **File:** `tools/os_update/pc_nvidia_driver.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
+### `pc_restart_notice.ps1`
+
+.SYNOPSIS
+
+- **Run:** `pc_restart_notice.ps1`
+- **Where:** PC · **File:** `tools/os_update/pc_restart_notice.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
+### `pc_update_restart.ps1`
+
+.SYNOPSIS
+
+- **Run:** `pc_update_restart.ps1 -DryRun`
+- **Where:** PC · **File:** `tools/os_update/pc_update_restart.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
+### `winget_adopt_scan.ps1`
+
+.SYNOPSIS
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/os_update/winget_adopt_scan.ps1`
+- **Last changed:** 2026-12-07 · **Documented:** no
+
+### `pass_cli_update.ps1`
+
+pass_cli_update.ps1 (2026-12-08, ticket P3-OPS-automate-pass-cli-updates-nuc-pi). PC side of the pass-cli updater.
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/pass_cli_update.ps1`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `pass_find_items.py`
 
@@ -4526,6 +4678,22 @@ Print one Pass item's JSON SHAPE: keys, types, and string LENGTHS only.
 - **Where:** PC · **File:** `tools/pass_item_shape.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
 
+### `pass_provider_notes.py`
+
+2026-12-07: write "where to log in and how to change it" into the note of every Proton Pass
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/pass_provider_notes.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `pat_cleanup_20261208.ps1`
+
+P1-SEC-clean-up-proton-pass-access-tokens. JASON runs this on the PC (Claude may not
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/pat_cleanup_20261208.ps1`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `pc_admin_batch_2026-11-23.ps1`
 
 the PC steps from 2026-11-23 that need an ADMIN PowerShell, in one run.
@@ -4540,7 +4708,7 @@ move the last plain secrets in the PC's ai-stack .env into Proton Pass (2026-11-
 
 - **Run:** `py -3.14 -I [path]`
 - **Where:** PC · **File:** `tools/pc_env_to_pass.py`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-07 · **Documented:** no
 
 ### `pc_images_to_nuc.ps1`
 
@@ -4572,7 +4740,7 @@ Requires -RunAsAdministrator
 
 - **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path]`
 - **Where:** PC · **File:** `tools/pc_share_nucreader.ps1`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-07 · **Documented:** no
 
 ### `photo_meta.py`
 
@@ -4806,6 +4974,38 @@ keep Claude Code Remote Control running on the PC, always (2026-11-19).
 - **Where:** PC · **File:** `tools/remote-control-server.ps1`
 - **Last changed:** 2026-11-19 · **Documented:** no
 
+### `scan_all.sh`
+
+one security scan pass over this machine's containers and code (2026-12-06, Jason: "run each scan").
+
+- **Run:** `scan_all.sh OUT_DIR REPO_DIR [REPO_DIR ...]`
+- **Where:** PC · **File:** `tools/scan/scan_all.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `scan_cycle.sh`
+
+the scheduled security scan, Tue / Thu / Sat (Jason 2026-12-07: "T Th and Sat instead of daily").
+
+- **Run:** no usage line in the header
+- **Where:** NUC · **File:** `tools/scan/scan_cycle.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `scan_summarize.py`
+
+summarize.py - turn one scan_all.sh output folder into a short Markdown summary (counts, worst first).
+
+- **Run:** `python summarize.py OUT_DIR > summary.md`
+- **Where:** PC · **File:** `tools/scan/scan_summarize.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `authentik_env_to_pass.py`
+
+move the plain secrets of the PARKED Authentik stack into Proton Pass (PC).
+
+- **Run:** `py -3.14 -I [path]`
+- **Where:** PC · **File:** `tools/security/authentik_env_to_pass.py`
+- **Last changed:** 2026-12-08 · **Documented:** no
+
 ### `egress_watch.py`
 
 every 5 minutes: is the NUC uploading far more than normal, or is one client pulling
@@ -4813,6 +5013,14 @@ every 5 minutes: is the NUC uploading far more than normal, or is one client pul
 - **Run:** `python3 ~/hwmon/egress_watch.py`
 - **Where:** PC · **File:** `tools/security/egress_watch.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
+
+### `envscan.py`
+
+envscan.py ROOT [ROOT ...] - list .env files: plain-text secret values vs pass:// references (counts only).
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/security/envscan.py`
+- **Last changed:** 2026-12-07 · **Documented:** no
 
 ### `pc_defender_harden.ps1`
 
@@ -4900,7 +5108,7 @@ rebuild per-session and per-ticket work stats from the PC's Claude Code session 
 
 - **Run:** `python legacy_recover.py [--since 2026-11-01]`
 - **Where:** PC · **File:** `tools/ticket_stats/legacy_recover.py`
-- **Last changed:** 2026-12-06 · **Documented:** no
+- **Last changed:** 2026-12-08 · **Documented:** no
 
 ### `legacy_report.py`
 
@@ -4909,6 +5117,14 @@ turn out/sessions.json + out/tickets.json into one PDF for Paperless (Jason 2026
 - **Run:** `python legacy_report.py`
 - **Where:** PC · **File:** `tools/ticket_stats/legacy_report.py`
 - **Last changed:** 2026-12-06 · **Documented:** no
+
+### `refresh.ps1`
+
+rebuild the ticket work stats + work notes from this PC's Claude Code session logs and copy them to the
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/ticket_stats/refresh.ps1`
+- **Last changed:** 2026-12-08 · **Documented:** no
 
 ### `todo_api.py`
 

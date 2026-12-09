@@ -57,17 +57,17 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <div class="wrap"><header class="mast">
 <div class="kicker">Public edition · scripts of the home lab</div>
 <h1>The Scratchpad Catalog</h1>
-<div class="issue">Edition of 2026-12-07</div></header>
+<div class="issue">Edition of 2026-12-09</div></header>
 <div class="cover"><div>
 <p>Every script in this repo, gathered into chapters like a magazine: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up.</p>
 <p>Start with the contents, or type in the search box: it filters by name, folder, machine or any word from the description. Each card's first line is the script's own header line.</p>
 </div><div class="stats">
-<div class="stat"><b>610</b><span>scripts</span></div>
+<div class="stat"><b>637</b><span>scripts</span></div>
 <div class="stat"><b>9</b><span>chapters</span></div>
 <div class="stat"><b>296</b><span>with their own doc</span></div>
-<div class="stat"><b>333</b><span>run on the PC</span></div>
-<div class="stat"><b>223</b><span>run on the NUC</span></div>
-<div class="stat"><b>27</b><span>run on the Pi</span></div>
+<div class="stat"><b>355</b><span>run on the PC</span></div>
+<div class="stat"><b>226</b><span>run on the NUC</span></div>
+<div class="stat"><b>29</b><span>run on the Pi</span></div>
 <div class="stat"><b>27</b><span>run on the NAS</span></div>
 </div></div>
 <div class="search"><label class="kicker" for="q">Search the catalog</label>
@@ -80,9 +80,9 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <li><a href="#ch05"><span class="n">5</span><span>Documents and Paperless</span><span class="c">7</span></a></li>
 <li><a href="#ch06"><span class="n">6</span><span>Website Pages</span><span class="c">307</span></a></li>
 <li><a href="#ch07"><span class="n">7</span><span>Developer Tools</span><span class="c">32</span></a></li>
-<li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">31</span></a></li>
-<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">90</span></a></li>
-<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">83</span></a></li>
+<li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">32</span></a></li>
+<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">94</span></a></li>
+<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">105</span></a></li>
 </ol></nav>
 <section class="ch" id="ch01"><div class="kicker">Chapter 1</div>
 <h2>Sign-in and People</h2>
@@ -2528,7 +2528,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/start_check.ps1 one pass/fail check of everything a fresh session needs (proton pass on all three machines,  pc developer tools undocumented"><h3><code>start_check.ps1</code></h3>
 <p>one PASS/FAIL check of everything a fresh session needs (Proton Pass on all three machines,</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-29</span>
+<span class="tag">changed 2026-12-09</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/start_check.ps1</div></article>
 <article data-s="tools/sync_main.sh bring `main` up to date in every clone on this pc, fast-forward only (2026-11-19). bash [path] pc developer tools undocumented"><h3><code>sync_main.sh</code></h3>
@@ -2716,6 +2716,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-16</span>
 <span class="tag">documented</span></div>
 <div class="path">tools/docker_trim.ps1</div></article>
+<article data-s="tools/os_update/pc_driver_check.ps1 .synopsis pc_driver_check.ps1 -nomail pc pc care undocumented"><h3><code>pc_driver_check.ps1</code></h3>
+<p>.SYNOPSIS</p><code class="run">pc_driver_check.ps1 -NoMail</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/pc_driver_check.ps1</div></article>
 <article data-s="tools/pc_drive_admin_setup.ps1 the one admin step for drive smart logging and fan speeds in grafana (t0759, 2026-11-21). powershell -executionpolicy bypass -file [path] pc pc care undocumented"><h3><code>pc_drive_admin_setup.ps1</code></h3>
 <p>the ONE admin step for drive SMART logging and fan speeds in Grafana (T0759, 2026-11-21).</p><code class="run">powershell -ExecutionPolicy Bypass -File [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3063,6 +3069,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag">documented</span></div>
 <div class="path">pc/ai-stack/watchdog/watch.py</div></article>
+<article data-s="pi/apt-auto.sh pi 5 &quot;alex&quot;: apt update check daily, apt upgrade twice a week (2026-11-18). apt-auto.sh check pi operations and backups undocumented"><h3><code>apt-auto.sh</code></h3>
+<p>Pi 5 &quot;alex&quot;: apt update check daily, apt upgrade twice a week (2026-11-18).</p><code class="run">apt-auto.sh check</code><div class="meta">
+<span class="tag m-Pi">Pi</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">pi/apt-auto.sh</div></article>
 <article data-s="pi/pi_controld.py control d as the dns of the pi&#x27;s vpn stack (2026-11-23). run on the pi in ~/stack. python3 pi_controld.py image_with_digest pi operations and backups undocumented"><h3><code>pi_controld.py</code></h3>
 <p>Control D as the DNS of the Pi&#x27;s VPN stack (2026-11-23). Run on the Pi in ~/stack.</p><code class="run">python3 pi_controld.py IMAGE_WITH_DIGEST</code><div class="meta">
 <span class="tag m-Pi">Pi</span>
@@ -3075,6 +3087,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-23</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">pi/pi_downloads_to_nas.py</div></article>
+<article data-s="pi/swap-care.sh pi 5 &quot;alex&quot;: reboot when an update asks for it, else refresh swap safely (2026-11-18).  pi operations and backups undocumented"><h3><code>swap-care.sh</code></h3>
+<p>Pi 5 &quot;alex&quot;: reboot when an update asks for it, else refresh swap safely (2026-11-18).</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-Pi">Pi</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">pi/swap-care.sh</div></article>
 <article data-s="pi/tools/qbt_fix.py give the pi&#x27;s qbittorrent a permanent webui password kept in proton pass (t0872, 2026-11-18).  pi operations and backups documented"><h3><code>qbt_fix.py</code></h3>
 <p>give the Pi&#x27;s qBittorrent a permanent WebUI password kept in Proton Pass (T0872, 2026-11-18).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-Pi">Pi</span>
@@ -3147,6 +3165,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/kopia_add_d_sources.ps1</div></article>
+<article data-s="tools/machine_restore.sh the undo for machine_snapshot.sh (2026-11-19). run on the nuc or the pi. bash machine_restore.sh ~/archive/2026-11-19/code-snapshot-2026-11-19_1832.tar.gz nuc operations and backups undocumented"><h3><code>machine_restore.sh</code></h3>
+<p>the undo for machine_snapshot.sh (2026-11-19). Run ON the NUC or the Pi.</p><code class="run">bash machine_restore.sh ~/archive/2026-11-19/code-snapshot-2026-11-19_1832.tar.gz</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/machine_restore.sh</div></article>
+<article data-s="tools/machine_snapshot.sh one &quot;before&quot; copy of every script and config on the nuc and the pi 5 (2026-11-19). bash [path] nuc operations and backups undocumented"><h3><code>machine_snapshot.sh</code></h3>
+<p>one &quot;before&quot; copy of every script and config on the NUC and the Pi 5 (2026-11-19).</p><code class="run">bash [path]</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/machine_snapshot.sh</div></article>
 <article data-s="tools/nas_move.py t1014 phase 2: carry out a move list on the synology nas (python 3.8), journaled, restartable. python3 ~/t1014/nas_move.py ops.jsonl journal.jsonl [--minutes 15] nas operations and backups undocumented"><h3><code>nas_move.py</code></h3>
 <p>T1014 phase 2: carry out a move list ON the Synology NAS (Python 3.8), journaled, restartable.</p><code class="run">python3 ~/t1014/nas_move.py OPS.jsonl JOURNAL.jsonl [--minutes 15]</code><div class="meta">
 <span class="tag m-NAS">NAS</span>
@@ -3314,6 +3344,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/backlog/push-feed-changed.sh</div></article>
+<article data-s="tools/binit.py jason&#x27;s bin: removed things go to the system trash and a log says what, from where, when and why. binit.py add path... --why &quot;reason&quot; pc workshop undocumented"><h3><code>binit.py</code></h3>
+<p>Jason&#x27;s bin: removed things go to the system trash and a log says what, from where, when and why.</p><code class="run">binit.py add PATH... --why &quot;reason&quot;</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/binit.py</div></article>
 <article data-s="tools/broadview_batches.py turn broadview.json (broadview_parse.py) into actual import batches (2026-11-17, money import). python broadview_batches.py broadview.json outdir suffix from to [size] pc workshop undocumented"><h3><code>broadview_batches.py</code></h3>
 <p>Turn broadview.json (broadview_parse.py) into Actual import batches (2026-11-17, money import).</p><code class="run">python broadview_batches.py broadview.json OUTDIR SUFFIX FROM TO [SIZE]</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3386,12 +3422,36 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/env_copies_verify.py</div></article>
+<article data-s="tools/env_survey.py names-only survey of .env files: duplicates and plain secrets (2026-12-07). py -3.14 -i [path] file [file ...] pc workshop undocumented"><h3><code>env_survey.py</code></h3>
+<p>names-only survey of .env files: duplicates and plain secrets (2026-12-07).</p><code class="run">py -3.14 -I [path] FILE [FILE ...]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/env_survey.py</div></article>
 <article data-s="tools/folder_inventory.py read-only list of every top folder on this machine, one csv row each (t0002 step 1). python3 folder_inventory.py machine out.csv root[:depth] [root[:depth] ...] pc workshop undocumented"><h3><code>folder_inventory.py</code></h3>
 <p>read-only list of every top folder on this machine, one CSV row each (T0002 step 1).</p><code class="run">python3 folder_inventory.py MACHINE OUT.csv ROOT[:DEPTH] [ROOT[:DEPTH] ...]</code><div class="meta">
 <span class="tag m-PC">PC</span>
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/folder_inventory.py</div></article>
+<article data-s="tools/folder_move_dryrun.ps1 read-only dry run for p1-doc-unified-folder-structure-code-documents-data (step 3/4). powershell -noprofile -file [path] pc workshop undocumented"><h3><code>folder_move_dryrun.ps1</code></h3>
+<p>read-only dry run for P1-DOC-unified-folder-structure-code-documents-data (step 3/4).</p><code class="run">powershell -NoProfile -File [path]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-08</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/folder_move_dryrun.ps1</div></article>
+<article data-s="tools/folder_move_gfa_slice.ps1 step 4, first slice of p1-doc-unified-folder-structure-code-documents-data. pwsh -file folder_move_gfa_slice.ps1 pc workshop undocumented"><h3><code>folder_move_gfa_slice.ps1</code></h3>
+<p>step 4, first slice of P1-DOC-unified-folder-structure-code-documents-data.</p><code class="run">pwsh -File folder_move_gfa_slice.ps1</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-08</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/folder_move_gfa_slice.ps1</div></article>
+<article data-s="tools/hwmon/gpu_power_cap.ps1 .synopsis  pc workshop undocumented"><h3><code>gpu_power_cap.ps1</code></h3>
+<p>.SYNOPSIS</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/hwmon/gpu_power_cap.ps1</div></article>
 <article data-s="tools/hwmon/hw_pc_smart.ps1 every drive&#x27;s smart health into grafana and a csv log, once a minute (2026-11-24).  pc workshop undocumented"><h3><code>hw_pc_smart.ps1</code></h3>
 <p>every drive&#x27;s SMART health into Grafana and a CSV log, once a minute (2026-11-24).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3446,12 +3506,66 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/ngrams_fetch.sh</div></article>
+<article data-s="tools/nuc_compose_envfile_to_env.py step 2 of the nuc one-.env merge (2026-12-07, after nuc_env_merge.py apply). python3 nuc_compose_envfile_to_env.py pc workshop undocumented"><h3><code>nuc_compose_envfile_to_env.py</code></h3>
+<p>step 2 of the NUC one-.env merge (2026-12-07, after nuc_env_merge.py apply).</p><code class="run">python3 nuc_compose_envfile_to_env.py</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/nuc_compose_envfile_to_env.py</div></article>
+<article data-s="tools/nuc_env_merge.py fold every nuc env/refs file into one ~/nuc-homelab/.env with no secrets in it (2026-12-07). python3 nuc_env_merge.py snapshot before pc workshop undocumented"><h3><code>nuc_env_merge.py</code></h3>
+<p>fold every NUC env/refs file into ONE ~/nuc-homelab/.env with no secrets in it (2026-12-07).</p><code class="run">python3 nuc_env_merge.py snapshot before</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/nuc_env_merge.py</div></article>
+<article data-s="tools/os_update/image_updates.ps1 .synopsis  pc workshop undocumented"><h3><code>image_updates.ps1</code></h3>
+<p>.SYNOPSIS</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/image_updates.ps1</div></article>
 <article data-s="tools/os_update/os_update.sh os patch + tidy run for the nuc and the pi (ticket  pc workshop undocumented"><h3><code>os_update.sh</code></h3>
 <p>OS patch + tidy run for the NUC and the Pi (ticket</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
 <span class="tag">changed 2026-12-07</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/os_update/os_update.sh</div></article>
+<article data-s="tools/os_update/pc_maintenance.ps1 .synopsis  pc workshop undocumented"><h3><code>pc_maintenance.ps1</code></h3>
+<p>.SYNOPSIS</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/pc_maintenance.ps1</div></article>
+<article data-s="tools/os_update/pc_nvidia_driver.ps1 .synopsis pc_nvidia_driver.ps1 -dryrun pc workshop undocumented"><h3><code>pc_nvidia_driver.ps1</code></h3>
+<p>.SYNOPSIS</p><code class="run">pc_nvidia_driver.ps1 -DryRun</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/pc_nvidia_driver.ps1</div></article>
+<article data-s="tools/os_update/pc_restart_notice.ps1 .synopsis pc_restart_notice.ps1 pc workshop undocumented"><h3><code>pc_restart_notice.ps1</code></h3>
+<p>.SYNOPSIS</p><code class="run">pc_restart_notice.ps1</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/pc_restart_notice.ps1</div></article>
+<article data-s="tools/os_update/pc_update_restart.ps1 .synopsis pc_update_restart.ps1 -dryrun pc workshop undocumented"><h3><code>pc_update_restart.ps1</code></h3>
+<p>.SYNOPSIS</p><code class="run">pc_update_restart.ps1 -DryRun</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/pc_update_restart.ps1</div></article>
+<article data-s="tools/os_update/winget_adopt_scan.ps1 .synopsis  pc workshop undocumented"><h3><code>winget_adopt_scan.ps1</code></h3>
+<p>.SYNOPSIS</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/winget_adopt_scan.ps1</div></article>
+<article data-s="tools/pass_cli_update.ps1 pass_cli_update.ps1 (2026-12-08, ticket p3-ops-automate-pass-cli-updates-nuc-pi). pc side of the pass-cli updater.  pc workshop undocumented"><h3><code>pass_cli_update.ps1</code></h3>
+<p>pass_cli_update.ps1 (2026-12-08, ticket P3-OPS-automate-pass-cli-updates-nuc-pi). PC side of the pass-cli updater.</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/pass_cli_update.ps1</div></article>
 <article data-s="tools/pass_find_items.py find proton pass items by title match and report found / not found only. python pass_find_items.py --vault &quot;nuc services&quot; --pattern paperless --pattern jellyfin --field password pc workshop undocumented"><h3><code>pass_find_items.py</code></h3>
 <p>Find Proton Pass items by title match and report found / not found only.</p><code class="run">python pass_find_items.py --vault &quot;NUC services&quot; --pattern paperless --pattern jellyfin --field password</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3464,6 +3578,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/pass_item_shape.py</div></article>
+<article data-s="tools/pass_provider_notes.py 2026-12-07: write &quot;where to log in and how to change it&quot; into the note of every proton pass  pc workshop undocumented"><h3><code>pass_provider_notes.py</code></h3>
+<p>2026-12-07: write &quot;where to log in and how to change it&quot; into the note of every Proton Pass</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/pass_provider_notes.py</div></article>
+<article data-s="tools/pat_cleanup_20261208.ps1 p1-sec-clean-up-proton-pass-access-tokens. jason runs this on the pc (claude may not  pc workshop undocumented"><h3><code>pat_cleanup_20261208.ps1</code></h3>
+<p>P1-SEC-clean-up-proton-pass-access-tokens. JASON runs this on the PC (Claude may not</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/pat_cleanup_20261208.ps1</div></article>
 <article data-s="tools/pc_admin_batch_2026-11-23.ps1 the pc steps from 2026-11-23 that need an admin powershell, in one run. powershell -noprofile -executionpolicy bypass -file [path] pc workshop undocumented"><h3><code>pc_admin_batch_2026-11-23.ps1</code></h3>
 <p>the PC steps from 2026-11-23 that need an ADMIN PowerShell, in one run.</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3473,7 +3599,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/pc_env_to_pass.py move the last plain secrets in the pc&#x27;s ai-stack .env into proton pass (2026-11-24). py -3.14 -i [path] pc workshop undocumented"><h3><code>pc_env_to_pass.py</code></h3>
 <p>move the last plain secrets in the PC&#x27;s ai-stack .env into Proton Pass (2026-11-24).</p><code class="run">py -3.14 -I [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-24</span>
+<span class="tag">changed 2026-12-07</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/pc_env_to_pass.py</div></article>
 <article data-s="tools/pc_images_to_nuc.ps1 send the pc&#x27;s running containers to the nuc for the tuesday update email (2026-11-18).  nuc workshop undocumented"><h3><code>pc_images_to_nuc.ps1</code></h3>
@@ -3497,7 +3623,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/pc_share_nucreader.ps1 requires -runasadministrator powershell -noprofile -executionpolicy bypass -file [path] pc workshop undocumented"><h3><code>pc_share_nucreader.ps1</code></h3>
 <p>Requires -RunAsAdministrator</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-24</span>
+<span class="tag">changed 2026-12-07</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/pc_share_nucreader.ps1</div></article>
 <article data-s="tools/photo_meta.py small, dependency-free helpers for the t1014 photo unify plan (unify_photos.py).  pc workshop undocumented"><h3><code>photo_meta.py</code></h3>
@@ -3674,12 +3800,42 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/remote-control-server.ps1</div></article>
+<article data-s="tools/scan/scan_all.sh one security scan pass over this machine&#x27;s containers and code (2026-12-06, jason: &quot;run each scan&quot;). scan_all.sh out_dir repo_dir [repo_dir ...] pc workshop undocumented"><h3><code>scan_all.sh</code></h3>
+<p>one security scan pass over this machine&#x27;s containers and code (2026-12-06, Jason: &quot;run each scan&quot;).</p><code class="run">scan_all.sh OUT_DIR REPO_DIR [REPO_DIR ...]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/scan/scan_all.sh</div></article>
+<article data-s="tools/scan/scan_cycle.sh the scheduled security scan, tue / thu / sat (jason 2026-12-07: &quot;t th and sat instead of daily&quot;).  nuc workshop undocumented"><h3><code>scan_cycle.sh</code></h3>
+<p>the scheduled security scan, Tue / Thu / Sat (Jason 2026-12-07: &quot;T Th and Sat instead of daily&quot;).</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/scan/scan_cycle.sh</div></article>
+<article data-s="tools/scan/scan_summarize.py summarize.py - turn one scan_all.sh output folder into a short markdown summary (counts, worst first). python summarize.py out_dir &gt; summary.md pc workshop undocumented"><h3><code>scan_summarize.py</code></h3>
+<p>summarize.py - turn one scan_all.sh output folder into a short Markdown summary (counts, worst first).</p><code class="run">python summarize.py OUT_DIR &gt; summary.md</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/scan/scan_summarize.py</div></article>
+<article data-s="tools/security/authentik_env_to_pass.py move the plain secrets of the parked authentik stack into proton pass (pc). py -3.14 -i [path] pc workshop undocumented"><h3><code>authentik_env_to_pass.py</code></h3>
+<p>move the plain secrets of the PARKED Authentik stack into Proton Pass (PC).</p><code class="run">py -3.14 -I [path]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-08</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/security/authentik_env_to_pass.py</div></article>
 <article data-s="tools/security/egress_watch.py every 5 minutes: is the nuc uploading far more than normal, or is one client pulling python3 ~/hwmon/egress_watch.py pc workshop undocumented"><h3><code>egress_watch.py</code></h3>
 <p>every 5 minutes: is the NUC uploading far more than normal, or is one client pulling</p><code class="run">python3 ~/hwmon/egress_watch.py</code><div class="meta">
 <span class="tag m-PC">PC</span>
 <span class="tag">changed 2026-11-24</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/security/egress_watch.py</div></article>
+<article data-s="tools/security/envscan.py envscan.py root [root ...] - list .env files: plain-text secret values vs pass:// references (counts only).  pc workshop undocumented"><h3><code>envscan.py</code></h3>
+<p>envscan.py ROOT [ROOT ...] - list .env files: plain-text secret values vs pass:// references (counts only).</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-07</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/security/envscan.py</div></article>
 <article data-s="tools/security/pc_defender_harden.ps1 windows defender hardening for jason&#x27;s pc (approved 2026-11-24). powershell -noprofile -executionpolicy bypass -file [path] pc workshop undocumented"><h3><code>pc_defender_harden.ps1</code></h3>
 <p>Windows Defender hardening for Jason&#x27;s PC (approved 2026-11-24).</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3743,7 +3899,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/ticket_stats/legacy_recover.py rebuild per-session and per-ticket work stats from the pc&#x27;s claude code session logs. python legacy_recover.py [--since 2026-11-01] pc workshop undocumented"><h3><code>legacy_recover.py</code></h3>
 <p>rebuild per-session and per-ticket work stats from the PC&#x27;s Claude Code session logs.</p><code class="run">python legacy_recover.py [--since 2026-11-01]</code><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-12-06</span>
+<span class="tag">changed 2026-12-08</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/ticket_stats/legacy_recover.py</div></article>
 <article data-s="tools/ticket_stats/legacy_report.py turn out/sessions.json + out/tickets.json into one pdf for paperless (jason 2026-12-06: python legacy_report.py pc workshop undocumented"><h3><code>legacy_report.py</code></h3>
@@ -3752,6 +3908,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-12-06</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/ticket_stats/legacy_report.py</div></article>
+<article data-s="tools/ticket_stats/refresh.ps1 rebuild the ticket work stats + work notes from this pc&#x27;s claude code session logs and copy them to the  pc workshop undocumented"><h3><code>refresh.ps1</code></h3>
+<p>rebuild the ticket work stats + work notes from this PC&#x27;s Claude Code session logs and copy them to the</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-08</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/ticket_stats/refresh.ps1</div></article>
 <article data-s="tools/todo_api.py the /todo page: one unified to-do list, kept in a plain file (2026-11-16, v2).  pc workshop undocumented"><h3><code>todo_api.py</code></h3>
 <p>the /todo page: ONE unified to-do list, kept in a plain file (2026-11-16, v2).</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
