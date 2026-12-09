@@ -8,8 +8,12 @@
   sudo -u momhelp momhelp alerts
   sudo -u momhelp momhelp memory mom
 """
-import argparse, getpass, secrets, sys
+import argparse
+import getpass
+import secrets
+import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app import core  # noqa: E402
 
@@ -131,7 +135,7 @@ def main():
             print(f"{when}  {r['level']:<5} {r['source']:<9} {r['message']}")
 
     elif args.cmd == "models":
-        from app import router, memory
+        from app import memory, router
         print(f"profile: {router.PROFILE}")
         for h in router.health():
             print(f"  {h['role']:8} {h['model']:34} {'installed' if h['installed'] else 'MISSING'}")
