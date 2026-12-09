@@ -6,9 +6,9 @@
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **637 scripts** in 9 chapters
-- **355** on the PC, **226** on the NUC, **29** on the Pi, **27** on the NAS
-- **296** have their own doc, **341** have only their header
+- **639 scripts** in 9 chapters
+- **357** on the PC, **226** on the NUC, **29** on the Pi, **27** on the NAS
+- **296** have their own doc, **343** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -22,7 +22,7 @@ How to read an entry: the first line is the script's own header line (the same l
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 32 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 94 scripts
-- [10 Workshop](#10-workshop): 105 scripts
+- [10 Workshop](#10-workshop): 107 scripts
 
 ---
 
@@ -5046,6 +5046,14 @@ turn on CrowdSec enforcement on the NUC (approved by Jason 11-24).
 - **Where:** PC · **File:** `tools/sharedrive/publish.ps1`
 - **Last changed:** 2026-11-24 · **Documented:** no
 
+### `snap_signed_in.py`
+
+signed-in screenshots for ticket captures that only show the sign-in page (2026-12-09).
+
+- **Run:** `pass-cli run --env-file [path] --`
+- **Where:** PC · **File:** `tools/snap_signed_in.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `run_full.py`
 
 Nightly stag run over the NAS library while the Pictures -> Library move is still going.
@@ -5101,6 +5109,14 @@ unit tests for photo_meta.py (T1014). Run: python [path]
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/test_photo_meta.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `ticket_shot.py`
+
+take a picture of what changed and put it on the ticket (2026-12-09, P2-UI-one-ticket-app-beta part 9).
+
+- **Run:** `pass-cli run --env-file [path] --`
+- **Where:** PC · **File:** `tools/ticket_shot.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `legacy_recover.py`
 
