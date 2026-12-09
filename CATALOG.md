@@ -4062,7 +4062,7 @@ pull the NUC's secret-free config export into the Scratchpad and commit it.
 
 - **Run:** `py -3.14 -I [path]`
 - **Where:** PC · **File:** `tools/config_export_pull.py`
-- **Last changed:** 2026-11-19 · **Documented:** no
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `Backup-ToNas.ps1`
 
