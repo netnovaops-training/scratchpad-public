@@ -49,9 +49,21 @@ def open_asks(item):
 
 
 def steps(item):
-    """Numbered steps from the Do line(s): {1: 'text', 2: 'text', ...}."""
+    """Numbered steps from the Do line(s): {1: 'text', 2: 'text', ...}.
+
+    Falls back to the item's 'Steps: a | b | c' line (todo_steps.py, T0069) when the Do line has no
+    numbered '1) ... 2) ...' steps.
+    """
     do = " ".join(lines_of(item, "Do:"))
-    return {int(n): t.strip() for n, t in STEP_RE.findall(do)}
+    st = {int(n): t.strip() for n, t in STEP_RE.findall(do)}
+    # OUTCOME 2026-11-22 autopilot: T0069's Do line is a 'Hint:' with no numbered steps, so st was {}
+    # and plan_for() could never reach 'finish': after its Review said 'step 5 done' (all 5 Steps
+    # ticked, 'Step: done 5/5') first --json still said 'build step 6', a step that does not exist.
+    # Numbered Do steps still win; the Steps line is used only when there are none.
+    if not st:
+        plan = " ".join(lines_of(item, "Steps:"))
+        st = {k: t.strip() for k, t in enumerate(plan.split(" | "), 1) if t.strip()}
+    return st
 
 
 def plan_for(item):
@@ -103,9 +115,18 @@ def prompt(p):
 
 
 def first_items():
-    """Open [first] items, then P1, in list order."""
+    """Open [first] items, then P1, then the rest of the '## Now' block, in list order.
+
+    OUTCOME 2026-11-27 autopilot (T1044 loose end): since the 11-26 layout every [first]/P1 item was in
+    autopilot-skip.txt, so 'first' printed 'no open item: first' on 11-26 and 11-27 and the run picked T1028
+    by hand from the Now block (HANDOFF section 0). Now-block items come last, in list order, skipping the
+    "Jason's checks" section (his own steps). Tested 11-27 on the live list: first --json -> T1030.
+    """
     allx = [i for i in sp.items() if not i["done"]]
-    return [i for i in allx if "[first]" in i["head"]] + [i for i in allx if "[P1]" in i["head"] and "[first]" not in i["head"]]
+    out = [i for i in allx if "[first]" in i["head"]] + [i for i in allx if "[P1]" in i["head"] and "[first]" not in i["head"]]
+    seen = {i["id"] for i in out}
+    out += [i for i in allx if i["comp"] == "Now" and i["id"] not in seen and "Jason's checks" not in (i["sec"] or "")]
+    return out
 
 
 def main(argv):
