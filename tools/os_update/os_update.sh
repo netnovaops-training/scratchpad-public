@@ -122,7 +122,15 @@ fi
 # --- 4. reboot only if needed -------------------------------------------------
 if [ -f /var/run/reboot-required ]; then
   WHY=$(tr '\n' ' ' </var/run/reboot-required.pkgs 2>/dev/null | cut -c1-200)
-  if [ "$MODE" = apply ] && [ "$REBOOT" = yes ] && [ "$RC" -eq 0 ]; then
+  # Reboot hold (2026-12-09, P2-OPS-nuc-reboot-hold-long-jobs): the 12-09 03:01 reboot killed a 12 h music
+  # sort. A long job started through ~/bin/hold-reboot keeps a file in /run/reboot-hold; any file touched in
+  # the last 24 h postpones the reboot (reboot-required stays, so the daily nuc-reboot-window takes it later).
+  # A hold older than 24 h is ignored, so a crashed job can never block patching for good.
+  HOLDS=$(find /run/reboot-hold -maxdepth 1 -type f -mmin -1440 -printf '%f ' 2>/dev/null)
+  if [ -n "$HOLDS" ]; then
+    log "reboot: REQUIRED by ${WHY:-?} but POSTPONED by reboot hold: $HOLDS"
+    logger -t reboot-hold "os_update reboot postponed by: $HOLDS"
+  elif [ "$MODE" = apply ] && [ "$REBOOT" = yes ] && [ "$RC" -eq 0 ]; then
     if [ -n "$PRE_REBOOT" ]; then log "pre-reboot: $PRE_REBOOT"; bash -c "$PRE_REBOOT" >>"$LOG" 2>&1 || log "pre-reboot hook failed (rebooting anyway)"; fi
     log "reboot: required by ${WHY:-?}; rebooting in 1 minute"
     shutdown -r +1 "os_update: kernel/library updates" >>"$LOG" 2>&1

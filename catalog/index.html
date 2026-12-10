@@ -62,13 +62,13 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <p>Every script in this repo, gathered into chapters like a magazine: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up.</p>
 <p>Start with the contents, or type in the search box: it filters by name, folder, machine or any word from the description. Each card's first line is the script's own header line.</p>
 </div><div class="stats">
-<div class="stat"><b>639</b><span>scripts</span></div>
+<div class="stat"><b>645</b><span>scripts</span></div>
 <div class="stat"><b>9</b><span>chapters</span></div>
 <div class="stat"><b>296</b><span>with their own doc</span></div>
-<div class="stat"><b>357</b><span>run on the PC</span></div>
-<div class="stat"><b>226</b><span>run on the NUC</span></div>
+<div class="stat"><b>361</b><span>run on the PC</span></div>
+<div class="stat"><b>227</b><span>run on the NUC</span></div>
 <div class="stat"><b>29</b><span>run on the Pi</span></div>
-<div class="stat"><b>27</b><span>run on the NAS</span></div>
+<div class="stat"><b>28</b><span>run on the NAS</span></div>
 </div></div>
 <div class="search"><label class="kicker" for="q">Search the catalog</label>
 <input id="q" type="search" placeholder="Try: backup, NUC, rotate, docker" autocomplete="off">
@@ -81,8 +81,8 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <li><a href="#ch06"><span class="n">6</span><span>Website Pages</span><span class="c">307</span></a></li>
 <li><a href="#ch07"><span class="n">7</span><span>Developer Tools</span><span class="c">32</span></a></li>
 <li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">32</span></a></li>
-<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">94</span></a></li>
-<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">107</span></a></li>
+<li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">95</span></a></li>
+<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">112</span></a></li>
 </ol></nav>
 <section class="ch" id="ch01"><div class="kicker">Chapter 1</div>
 <h2>Sign-in and People</h2>
@@ -3165,6 +3165,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/kopia_add_d_sources.ps1</div></article>
+<article data-s="tools/kopia_add_media_source.ps1 add [path] (the media store made by media_manifest.py) to the pc&#x27;s powershell -noprofile -executionpolicy bypass -file [path] [-nosnapshot] pc operations and backups undocumented"><h3><code>kopia_add_media_source.ps1</code></h3>
+<p>add [path] (the media store made by media_manifest.py) to the PC&#x27;s</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path] [-NoSnapshot]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/kopia_add_media_source.ps1</div></article>
 <article data-s="tools/machine_restore.sh the undo for machine_snapshot.sh (2026-11-19). run on the nuc or the pi. bash machine_restore.sh ~/archive/2026-11-19/code-snapshot-2026-11-19_1832.tar.gz nuc operations and backups undocumented"><h3><code>machine_restore.sh</code></h3>
 <p>the undo for machine_snapshot.sh (2026-11-19). Run ON the NUC or the Pi.</p><code class="run">bash machine_restore.sh ~/archive/2026-11-19/code-snapshot-2026-11-19_1832.tar.gz</code><div class="meta">
 <span class="tag m-NUC">NUC</span>
@@ -3473,7 +3479,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/hwmon/hwmon_pc_fix_task_path.ps1 move the system task&#x27;s script to an admin-only folder (audit 2026-11-24, high #2). powershell -noprofile -executionpolicy bypass -file [path] pc workshop undocumented"><h3><code>hwmon_pc_fix_task_path.ps1</code></h3>
 <p>move the SYSTEM task&#x27;s script to an admin-only folder (audit 2026-11-24, High #2).</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path]</code><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-11-24</span>
+<span class="tag">changed 2026-12-09</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/hwmon/hwmon_pc_fix_task_path.ps1</div></article>
 <article data-s="tools/hwmon/miner_watch.py every 5 minutes: does anything on the nuc or pi look like a crypto miner? (2026-12-02) python3 ~/hwmon/miner_watch.py nuc workshop undocumented"><h3><code>miner_watch.py</code></h3>
@@ -3500,6 +3506,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-20</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/manga.py</div></article>
+<article data-s="tools/media_inventory.py read-only inventory of media files tracked in git repos. py -3 -i [path] [--out dir] repo [repo ...] pc workshop undocumented"><h3><code>media_inventory.py</code></h3>
+<p>Read-only inventory of media files tracked in git repos.</p><code class="run">py -3 -I [path] [--out DIR] REPO [REPO ...]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/media_inventory.py</div></article>
+<article data-s="tools/media_manifest.py media manifest: copy git-tracked media to a store, write a manifest, restore it. py -3 -i media_manifest.py snapshot repo --store [path] pc workshop undocumented"><h3><code>media_manifest.py</code></h3>
+<p>Media manifest: copy git-tracked media to a store, write a manifest, restore it.</p><code class="run">py -3 -I media_manifest.py snapshot REPO --store [path]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/media_manifest.py</div></article>
 <article data-s="tools/ngrams_fetch.sh t1018 (jason 11-18: &quot;do the recommended&quot;): rebuild ~/languagetool-ngrams, lost in the 11-15 wipe.  pc workshop undocumented"><h3><code>ngrams_fetch.sh</code></h3>
 <p>T1018 (Jason 11-18: &quot;do the recommended&quot;): rebuild ~/languagetool-ngrams, lost in the 11-15 wipe.</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -3524,10 +3542,16 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-12-07</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/os_update/image_updates.ps1</div></article>
+<article data-s="tools/os_update/install-reboot-hold.sh install the reboot hold on the nuc (2026-12-09, p2-ops-nuc-reboot-hold-long-jobs). run as root: sudo bash ~/reboot-hold/install-reboot-hold.sh nuc workshop undocumented"><h3><code>install-reboot-hold.sh</code></h3>
+<p>Install the reboot hold on the NUC (2026-12-09, P2-OPS-nuc-reboot-hold-long-jobs). Run as root:</p><code class="run">sudo bash ~/reboot-hold/install-reboot-hold.sh</code><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/os_update/install-reboot-hold.sh</div></article>
 <article data-s="tools/os_update/os_update.sh os patch + tidy run for the nuc and the pi (ticket  pc workshop undocumented"><h3><code>os_update.sh</code></h3>
 <p>OS patch + tidy run for the NUC and the Pi (ticket</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-12-07</span>
+<span class="tag">changed 2026-12-09</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/os_update/os_update.sh</div></article>
 <article data-s="tools/os_update/pc_maintenance.ps1 .synopsis  pc workshop undocumented"><h3><code>pc_maintenance.ps1</code></h3>
@@ -3758,6 +3782,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-18</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/prescan_tags.sh</div></article>
+<article data-s="tools/publish_report.py publish_report.py src.html name - put a report and its pdf on example.com/reports (= /tickets/reports/). py -3.14 [path] [path] home-lean-2026-12-09 nas workshop undocumented"><h3><code>publish_report.py</code></h3>
+<p>publish_report.py SRC.html NAME - put a report and its PDF on example.com/reports (= /tickets/reports/).</p><code class="run">py -3.14 [path] [path] home-lean-2026-12-09</code><div class="meta">
+<span class="tag m-NAS">NAS</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/publish_report.py</div></article>
 <article data-s="tools/raw_check_convert.py photo library ticket: make a full-size jpg for each &#x27;check&#x27; raw (the raw is the only python [path] rows.tsv log.jsonl [--minutes n] nas workshop undocumented"><h3><code>raw_check_convert.py</code></h3>
 <p>photo library ticket: make a full-size JPG for each &#x27;check&#x27; RAW (the RAW is the only</p><code class="run">python [path] ROWS.tsv LOG.jsonl [--minutes N]</code><div class="meta">
 <span class="tag m-NAS">NAS</span>
@@ -3896,6 +3926,12 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/t1014_spurts.py</div></article>
+<article data-s="tools/task_health.ps1 which of jason&#x27;s pc scheduled tasks failed on their last run (afk h, 2026-12-09). powershell -noprofile -executionpolicy bypass -file [path] pc workshop undocumented"><h3><code>task_health.ps1</code></h3>
+<p>which of Jason&#x27;s PC scheduled tasks failed on their last run (AFK h, 2026-12-09).</p><code class="run">powershell -NoProfile -ExecutionPolicy Bypass -File [path]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-09</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/task_health.ps1</div></article>
 <article data-s="tools/test_photo_meta.py unit tests for photo_meta.py (t1014). run: python [path]  pc workshop undocumented"><h3><code>test_photo_meta.py</code></h3>
 <p>unit tests for photo_meta.py (T1014). Run: python [path]</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>

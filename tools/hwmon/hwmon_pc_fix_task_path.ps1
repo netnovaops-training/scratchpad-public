@@ -19,10 +19,11 @@ $dir = 'C:\ProgramData\hwmon'
 $dst = Join-Path $dir 'hw_pc_smart.ps1'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Copy-Item -LiteralPath $src -Destination $dst -Force
-foreach ($p in @($dir, $dst)) {
-    # /inheritance:r drops inherited entries; SID names avoid localisation issues.
-    icacls $p /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
-}
+# /inheritance:r drops inherited entries; SID names avoid localisation issues.
+icacls $dir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
+# 2026-12-09: (OI)(CI) is folder-only. On the FILE icacls rejected the grants after dropping inheritance, so the
+# script was left with no access for anyone (SYSTEM included) and the task failed every minute 11-24..12-09.
+icacls $dst /inheritance:r /grant:r '*S-1-5-18:F' '*S-1-5-32-544:F' '*S-1-5-32-545:RX' | Out-Null
 $t = Get-ScheduledTask -TaskName 'PC hardware SMART' -ErrorAction Stop
 $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dst`""
 Set-ScheduledTask -TaskName 'PC hardware SMART' -Action $act | Out-Null

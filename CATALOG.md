@@ -6,9 +6,9 @@
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **639 scripts** in 9 chapters
-- **357** on the PC, **226** on the NUC, **29** on the Pi, **27** on the NAS
-- **296** have their own doc, **343** have only their header
+- **645 scripts** in 9 chapters
+- **361** on the PC, **227** on the NUC, **29** on the Pi, **28** on the NAS
+- **296** have their own doc, **349** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -21,8 +21,8 @@ How to read an entry: the first line is the script's own header line (the same l
 - [06 Website Pages](#06-website-pages): 307 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 32 scripts
-- [09 Operations and Backups](#09-operations-and-backups): 94 scripts
-- [10 Workshop](#10-workshop): 107 scripts
+- [09 Operations and Backups](#09-operations-and-backups): 95 scripts
+- [10 Workshop](#10-workshop): 112 scripts
 
 ---
 
@@ -4128,6 +4128,14 @@ add the [path] folders that were in no backup to the PC's KopiaUI repo
 - **Where:** PC · **File:** `tools/kopia_add_d_sources.ps1`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `kopia_add_media_source.ps1`
+
+add [path] (the media store made by media_manifest.py) to the PC's
+
+- **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path] [-NoSnapshot]`
+- **Where:** PC · **File:** `tools/kopia_add_media_source.ps1`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `machine_restore.sh`
 
 the undo for machine_snapshot.sh (2026-11-19). Run ON the NUC or the Pi.
@@ -4540,7 +4548,7 @@ move the SYSTEM task's script to an admin-only folder (audit 2026-11-24, High #2
 
 - **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path]`
 - **Where:** PC · **File:** `tools/hwmon/hwmon_pc_fix_task_path.ps1`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `miner_watch.py`
 
@@ -4574,6 +4582,22 @@ the scratchpad as manga-style flip books, one PDF per function zone, for Kavita.
 - **Where:** PC · **File:** `tools/manga.py`
 - **Last changed:** 2026-11-20 · **Documented:** no
 
+### `media_inventory.py`
+
+Read-only inventory of media files tracked in git repos.
+
+- **Run:** `py -3 -I [path] [--out DIR] REPO [REPO ...]`
+- **Where:** PC · **File:** `tools/media_inventory.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
+### `media_manifest.py`
+
+Media manifest: copy git-tracked media to a store, write a manifest, restore it.
+
+- **Run:** `py -3 -I media_manifest.py snapshot REPO --store [path]`
+- **Where:** PC · **File:** `tools/media_manifest.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `ngrams_fetch.sh`
 
 T1018 (Jason 11-18: "do the recommended"): rebuild ~/languagetool-ngrams, lost in the 11-15 wipe.
@@ -4606,13 +4630,21 @@ fold every NUC env/refs file into ONE ~/nuc-homelab/.env with no secrets in it (
 - **Where:** PC · **File:** `tools/os_update/image_updates.ps1`
 - **Last changed:** 2026-12-07 · **Documented:** no
 
+### `install-reboot-hold.sh`
+
+Install the reboot hold on the NUC (2026-12-09, P2-OPS-nuc-reboot-hold-long-jobs). Run as root:
+
+- **Run:** `sudo bash ~/reboot-hold/install-reboot-hold.sh`
+- **Where:** NUC · **File:** `tools/os_update/install-reboot-hold.sh`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `os_update.sh`
 
 OS patch + tidy run for the NUC and the Pi (ticket
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/os_update/os_update.sh`
-- **Last changed:** 2026-12-07 · **Documented:** no
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `pc_maintenance.ps1`
 
@@ -4918,6 +4950,14 @@ tag every not-yet-worked-on project for a Gitea pre-scan (T0630, Jason 2026-11-1
 - **Where:** PC · **File:** `tools/prescan_tags.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `publish_report.py`
+
+publish_report.py SRC.html NAME - put a report and its PDF on example.com/reports (= /tickets/reports/).
+
+- **Run:** `py -3.14 [path] [path] home-lean-2026-12-09`
+- **Where:** NAS · **File:** `tools/publish_report.py`
+- **Last changed:** 2026-12-09 · **Documented:** no
+
 ### `raw_check_convert.py`
 
 photo library ticket: make a full-size JPG for each 'check' RAW (the RAW is the only
@@ -5101,6 +5141,14 @@ T1014 phase 2: run nas_move.py on the NAS in 15-minute spurts until the list is 
 - **Run:** `python [path] ops-2-hold.jsonl journal-2-hold.jsonl`
 - **Where:** NAS · **File:** `tools/t1014_spurts.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `task_health.ps1`
+
+which of Jason's PC scheduled tasks failed on their last run (AFK h, 2026-12-09).
+
+- **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File [path]`
+- **Where:** PC · **File:** `tools/task_health.ps1`
+- **Last changed:** 2026-12-09 · **Documented:** no
 
 ### `test_photo_meta.py`
 
