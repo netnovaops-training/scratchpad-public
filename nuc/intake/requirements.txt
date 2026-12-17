@@ -12,3 +12,28 @@ pypdf==6.21.4
 anyio==4.14.2
 certifi==2026.10.18
 idna==3.15
+# 2026-11-23: SOCKS support for httpx (Tor links, onion.py)
+socksio==1.0.0
+
+# Novashare E2E step 4 (2026-11-24): web push (push.py). pywebpush 2.5.0 (2026-08-29) and what it pulls in, all pinned.
+pywebpush==2.5.0
+py-vapid==1.9.6
+http-ece==1.2.1
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12
+requests==2.34.2
+urllib3==2.8.0
+charset-normalizer==3.5.2
+aiohttp==3.14.5
+aiohappyeyeballs==2.7.1
+aiosignal==1.4.0
+attrs==26.1.0
+frozenlist==1.8.0
+multidict==7.2.1
+propcache==0.5.4
+yarl==1.25.1
+
+# P2-DOC-ocr-vision-model-fallback-hard-photos (2026-12-11): downscale + blank check before the vision model.
+# 13.0.0 = newest; osv.dev lists no advisory for it (12.3.0 has GHSA-22hg-r758-rrw9).
+pillow==13.0.0

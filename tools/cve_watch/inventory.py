@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 NUC = ["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", "server@100.64.0.10"]
-PI = ["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", "-p", "1143", "jason@100.64.0.11"]
+PI = ["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", "-p", "850", "jason@100.64.0.11"]
 OUT_DIR = Path("D:/scratchpad/audit/cve-watch")
 
 # dpkg-query gives the full installed set for OSV matching; apt list --upgradable

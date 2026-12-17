@@ -26,7 +26,7 @@ STAMP="$(date +%Y-%m-%d_%H%M)"
 DAY="${STAMP%_*}"
 PC_OUT="/d/Backups/code-versions/machines"
 NUC="server@100.64.0.10"
-PI_JUMP="ssh -p 1143 jason@100.64.0.11"
+PI_JUMP="ssh -p 850 jason@100.64.0.11"
 
 # Folders under the home folder that hold data, not code. Shared by both machines (missing ones are fine).
 PRUNE='.cache .npm .docker .local .ssh .secrets .vscode-server .cargo .rustup archive audio-restore backups

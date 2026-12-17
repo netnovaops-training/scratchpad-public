@@ -20,7 +20,7 @@ from creds import dsm_login
 
 HERE = Path(__file__).resolve().parent
 HOST = os.environ.get("NAS_HOST", "192.168.1.68")
-PORT = "22"
+PORT = "850"   # 2026-12-13: NAS SSH is on 850
 _ENV = None
 _USER = None
 

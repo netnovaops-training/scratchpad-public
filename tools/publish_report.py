@@ -26,7 +26,7 @@ from pathlib import Path
 from PIL import Image
 
 NUC = "server@100.64.0.10"
-PI = ["-p", "1143", "jason@100.64.0.11"]
+PI = ["-p", "850", "jason@100.64.0.11"]
 FIT = ("<style>table{display:block;overflow-x:auto;max-width:100%}pre,code{white-space:pre-wrap;overflow-wrap:anywhere}"
        "img{max-width:100%;height:auto}figure{margin:1rem 0 2rem}figure,tr{break-inside:avoid}</style>")
 

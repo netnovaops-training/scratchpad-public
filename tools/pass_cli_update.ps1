@@ -79,7 +79,7 @@ try {
     if (-not $PcOnly) {
         try {
             if ($DryRun) {
-                $v = ssh -o BatchMode=yes -o ConnectTimeout=15 $Nuc "echo nuc: `$(~/.local/bin/pass-cli --version) '|' pi: `$(ssh -o BatchMode=yes -o ConnectTimeout=15 -p 1143 jason@100.64.0.11 .local/bin/pass-cli --version)"
+                $v = ssh -o BatchMode=yes -o ConnectTimeout=15 $Nuc "echo nuc: `$(~/.local/bin/pass-cli --version) '|' pi: `$(ssh -o BatchMode=yes -o ConnectTimeout=15 -p 850 jason@100.64.0.11 .local/bin/pass-cli --version)"
                 Write-Output "DRYRUN others (no change): $v"
             } else {
                 $r = ssh -o BatchMode=yes -o ConnectTimeout=15 $Nuc "~/bin/pass_cli_nightly.sh"

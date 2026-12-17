@@ -56,3 +56,14 @@ Undo: `sudo systemctl disable --now os-update.timer`. Log: `/var/log/os-update.l
 
 The NUC already runs Ubuntu's `unattended-upgrades` daily (security pocket). This adds the rest of the
 updates, the tidy-up and the reboot decision; it does not replace it.
+
+## Backups wait for nothing, apt waits for backups (2026-12-12, P2-BAK-nightly-os-upgrade-restarted-docker-middle)
+
+12-12 03:00 an apt upgrade (containerd.io, docker-ce-cli) restarted Docker in the middle of kopia-vault (02:15,
+now ~45 min long); the SSD Kopia copy failed. Fix: step 0 of os_update.sh waits up to 120 min
+(`OS_UPDATE_HOLD_WAIT_MIN`) while any `/run/reboot-hold` file younger than 24 h exists, then patches anyway.
+The NUC crontab runs kopia-nuc and kopia-vault under `~/bin/hold-reboot` so they make those files.
+Tested 12-12 as a dry run with a temp hold dir: no hold, stale 25 h hold (ignored), hold present (dry logs only),
+hold cleared mid-wait, hold never cleared (cap hit, patches anyway): all as intended.
+Install on the NUC (root): `sudo install -m 755 -o root -g root /tmp/os_update.new.sh /usr/local/sbin/os_update.sh`
+(the live copy before this change is `~/archive/2026-12-12/os_update.sh.live-before-P2-BAK-nightly-os-upgrade`).

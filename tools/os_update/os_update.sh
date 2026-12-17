@@ -3,6 +3,9 @@
 # P1-SEC-patch-cve-watch-every-machine-container, part 5/9; autopilot 2026-12-07).
 #
 # What it does, in order:
+#   0. waits (max 120 min, OS_UPDATE_HOLD_WAIT_MIN) while a /run/reboot-hold file exists, so an
+#      apt upgrade that restarts Docker never cuts a running backup (2026-12-12; see step 0 below).
+#      Test knobs: OS_UPDATE_HOLD_DIR, OS_UPDATE_HOLD_POLL (seconds), OS_UPDATE_TEST_WAIT=1 (wait in dry run).
 #   1. apt: refresh lists, install every pending upgrade (keeps existing config files),
 #      then `apt-get clean` (downloaded .deb cache only).
 #   2. journal: vacuum to 30 days / 500 MB.
@@ -34,7 +37,7 @@ REBOOT=no
 PRE_REBOOT=""
 LOG="${OS_UPDATE_LOG:-/var/log/os-update.log}"
 
-usage() { sed -n '2,30p' "$0"; }
+usage() { sed -n '2,33p' "$0"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -69,6 +72,31 @@ log "start (reboot=$REBOOT)"
 # Vault: log only, never wait (see header).
 if [ -e /mnt/vault ]; then
   if mountpoint -q /mnt/vault; then log "vault: /mnt/vault mounted"; else log "vault: /mnt/vault NOT mounted (fine, not waited on)"; fi
+fi
+
+# --- 0. wait for running holds before apt (2026-12-12, P2-BAK-nightly-os-upgrade-restarted-docker-middle)
+# WHY: 2026-12-12 03:00:27 this script's apt upgrade (containerd.io, docker-ce-cli) restarted Docker while
+# kopia-vault.sh (cron 02:15) was still snapshotting; the job ended "permission denied ... docker.sock" and the
+# SSD Kopia copy FAILED. kopia-vault's runtime grew from ~10 min (11-20) to ~45 min (12-07..12-11 ended
+# 02:56-03:00:56), so every Mon/Wed/Sat 03:00 run was a coin flip. The reboot-hold files (~/bin/hold-reboot,
+# /run/reboot-hold, added 12-09) already mark "a long job is running"; apt now waits for them too.
+# Bounded: waits at most HOLD_WAIT_MIN (default 120) minutes, then patches anyway and logs it, so a stuck
+# hold can delay security updates by 2 h at most, never block them. Only holds touched in the last 24 h count
+# (same rule as the reboot step). Dry run only logs the holds, never waits.
+HOLD_WAIT_MIN="${OS_UPDATE_HOLD_WAIT_MIN:-120}"
+HOLD_DIR="${OS_UPDATE_HOLD_DIR:-/run/reboot-hold}"
+holds_now() { find "$HOLD_DIR" -maxdepth 1 -type f -mmin -1440 -printf '%f ' 2>/dev/null; }
+H=$(holds_now)
+if [ -n "$H" ]; then
+  if [ "$MODE" = apply ] || [ "${OS_UPDATE_TEST_WAIT:-}" = 1 ]; then
+    log "apt: waiting for holds: $H(max $HOLD_WAIT_MIN min)"
+    waited=0
+    while [ -n "$(holds_now)" ] && [ "$waited" -lt "$HOLD_WAIT_MIN" ]; do sleep "${OS_UPDATE_HOLD_POLL:-60}"; waited=$((waited + 1)); done
+    H=$(holds_now)
+    if [ -n "$H" ]; then log "apt: holds still there after $waited min ($H); patching anyway"; else log "apt: holds cleared after $waited min"; fi
+  else
+    log "apt: holds present ($H); --apply would wait up to $HOLD_WAIT_MIN min"
+  fi
 fi
 
 # --- 1. apt -------------------------------------------------------------------

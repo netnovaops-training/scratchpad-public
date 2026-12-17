@@ -31,7 +31,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $PiHost   = "100.64.0.11"
-$PiPort   = 1143
+$PiPort   = 850
 $PiUser   = "sharepub"
 $Msys     = "C:\msys64\usr\bin"
 $Rsync    = Join-Path $Msys "rsync.exe"

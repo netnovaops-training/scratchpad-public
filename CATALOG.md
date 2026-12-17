@@ -1,28 +1,28 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-09. Every script in this repo, one page per topic.*
+*Edition of 2026-12-13. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **645 scripts** in 9 chapters
-- **361** on the PC, **227** on the NUC, **29** on the Pi, **28** on the NAS
-- **296** have their own doc, **349** have only their header
+- **657 scripts** in 9 chapters
+- **368** on the PC, **232** on the NUC, **29** on the Pi, **28** on the NAS
+- **296** have their own doc, **361** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
 ## Contents
 
 - [01 Sign-in and People](#01-sign-in-and-people): 5 scripts
-- [02 Secrets and Proton Pass](#02-secrets-and-proton-pass): 8 scripts
+- [02 Secrets and Proton Pass](#02-secrets-and-proton-pass): 9 scripts
 - [03 Hermes and AI](#03-hermes-and-ai): 47 scripts
 - [05 Documents and Paperless](#05-documents-and-paperless): 7 scripts
-- [06 Website Pages](#06-website-pages): 307 scripts
+- [06 Website Pages](#06-website-pages): 311 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 32 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 95 scripts
-- [10 Workshop](#10-workshop): 112 scripts
+- [10 Workshop](#10-workshop): 119 scripts
 
 ---
 
@@ -83,6 +83,14 @@ Invite links for the guest bot: one tap to join, nothing to transcribe.
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `pc/ai-stack/env-sync.ps1`
 - **Last changed:** 2026-11-16 · **Documented:** yes
+
+### `export_secret_gate.py`
+
+Secret gate for the project-base export: drop every file that might hold a secret, list it, re-check until clean.
+
+- **Run:** `python -I export_secret_gate.py EXPORT_DIR`
+- **Where:** PC · **File:** `tools/export_secret_gate.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `litellm_keys.ps1`
 
@@ -636,7 +644,7 @@ Decide what an arriving file IS and who it belongs to. Nothing else.
 
 - **Run:** no usage line in the header
 - **Where:** NUC · **File:** `nuc/intake/classify.py`
-- **Last changed:** 2026-11-23 · **Documented:** yes
+- **Last changed:** 2026-12-11 · **Documented:** yes
 
 ### `dropconfig.py`
 
@@ -1381,6 +1389,30 @@ proof for onion.py with a REAL Tor proxy. Run INSIDE the patched image on the co
 - **Run:** `docker run --rm --network nuc-homelab_default -e TOR_PROXY=socks5h://gluetun-tor:9050 --entrypoint python IMAGE test_onion.py`
 - **Where:** NUC · **File:** `nuc/intake/onion-2026-11-23/test_onion.py`
 - **Last changed:** 2026-11-23 · **Documented:** no
+
+### `patch_write_check.py`
+
+one-off patch (2026-12-10 autopilot, P2-DB-novashare-finish-phase-4-boilerplate-others).
+
+- **Run:** `python3 patch_write_check.py PATH/TO/app.py`
+- **Where:** NUC · **File:** `nuc/intake/p4-write-check/patch_write_check.py`
+- **Last changed:** 2026-12-10 · **Documented:** no
+
+### `SWAP-write-check.sh`
+
+put the Telegram/mail write-grant check live (P2-DB-novashare-finish-phase-4-boilerplate-others,
+
+- **Run:** `~/archive/2026-12-10/p4-write-check/app.py.before back to ~/nuc-homelab/intake/app.py, ~/bin/dc up -d intake`
+- **Where:** NUC · **File:** `nuc/intake/p4-write-check/SWAP-write-check.sh`
+- **Last changed:** 2026-12-10 · **Documented:** no
+
+### `test_write_check.py`
+
+proof that /intake (Telegram + mail) now runs the drop page's write-grant check
+
+- **Run:** `docker run --rm -v DIR:/t -w /t --entrypoint python IMAGE test_write_check.py`
+- **Where:** NUC · **File:** `nuc/intake/p4-write-check/test_write_check.py`
+- **Last changed:** 2026-12-10 · **Documented:** no
 
 ### `patch_people_tables.py`
 
@@ -2165,6 +2197,14 @@ proof for patch_ui.py (screens review 2026-11-23). Run INSIDE the patched image 
 - **Run:** `docker run --rm -v nova.toml:/config/drop.toml:ro --entrypoint python IMAGE test_ui.py [DUMP_DIR]`
 - **Where:** NUC · **File:** `nuc/intake/test_ui.py`
 - **Last changed:** 2026-11-23 · **Documented:** no
+
+### `test_vision_ocr.py`
+
+proof for P2-DOC-ocr-vision-model-fallback-hard-photos (vision fallback in classify.py).
+
+- **Run:** `docker run --rm -v DROP.toml:/config/drop.toml:ro -e PENDING_ROOT=/srv/unsorted/.pending \`
+- **Where:** NUC · **File:** `nuc/intake/test_vision_ocr.py`
+- **Last changed:** 2026-12-11 · **Documented:** no
 
 ### `build_horizon.sh`
 
@@ -3282,7 +3322,7 @@ one PASS/FAIL check of everything a fresh session needs (Proton Pass on all thre
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/start_check.ps1`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `sync_main.sh`
 
@@ -4054,7 +4094,7 @@ back up ALL code to the NAS (2026-11-23, Jason: "Backup the entire code base to 
 
 - **Run:** `py -3.14 -I [path]`
 - **Where:** PC · **File:** `tools/code_backup.py`
-- **Last changed:** 2026-11-23 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `config_export_pull.py`
 
@@ -4150,7 +4190,7 @@ one "before" copy of every script and config on the NUC and the Pi 5 (2026-11-19
 
 - **Run:** `bash [path]`
 - **Where:** NUC · **File:** `tools/machine_snapshot.sh`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `nas_move.py`
 
@@ -4428,7 +4468,7 @@ Patch + CVE watch, part 1/9: read-only inventory of every machine.
 
 - **Run:** `python inventory.py [--out PATH] [--skip-wu]`
 - **Where:** PC · **File:** `tools/cve_watch/inventory.py`
-- **Last changed:** 2026-12-06 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `dedupe_media.py`
 
@@ -4478,6 +4518,14 @@ check each file env_copies_to_pass.py rewrote against its Pass backup note (2026
 - **Where:** PC · **File:** `tools/env_copies_verify.py`
 - **Last changed:** 2026-11-24 · **Documented:** no
 
+### `env_files_list.py`
+
+List env/secret-reference files under the given roots (paths only, NUL-separated). Stdlib only: PC, NUC, Pi.
+
+- **Run:** `python3 env_files_list.py ROOT [ROOT...]`
+- **Where:** PC · **File:** `tools/env_files_list.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
 ### `env_survey.py`
 
 names-only survey of .env files: duplicates and plain secrets (2026-12-07).
@@ -4485,6 +4533,38 @@ names-only survey of .env files: duplicates and plain secrets (2026-12-07).
 - **Run:** `py -3.14 -I [path] FILE [FILE ...]`
 - **Where:** PC · **File:** `tools/env_survey.py`
 - **Last changed:** 2026-12-09 · **Documented:** no
+
+### `env_to_drive_stage.py`
+
+Stage every env/secret file (same list as env_to_pass.py) on the NUC for the ENCRYPTED Drive upload.
+
+- **Run:** no usage line in the header
+- **Where:** NUC · **File:** `tools/env_to_drive_stage.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
+### `env_to_pass.py`
+
+Save every env / secret file into Proton Pass: one Note item per file (key NAMES only) + the file as an attachment.
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/env_to_pass.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
+### `export_filter.py`
+
+List the files of a project tree that belong in the project-base export (no media, no secrets, no build junk).
+
+- **Run:** `python3 export_filter.py ROOT [--docs]`
+- **Where:** PC · **File:** `tools/export_filter.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
+### `export_project_base.sh`
+
+Build the project-base export on the PC (Git Bash). Ticket P1-BAK-export-whole-project-base-media-private.
+
+- **Run:** `bash export_project_base.sh [--docs] [OUT]`
+- **Where:** PC · **File:** `tools/export_project_base.sh`
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `folder_inventory.py`
 
@@ -4510,6 +4590,14 @@ step 4, first slice of P1-DOC-unified-folder-structure-code-documents-data.
 - **Where:** PC · **File:** `tools/folder_move_gfa_slice.ps1`
 - **Last changed:** 2026-12-08 · **Documented:** no
 
+### `gen_home_labels_pc.py`
+
+draft the home.* labels for the PC ai-stack (supernova).
+
+- **Run:** `python gen_home_labels_pc.py [--stack DIR] [--out FILE] [--print]`
+- **Where:** PC · **File:** `tools/gen_home_labels_pc.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
 ### `gpu_power_cap.ps1`
 
 .SYNOPSIS
@@ -4532,7 +4620,7 @@ every 5 minutes: is any fan, drive or NAS disk/pool/cache getting worse? (2026-1
 
 - **Run:** `python3 ~/hwmon/hw_watch.py`
 - **Where:** PC · **File:** `tools/hwmon/hw_watch.py`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-11 · **Documented:** no
 
 ### `hwmon_pc_admin_setup.ps1`
 
@@ -4644,7 +4732,7 @@ OS patch + tidy run for the NUC and the Pi (ticket
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/os_update/os_update.sh`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-12 · **Documented:** no
 
 ### `pc_maintenance.ps1`
 
@@ -4692,7 +4780,7 @@ pass_cli_update.ps1 (2026-12-08, ticket P3-OPS-automate-pass-cli-updates-nuc-pi)
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/pass_cli_update.ps1`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `pass_find_items.py`
 
@@ -4724,7 +4812,7 @@ P1-SEC-clean-up-proton-pass-access-tokens. JASON runs this on the PC (Claude may
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/pat_cleanup_20261208.ps1`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `pc_admin_batch_2026-11-23.ps1`
 
@@ -4950,13 +5038,21 @@ tag every not-yet-worked-on project for a Gitea pre-scan (T0630, Jason 2026-11-1
 - **Where:** PC · **File:** `tools/prescan_tags.sh`
 - **Last changed:** 2026-11-18 · **Documented:** no
 
+### `public_tickets.py`
+
+closed tickets as PUBLIC PDFs for the portfolio, scrubbed (2026-12-13).
+
+- **Run:** `py -3.14 [path] OUTDIR TICKET-NAME [TICKET-NAME ...]`
+- **Where:** PC · **File:** `tools/public_tickets.py`
+- **Last changed:** 2026-12-13 · **Documented:** no
+
 ### `publish_report.py`
 
 publish_report.py SRC.html NAME - put a report and its PDF on example.com/reports (= /tickets/reports/).
 
 - **Run:** `py -3.14 [path] [path] home-lean-2026-12-09`
 - **Where:** NAS · **File:** `tools/publish_report.py`
-- **Last changed:** 2026-12-09 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `raw_check_convert.py`
 
@@ -5084,7 +5180,7 @@ turn on CrowdSec enforcement on the NUC (approved by Jason 11-24).
 
 - **Run:** `.\publish.ps1 -Path "[path]","[path]" -To Novashare`
 - **Where:** PC · **File:** `tools/sharedrive/publish.ps1`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-13 · **Documented:** no
 
 ### `snap_signed_in.py`
 

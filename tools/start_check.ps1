@@ -22,9 +22,9 @@ OUTCOME 2026-11-17: written before a fresh /clear; run once, results in the hand
 # OUTCOME 2026-11-17: NUC over Tailscale PASS; Pi falls back to LAN until T0936 (Pi Tailscale logged out).
 $NUC = 'server@100.64.0.10'
 $SSHO = @('-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8')
-$PI = @('-p', '1143', 'jason@100.64.0.11'); $piVia = 'Tailscale'
+$PI = @('-p', '850', 'jason@100.64.0.11'); $piVia = 'Tailscale'
 ssh @SSHO @PI true 2>$null
-if ($LASTEXITCODE -ne 0) { $PI = @('-p', '1143', 'jason@192.168.1.69'); $piVia = 'LAN fallback' }
+if ($LASTEXITCODE -ne 0) { $PI = @('-p', '850', 'jason@192.168.1.69'); $piVia = 'LAN fallback' }
 $fails = 0
 function Row($ok, $what, $detail) {
     $s = if ($ok) { 'PASS' } else { 'FAIL'; $script:fails++ }

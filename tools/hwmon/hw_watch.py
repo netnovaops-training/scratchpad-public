@@ -31,6 +31,7 @@ Alert rules and why these numbers (data: D:\\pc-health on the PC, 11-23 15:44 to
       CPU over 90 C (11-23/24 max 84 C).
       Fan data older than 10 minutes while the PC is up (the noise logger stopped).
   NAS: any pool / volume / SSD cache / disk status change, the disk count changing, or no read for 2 hours.
+  Disk space (added 2026-12-11): any local NUC or Pi file system over 85% used (over 95% = severe).
 Writes: ~/alerts/hw-watch.alert (mailed at once by nuc_alert_mail.py), ~/.hw-watch.json (state),
         ~/hwmon/hw-status.json (worst items first; home_cards.py turns it into Jason's "Hardware" tile on /home).
 OUTCOME 2026-11-24: written; first dry run listed below in the commit.
@@ -52,6 +53,7 @@ STATUS = H / "hwmon" / "hw-status.json"
 DRY = "--dry" in sys.argv
 COUNTERS = ("reallocated", "pending", "uncorrectable", "reported_uncorrect", "media_errors")
 PUMP = "System Fan #4 / Pump"
+FULL_PCT = 85   # disk space alert, percent used (2026-12-11; see the "Disk space" block in checks())
 PC_FIX = 1795471980   # 2026-11-23 17:13 EST: pc_drive_health.ps1 rows stopped swapping between the Seagates
 PC_DISKS = {"0": {"drive": "G:", "serial": "ZFL2507H"}, "1": {"drive": "M:", "serial": "ZFL24MA5"}}  # Get-PhysicalDisk
 
@@ -164,6 +166,22 @@ def checks():
             conds["fans|cpu-hot"] = (2, f"PC CPU at {val(hot[0]):.0f} C (11-23/24 max 84)")
         info.append(f"pump {fans.get(PUMP, 0):.0f} RPM, CPU {cpu:.0f} C, GPU {gpu:.0f} C")
 
+    # Disk space (2026-12-11, ticket P2-DOC-alert-disk-fills-starts-fail): WAS no alert at all when a disk
+    # filled (the NUC vault SSD filled once, 2026-09-16). node-exporter already sends node_filesystem_* for the
+    # NUC and the Pi to Prometheus; local ext4/xfs/btrfs only (the NFS music share is the NAS's own space, and
+    # the NAS pools are watched above via DSM). Over FULL_PCT (85) = condition sev 1, over 95 = sev 2; like
+    # every rule here it mails once when it starts and once when it clears. 12-11 readings: NUC / 54%,
+    # /boot 16%, /mnt/vault 56%; Pi / 35%, /srv/sharedrive 0%.
+    # HW_FULL_PCT env = test threshold only (e.g. HW_FULL_PCT=50 --dry shows the NUC / and vault as NEW).
+    full_pct = float(os.environ.get("HW_FULL_PCT", FULL_PCT))
+    for r in q('100 * (1 - node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs"}'
+               ' / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs"})'):
+        m, v = r["metric"], val(r)
+        host = {"nuc": "NUC", "pi": "Pi"}.get(m.get("job"), m.get("job", "?"))
+        if v > full_pct:
+            conds[f"full|{host}|{m.get('mountpoint')}"] = (
+                2 if v > 95 else 1, f"{host} {m.get('mountpoint')}: {v:.0f}% full (limit {full_pct:g}%)")
+
     # NAS pools / caches / volumes / disks: anything not "normal" is a condition; a status change mails.
     nas_ok = q("max_over_time(hw_nas_ok[2h])")
     if not nas_ok or val(nas_ok[0]) == 0:
@@ -191,6 +209,19 @@ def main() -> int:
         old = json.loads(STATE.read_text())
     except (OSError, ValueError):
         old = {}
+    # 2026-11-30 (Jason: "why am I getting so many emails"): when one DSM poll fails (Pass not readable, DSM code
+    # 119) hw_nas_state is empty for a run, every NAS condition looked "cleared", and the next good poll mailed
+    # them all as NEW again: 90 flaps in 2 days. No NAS rows = unknown, not fixed, so keep the old NAS conditions.
+    # A real fix (drive replaced) still clears: then hw_nas_state has rows saying "normal".
+    # OUTCOME: --dry run after the patch printed the card without error (see the session README).
+    try:
+        nas_rows = q("hw_nas_state")
+    except Exception:  # noqa: BLE001 - same as no rows: unknown
+        nas_rows = []
+    if not nas_rows:
+        for k, t in old.get("conds", {}).items():
+            if k.startswith("nas|") and k != "nas|unread" and k not in conds:
+                conds[k] = (1, t)
     first = not old
     lines = []
     if first:
@@ -227,7 +258,7 @@ def main() -> int:
     if not lines:
         return 0
     text = "\n".join(f"{time.strftime('%F %T')} hw-watch: {x}" for x in lines)
-    text += "\n\nDashboard: https://example.org/grafana/d/hw-health/\n"
+    text += "\n\nDashboard: https://example.com/grafana/d/hw-health/\n"
     ALERT.parent.mkdir(exist_ok=True)
     with ALERT.open("a") as a:
         a.write(text + "\n")

@@ -15,7 +15,7 @@ function Remove-Pat([string]$id, [string]$name) {
 }
 function Test-Pi {
     # Pi helper: log out, re-login from the token file, print the vault count (quoting-safe; tested 12-08 = 8).
-    $n = ssh -o BatchMode=yes -o ConnectTimeout=15 -p 1143 jason@100.64.0.11 "~/bin/pass_relogin_check.sh"
+    $n = ssh -o BatchMode=yes -o ConnectTimeout=15 -p 850 jason@100.64.0.11 "~/bin/pass_relogin_check.sh"
     return "$n".Trim()
 }
 
