@@ -1,6 +1,6 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-13. Every script in this repo, one page per topic.*
+*Edition of 2026-12-17. Every script in this repo, one page per topic.*
 
 ## On the cover
 
@@ -4350,7 +4350,7 @@ one unified copy of the whole site (PC, NUC, Pi, Garden for All) on the NAS, nev
 
 - **Run:** `py -3 -I [path] --dry`
 - **Where:** NAS · **File:** `tools/unified_backup.py`
-- **Last changed:** 2026-11-19 · **Documented:** no
+- **Last changed:** 2026-12-17 · **Documented:** no
 
 ### `unify_ops.py`
 
@@ -4988,7 +4988,7 @@ run commands on the Synology NAS over SSH as Jason's DSM user, password from Pas
 
 - **Run:** `python nas.py "command"`
 - **Where:** NAS · **File:** `tools/photos_syno/nas.py`
-- **Last changed:** 2026-11-24 · **Documented:** no
+- **Last changed:** 2026-12-17 · **Documented:** no
 
 ### `pc_fill.py`
 
@@ -5324,7 +5324,7 @@ topdf.ps1 IN [OUT] - turn any document into a PDF with the Pi's Gotenberg (T1146
 
 - **Run:** `powershell -File [path] report.md`
 - **Where:** PC · **File:** `tools/topdf.ps1`
-- **Last changed:** 2026-11-30 · **Documented:** no
+- **Last changed:** 2026-12-17 · **Documented:** no
 
 ### `verify_photos.py`
 
