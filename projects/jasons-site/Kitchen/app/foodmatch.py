@@ -158,7 +158,7 @@ _LEADING_ANY_PAREN_RE = re.compile(r"^\([^)]*\)\s*")
 _AMOUNT = r"(?:\d+\s+\d/\d|\d+\s*-\s*\d+|\d+/\d+|\d+(?:\.\d+)?)"
 _LEADING_QTY_RE = re.compile(
     rf"^{_AMOUNT}\s*(?:g|kg|ml|l|oz|lb|lbs|cups?|tbsp|tablespoons?|tsp|teaspoons?|"
-    r"cloves?|slices?|stalks?)\b\.?\s*", re.I)
+    r"cloves?|slices?|stalks?)\b\.?\s*", re.IGNORECASE)
 # CAUGHT LIVE (2026-08-25), a real food name sitting in the library:
 # "one teaspoon light brown sugar" -- the same leading-quantity leak as
 # _LEADING_QTY_RE above, just spelled out as a word instead of a digit.
@@ -169,17 +169,17 @@ _LEADING_QTY_RE = re.compile(
 _LEADING_WORDQTY_RE = re.compile(
     r"^(?:one|two|three|four|five|six|seven|eight|nine|ten|a|an|half)\s+"
     r"(?:g|kg|ml|l|oz|lb|lbs?|cups?|tbsp|tablespoons?|tsp|teaspoons?|"
-    r"cloves?|slices?|stalks?|pinch(?:es)?)\b\.?\s*", re.I)
-_TRAILING_FROM_RE = re.compile(r"\s+from\s+[\d.]+\s+[a-zA-Z]+\.?\s*$", re.I)
+    r"cloves?|slices?|stalks?|pinch(?:es)?)\b\.?\s*", re.IGNORECASE)
+_TRAILING_FROM_RE = re.compile(r"\s+from\s+[\d.]+\s+[a-zA-Z]+\.?\s*$", re.IGNORECASE)
 # CAUGHT LIVE (2026-08-25): "salt and pepper to taste" -> "salt and
 # pepper taste" -- "to" is real, safe filler almost everywhere else
 # ("cut into cubes"), but stripping it out of THIS specific trailing
 # phrase orphans "taste" instead of removing the whole quantity
 # qualifier. Stripped as one unit, same reasoning as _TRAILING_FROM_RE.
-_TRAILING_TO_TASTE_RE = re.compile(r"\s*,?\s*to\s+taste\.?\s*$", re.I)
+_TRAILING_TO_TASTE_RE = re.compile(r"\s*,?\s*to\s+taste\.?\s*$", re.IGNORECASE)
 _LEADING_VAGUE_RE = re.compile(
     r"^(?:an?\s+)?(?:pinch(?:es)?|dash(?:es)?|drizzle[s]?|splash(?:es)?|"
-    r"handful[s]?|sprinkle[s]?|knob[s]?|glug[s]?|squeeze[s]?|touch)\s+of\s+", re.I)
+    r"handful[s]?|sprinkle[s]?|knob[s]?|glug[s]?|squeeze[s]?|touch)\s+of\s+", re.IGNORECASE)
 # CAUGHT LIVE (2026-08-25): "(300 g) / 10 oz mushrooms, sliced" -- a
 # source site's own dual metric/imperial listing ("300g / 10oz"), which
 # Tandoor's parser folded into the food name whole. _LEADING_METRIC_RE

@@ -191,7 +191,7 @@ _WHY_KEYS = ("why", "reason", "note", "notes", "because", "description")
 # "Spice: Paprika" -- the plain-string form. The word before the colon is
 # usually one of the kinds, so it is worth a look before falling back to the
 # whole string as the addition.
-_LABELLED = re.compile(r"^\s*([a-z ]{2,15}?)\s*:\s*(.+)$", re.I)
+_LABELLED = re.compile(r"^\s*([a-z ]{2,15}?)\s*:\s*(.+)$", re.IGNORECASE)
 
 
 def _normalize_kind(raw: str) -> str:

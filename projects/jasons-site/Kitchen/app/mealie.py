@@ -601,8 +601,8 @@ _GARBLED_NOTE_RE = re.compile(r"^\s*,|,\s*,")
 # good notes for no reason. Only a leading "or" the ORIGINAL LINE cannot
 # account for -- no "or" anywhere in it -- means the parser invented the
 # word, which is the real failure this is trying to catch.
-_LEADING_OR_RE = re.compile(r"^\s*or\b", re.I)
-_HAS_OR_RE = re.compile(r"\bor\b", re.I)
+_LEADING_OR_RE = re.compile(r"^\s*or\b", re.IGNORECASE)
+_HAS_OR_RE = re.compile(r"\bor\b", re.IGNORECASE)
 
 
 def _garbled(note: str, original: str = "") -> bool:

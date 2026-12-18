@@ -33,7 +33,7 @@ class LLMError(Exception):
     """The model could not be reached or would not answer usefully."""
 
 
-_FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.S)
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
 
 
 def _salvage(text: str):

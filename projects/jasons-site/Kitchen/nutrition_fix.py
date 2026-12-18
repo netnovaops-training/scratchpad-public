@@ -20,9 +20,8 @@ import asyncio
 import json
 import sys
 
-from mealie_fix import Fail, Mealie, head
-
 from app import core, nutrition, recipe_nutrition, store
+from mealie_fix import Fail, Mealie, head
 
 
 def _load_used_in(extras: dict) -> list:

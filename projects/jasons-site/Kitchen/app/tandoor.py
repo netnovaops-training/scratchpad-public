@@ -54,8 +54,22 @@ import re
 
 import httpx
 
-from . import (britishisms, core, foodmatch, foodphotos, iteminfo, llm, nutrition,
-               portions, recipe_nutrition, scale, store, toolimages, usda_local, vram)
+from . import (
+    britishisms,
+    core,
+    foodmatch,
+    foodphotos,
+    iteminfo,
+    llm,
+    nutrition,
+    portions,
+    recipe_nutrition,
+    scale,
+    store,
+    toolimages,
+    usda_local,
+    vram,
+)
 
 RECIPE = "/api/recipe/"
 RECIPE_DETAIL = "/api/recipe/{id}/"
@@ -659,7 +673,7 @@ def _truncate(text: str, limit: int) -> str:
 _ISO_DURATION_RE = re.compile(
     r"P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?"
     r"(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?",
-    re.I)
+    re.IGNORECASE)
 
 
 def _minutes(text: str) -> int:
@@ -704,11 +718,11 @@ def _minutes(text: str) -> int:
                 total += int(float(secs) / 60)
             return total
     hours = 0
-    hm = re.search(r"(\d+)\s*hr", text, re.I)
+    hm = re.search(r"(\d+)\s*hr", text, re.IGNORECASE)
     if hm:
         hours = int(hm.group(1))
     mins = 0
-    mm = re.search(r"(\d+)\s*min", text, re.I)
+    mm = re.search(r"(\d+)\s*min", text, re.IGNORECASE)
     if mm:
         mins = int(mm.group(1))
     if hours or mins:

@@ -54,9 +54,9 @@ _SCENES = [
 # all four are the number you want on the oven door.
 _TEMP = re.compile(
     r"(\d{2,3})\s*°?\s*(?:c\b|f\b|celsius|fahrenheit|degrees)"
-    r"|gas\s*mark\s*(\d)", re.I)
+    r"|gas\s*mark\s*(\d)", re.IGNORECASE)
 _TIME = re.compile(
-    r"(\d+(?:\s*[-–]\s*\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b", re.I)
+    r"(\d+(?:\s*[-–]\s*\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b", re.IGNORECASE)
 
 # "1 3/4 cups", "2 tbsp", "1/2 tsp" -- a step's own MID-SENTENCE measurement
 # mention, same amount shapes scale.py's own imperial_text() already
@@ -65,7 +65,7 @@ _TIME = re.compile(
 # to read, unlike a gram or ounce on a scale, which has nothing to draw.
 _AMOUNT = r"(?:\d+\s+\d/\d|\d+/\d+|\d+(?:\.\d+)?)"
 _MEASURE = re.compile(
-    rf"({_AMOUNT})\s*(cups?|tablespoons?|tbsp\.?|teaspoons?|tsp\.?)\b", re.I)
+    rf"({_AMOUNT})\s*(cups?|tablespoons?|tbsp\.?|teaspoons?|tsp\.?)\b", re.IGNORECASE)
 
 
 def _temp_label(text: str) -> str:
@@ -74,7 +74,7 @@ def _temp_label(text: str) -> str:
         return ""
     if m.group(2):
         return f"gas {m.group(2)}"
-    unit = "F" if re.search(r"\d\s*°?\s*f\b|fahrenheit", m.group(0), re.I) else "C"
+    unit = "F" if re.search(r"\d\s*°?\s*f\b|fahrenheit", m.group(0), re.IGNORECASE) else "C"
     return f"{m.group(1)}°{unit}"
 
 

@@ -98,8 +98,8 @@ _LIKELY = (
 # PLURALS MATTER, and missing them was a real hole: a recipe calling for
 # "6 sausages" or "2 pork chops" matched nothing at all, because \b after
 # the word fails against the s. Caught by a test, not by reading.
-_CERTAIN_RE = re.compile(r"\b(" + _CERTAIN + r")(?:es|s)?\b", re.I)
-_LIKELY_RE = re.compile(r"\b(" + _LIKELY + r")(?:es|s)?\b", re.I)
+_CERTAIN_RE = re.compile(r"\b(" + _CERTAIN + r")(?:es|s)?\b", re.IGNORECASE)
+_LIKELY_RE = re.compile(r"\b(" + _LIKELY + r")(?:es|s)?\b", re.IGNORECASE)
 
 #  What makes a meat word stop meaning pork or beef. Checked in the
 #  run-up to every match, so "impossible beef" and "plant-based bacon"
@@ -124,7 +124,7 @@ _FAUX = re.compile(
     r"chicken|turkey|lamb|mutton|duck|goose|goat|venison|rabbit|bison|"
     r"fish|salmon|tuna|cod|haddock|prawn|shrimp|crab"
     r")"
-    r"[\s-]*\w*[\s-]*$", re.I)
+    r"[\s-]*\w*[\s-]*$", re.IGNORECASE)
 
 # Fields that might carry an ingredient, in the shapes Kitchen returns.
 _INGREDIENT_KEYS = ("ingredients", "ingredient_list", "ingredients_text",

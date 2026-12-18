@@ -76,7 +76,7 @@ _ZERO_CALORIE_OVERRIDES = {
 # did). Caught here and routed straight to llm_guess, which can reason
 # about "this is a rum-flavored, alcohol-free syrup" instead of matching
 # the literal word "rum".
-_NONALCOHOLIC_RE = re.compile(r"\b(non[\s-]?alcoholic|alcohol[\s-]?free)\b", re.I)
+_NONALCOHOLIC_RE = re.compile(r"\b(non[\s-]?alcoholic|alcohol[\s-]?free)\b", re.IGNORECASE)
 
 _STOPWORDS = {
     "a", "an", "and", "or", "of", "the", "to", "for", "in", "on", "with",
@@ -109,7 +109,7 @@ def _relevance_score(query_words: set, description: str) -> int:
 # "plus"/"for"/"with" aside -- these consistently introduce a SEPARATE
 # garnish/serving note, not more of the food itself) and drop a small set
 # of descriptor words that dilute the search without being the food.
-_CLAUSE_BREAK_RE = re.compile(r"\s*,|\bplus\b|\bfor\b|\bwith\b", re.I)
+_CLAUSE_BREAK_RE = re.compile(r"\s*,|\bplus\b|\bfor\b|\bwith\b", re.IGNORECASE)
 _QUERY_FILLER_WORDS = {
     "loosely", "packed", "sprigs", "sprig", "garnish", "whole", "half",
     "quartered", "juiced", "chunks", "pieces", "sliced", "chopped",

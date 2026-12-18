@@ -198,12 +198,12 @@ def build_baselines(tandoor_foods: list) -> dict:
 
 _SERVINGS_RE = re.compile(
     r"(\d+(?:\.\d+)?)\s*(?:-|to|–)?\s*(\d+(?:\.\d+)?)?\s*"
-    r"(?:serving|portion|person|people|serves)", re.I)
+    r"(?:serving|portion|person|people|serves)", re.IGNORECASE)
 _LEADING_NUM = re.compile(r"^\s*(\d+(?:\.\d+)?)")
 _SERVES_FIRST_RE = re.compile(
     r"\b(?:serves|feeds|yields?|makes)\s+(?:about\s+|approx\.?\s+)?"
     r"(\d+(?:\.\d+)?)\s*(?:-|to|–)?\s*\d*\s*"
-    r"(?:serving|portion|person|people)?", re.I)
+    r"(?:serving|portion|person|people)?", re.IGNORECASE)
 
 
 def servings_in(text: str) -> int:

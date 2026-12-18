@@ -252,13 +252,13 @@ _MEAT = re.compile(
     r"\b(chicken|beef|pork|lamb|bacon|ham|sausage|mince|steak|turkey|duck|"
     r"veal|venison|chorizo|pancetta|prosciutto|salami|gelatin[e]?|lard|"
     r"anchov(y|ies)|fish|salmon|tuna|cod|prawn|shrimp|crab|lobster|squid|"
-    r"oyster|mussel|clam|scallop|worcestershire)\b", re.I)
+    r"oyster|mussel|clam|scallop|worcestershire)\b", re.IGNORECASE)
 _DAIRY_EGG = re.compile(
     r"\b(milk|cream|butter|cheese|yoghurt|yogurt|egg|eggs|parmesan|mozzarella|"
-    r"cheddar|mascarpone|ricotta|feta|ghee|custard|buttermilk)\b", re.I)
+    r"cheddar|mascarpone|ricotta|feta|ghee|custard|buttermilk)\b", re.IGNORECASE)
 _GLUTEN = re.compile(
     r"\b(flour|bread|breadcrumb|pasta|noodle|couscous|barley|rye|semolina|"
-    r"pastry|filo|puff|orzo|wheat|cracker|biscuit|scone|cake)\b", re.I)
+    r"pastry|filo|puff|orzo|wheat|cracker|biscuit|scone|cake)\b", re.IGNORECASE)
 
 _DIET_CHECKS = [
     (("vegetarian", "veggie"), (_MEAT,)),

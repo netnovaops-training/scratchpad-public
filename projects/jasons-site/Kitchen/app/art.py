@@ -72,12 +72,12 @@ SERVED_NEGATIVE = ("text, words, letters, watermark, signature, hands, "
 # Steps that ARE the finished dish. Only these get to look like one.
 _SERVING = re.compile(
     r"\b(serve|serving|plate up|dish up|garnish|enjoy|spoon onto|"
-    r"ladle into)\b", re.I)
+    r"ladle into)\b", re.IGNORECASE)
 
 # Words that mean nothing is happening that could be photographed.
 _NOTHING = re.compile(
     r"^\s*(cover|refrigerate|chill|leave|let|allow|rest|set aside|wait|"
-    r"marinate|soak|freeze|thaw|defrost|store|keep)\b", re.I)
+    r"marinate|soak|freeze|thaw|defrost|store|keep)\b", re.IGNORECASE)
 
 # diagram.py's scenes that are equipment or plain waiting, not food itself.
 # "Preheat the oven to 350" clears the word count above with room to spare,
@@ -100,23 +100,23 @@ _EQUIPMENT_SCENES = {"oven", "fridge", "tray", "timer"}
 _STRIP = [
     # "for 25-30 minutes"
     (re.compile(r"\b(?:for\s+)?\d+\s*(?:-|to|–)\s*\d+\s*"
-                r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)\b", re.I), ""),
+                r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)\b", re.IGNORECASE), ""),
     # "for 8 minutes", "for 1 hour"
     (re.compile(r"\b(?:for\s+)?\d+\s*"
-                r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)\b", re.I), ""),
+                r"(?:minutes?|mins?|hours?|hrs?|seconds?|secs?)\b", re.IGNORECASE), ""),
     # "at 180C", "at 350 F"
     (re.compile(r"\b(?:at\s+|to\s+)?\d+\s*(?:°|degrees?)?\s*[cf]\b",
-                re.I), ""),
+                re.IGNORECASE), ""),
     # "to 200 degrees"
-    (re.compile(r"\b(?:at\s+|to\s+)?\d+\s*(?:°|degrees?)", re.I), ""),
-    (re.compile(r"\b(?:to\s+)?gas mark \d+\b", re.I), ""),
+    (re.compile(r"\b(?:at\s+|to\s+)?\d+\s*(?:°|degrees?)", re.IGNORECASE), ""),
+    (re.compile(r"\b(?:to\s+)?gas mark \d+\b", re.IGNORECASE), ""),
     # "250ml stock" -> "stock"
     (re.compile(r"\b\d+(?:\.\d+)?\s*"
-                r"(?:g|kg|ml|l|oz|lb|lbs|cups?|tbsp|tsp)\b", re.I), ""),
-    (re.compile(r"^\s*(?:step\s*)?\d+[.)]\s*", re.I), ""),
+                r"(?:g|kg|ml|l|oz|lb|lbs|cups?|tbsp|tsp)\b", re.IGNORECASE), ""),
+    (re.compile(r"^\s*(?:step\s*)?\d+[.)]\s*", re.IGNORECASE), ""),
     # Whatever the strips left dangling: a preposition with nothing after it.
     (re.compile(r"\b(?:for|at|to|about|around|approximately)\s*"
-                r"(?=[,.;]|\s*$|\s+(?:and|or|then|until)\b)", re.I), ""),
+                r"(?=[,.;]|\s*$|\s+(?:and|or|then|until)\b)", re.IGNORECASE), ""),
     (re.compile(r"\s*,\s*(?=,)"), ""),
     (re.compile(r"\s{2,}"), " "),
 ]

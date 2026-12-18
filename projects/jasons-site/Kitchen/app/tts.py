@@ -144,7 +144,7 @@ def _say_numbers(t: str) -> str:
     t = re.sub(r"(\d)\s*[-–]\s*(\d)", r"\1 to \2", t)
 
     for pat, word in _UNITS:
-        t = re.sub(pat, word, t, flags=re.I)
+        t = re.sub(pat, word, t, flags=re.IGNORECASE)
 
     # "half a cups", "three quarters of a pounds" -- the fraction wanted a
     # singular and the unit table always yields a plural. Cheaper to correct

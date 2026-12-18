@@ -33,11 +33,11 @@ import re
 _TEMP = re.compile(
     r"(?P<n>\d{2,3})\s*(?:°|degrees?\s*)?\s*(?P<u>[FC])\b"
     r"|(?P<n2>\d{2,3})\s*degrees\b"
-    r"|gas\s*(?:mark\s*)?(?P<gas>\d)\b", re.I)
+    r"|gas\s*(?:mark\s*)?(?P<gas>\d)\b", re.IGNORECASE)
 
 # The word that makes a temperature an OVEN temperature. Anything else --
 # oil, a pan, a griddle -- is somebody heating something on the hob.
-_OVEN_WORD = re.compile(r"\b(oven|broiler|grill|air[\s-]?fryer)\b", re.I)
+_OVEN_WORD = re.compile(r"\b(oven|broiler|grill|air[\s-]?fryer)\b", re.IGNORECASE)
 
 _STEP_TEXT = lambda st: st if isinstance(st, str) else (st.get("text") or "")
 
@@ -110,7 +110,7 @@ _UNIT = (r"(?:g|kg|mg|ml|l|oz|lb|lbs|pound|pounds|ounce|ounces|cup|cups|"
          r"large|medium|small|whole)")
 # Repeated, because real lines say "1 lb 1 5/8 oz (500g) beef mince".
 _QTY = re.compile(r"^\s*(?:" + _NUM + r"\s*(?:x\s*)?(?:" + _UNIT +
-                  r"\b)?\s*(?:of\s+)?)+", re.I)
+                  r"\b)?\s*(?:of\s+)?)+", re.IGNORECASE)
 
 
 def short_ingredient(line: str) -> str:

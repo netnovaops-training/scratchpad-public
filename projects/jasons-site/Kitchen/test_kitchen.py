@@ -25,8 +25,18 @@ from fractions import Fraction
 
 sys.path.insert(0, "/app")
 
-from app import (art, basket, crawl, diagram, ing_clean, importer, labels,  # noqa: E402
-                 scale, subs, taxonomy)
+from app import (  # noqa: E402
+    art,
+    basket,
+    crawl,
+    diagram,
+    importer,
+    ing_clean,
+    labels,
+    scale,
+    subs,
+    taxonomy,
+)
 
 FAILURES = []
 
@@ -498,6 +508,7 @@ def test_subs_suggest_shows_the_table_and_the_model_together():
     table because it's proven, the model because it can speak to THIS
     dish, which no table entry can."""
     import asyncio
+
     from app import llm, subs
 
     async def fake_chat_json(system, user, **kw):
@@ -548,6 +559,7 @@ def test_subs_convert_exact_amount_for_a_named_substitute():
     model (no table entry could know which brand of stevia is in the
     cupboard), given the recipe's own line WITH its quantity."""
     import asyncio
+
     from app import llm, subs
 
     async def fake_chat_json(system, user, **kw):
@@ -638,6 +650,7 @@ def test_crawl_fill_ingredients_from_steps_backfills_bare_amounts():
     ingredient a step mentions but the list never had gets added -- but
     nothing is invented beyond what the steps themselves support."""
     import asyncio
+
     from app import llm
 
     async def fake_chat_json(system, user, **kw):
@@ -692,6 +705,7 @@ def test_crawl_fill_ingredients_dedupes_a_relisted_bare_ingredient():
     That has to replace the original line, not sit next to it as a
     near-duplicate."""
     import asyncio
+
     from app import llm
 
     async def fake_chat_json(system, user, **kw):
@@ -722,7 +736,11 @@ def test_mealie_nutrition_falls_back_when_the_estimate_is_too_thin():
     all of them) has to fall back to whatever the source page itself
     published, and any stale nutrition_full from an earlier bad estimate
     has to be cleared, not left standing."""
-    import asyncio, tempfile, os, pathlib
+    import asyncio
+    import os
+    import pathlib
+    import tempfile
+
     from app import core, mealie, nutrition, store
 
     class FakeResponse:
@@ -866,6 +884,7 @@ def test_resolve_tag_like_reuses_the_existing_name():
     already exists". Only sending the EXISTING record's real id actually
     attaches it instead of recreating it."""
     import asyncio
+
     from app import mealie
 
     class FakeResponse:
@@ -905,6 +924,7 @@ def test_resolve_tag_like_creates_new_tools_first():
     A genuinely new tool has to be created with its own POST first, here,
     to get a real id before it is ever attached to a recipe."""
     import asyncio
+
     from app import mealie
 
     class FakeResponse:
@@ -947,6 +967,7 @@ def test_all_foods_paginates_using_the_real_field_name():
     erroring, which is the kind of bug that looks like "it worked" until
     someone counts the results (785 foods read back as 100)."""
     import asyncio
+
     from app import mealie
 
     class FakeResponse:
@@ -984,6 +1005,7 @@ def test_prune_organizers_deletes_only_what_no_recipe_uses():
     them -- were still sitting in Mealie's tools list. This is the
     general-purpose version, covering tags and categories too."""
     import asyncio
+
     import mealie_fix as mf
 
     m = mf.Mealie(write=True)
@@ -1054,6 +1076,7 @@ def test_step_illustration_captions():
     the module docstring) and must never raise even when the model can't be
     reached, so a picture that drew fine is never lost over a caption."""
     import asyncio
+
     from app import art, llm
 
     async def fake_chat(system, user, **kw):
@@ -1085,6 +1108,7 @@ def test_push_step_illustration_never_raises_when_unconfigured():
     nothing happens, quietly, rather than an exception surfacing out of the
     idle artist's background loop."""
     import asyncio
+
     from app import mealie
 
     ok = asyncio.run(mealie.push_step_illustration(
@@ -1144,6 +1168,7 @@ def test_find_or_create_never_raises_on_a_db_collision():
     notes silently never got fixed, no matter how many times this ran.
     """
     import asyncio
+
     from app import mealie
 
     class _FakeResp:
@@ -1263,6 +1288,7 @@ def test_push_own_step_photo_never_raises_for_a_recipe_mealie_does_not_have():
     heard of (or any other failure reaching it) returns False, it never
     raises out of the upload route."""
     import asyncio
+
     from app import mealie
 
     ok = asyncio.run(mealie.push_own_step_photo(
@@ -1276,6 +1302,7 @@ def test_push_own_step_photo_never_raises_for_a_recipe_mealie_does_not_have():
 
 def test_remove_own_step_photo_never_raises_for_a_recipe_mealie_does_not_have():
     import asyncio
+
     from app import mealie
 
     ok = asyncio.run(mealie.remove_own_step_photo(
@@ -1288,6 +1315,7 @@ def test_push_step_photo_downloads_before_it_ever_reaches_mealie():
     first. A failed fetch or a non-image response must stop there, never
     falling through to _push_step_asset with garbage."""
     import asyncio
+
     from app import mealie
 
     class _FakeResp:
@@ -1489,7 +1517,11 @@ def test_push_recipe_nutrition_runs_automatically_on_every_keep():
     ingredient with no baseline yet gets one looked up and saved, a second
     recipe reusing that same food does not look it up again, and the
     recipe's own nutrition field is the arithmetic result, not a guess."""
-    import asyncio, tempfile, os, pathlib
+    import asyncio
+    import os
+    import pathlib
+    import tempfile
+
     from app import core, mealie, nutrition, store
 
     class FakeResponse:
@@ -1609,6 +1641,7 @@ def test_nutrition_extras_are_json_strings_not_dicts():
     nutrition_fix.py encoded, or every food backfilled with the bug still
     in place would read back as having no baseline."""
     import json
+
     import nutrition_fix as nf
 
     check("no extras at all -> None", nf._load_nutrition({}), None)
@@ -1627,6 +1660,7 @@ def test_used_in_defaults_to_empty_not_none():
     case the way an unlooked-up nutrition baseline is. Empty list, not
     None, so callers can iterate it without a null check."""
     import json
+
     import nutrition_fix as nf
 
     check("no extras at all -> []", nf._load_used_in({}), [])
@@ -1661,6 +1695,7 @@ def test_nutrition_llm_fallback_only_when_usda_has_nothing():
     those -- pinned here as clearly marked estimates, never silently
     presented the same way as real USDA data."""
     import asyncio
+
     from app import llm, nutrition
 
     async def fake_chat_json(system, user, **kw):
@@ -1712,6 +1747,7 @@ def test_suggest_tools_only_when_the_page_published_nothing():
     because most source pages never publish schema.org's `tool` field at
     all, pinned so it can't quietly start returning garbage."""
     import asyncio
+
     from app import labels, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -1797,6 +1833,7 @@ def test_tts_enabled_reflects_the_configured_voice_name():
 
 def test_tts_speak_without_a_voice_name_never_reaches_the_network():
     import asyncio
+
     from app import tts
 
     real = tts.VOICE_NAME
@@ -1852,6 +1889,7 @@ def _fake_tts_client(resp):
 
 def test_tts_speak_happy_path_returns_audio():
     import asyncio
+
     from app import tts
 
     real_name, real_client = tts.VOICE_NAME, tts.httpx.AsyncClient
@@ -1868,6 +1906,7 @@ def test_tts_speak_happy_path_returns_audio():
 
 def test_tts_speak_no_clip_for_this_voice_is_a_plain_error():
     import asyncio
+
     from app import tts
 
     real_name, real_client = tts.VOICE_NAME, tts.httpx.AsyncClient
@@ -1886,6 +1925,7 @@ def test_tts_speak_no_clip_for_this_voice_is_a_plain_error():
 
 def test_tts_speak_network_failure_is_a_plain_error_not_a_crash():
     import asyncio
+
     from app import tts
 
     real_name, real_client = tts.VOICE_NAME, tts.httpx.AsyncClient
@@ -1908,6 +1948,7 @@ def test_tts_cached_speak_writes_once_and_reuses_the_file():
     import asyncio
     import tempfile
     from pathlib import Path
+
     from app import tts
 
     real_name, real_client, real_dir = tts.VOICE_NAME, tts.httpx.AsyncClient, tts.AUDIO_DIR
@@ -1938,6 +1979,7 @@ def test_tts_cached_speak_replaces_a_stale_file_for_the_same_slot():
     import asyncio
     import tempfile
     from pathlib import Path
+
     from app import tts
 
     real_name, real_client, real_dir = tts.VOICE_NAME, tts.httpx.AsyncClient, tts.AUDIO_DIR
@@ -1965,6 +2007,7 @@ def test_tts_cached_speak_replaces_a_stale_file_for_the_same_slot():
 # ---------------------------------------------------------------------------
 def test_foodimages_search_images_parses_results_and_needs_a_vqd():
     import asyncio
+
     from app import foodimages
 
     class _FakeResp:
@@ -2038,6 +2081,7 @@ def test_foodimages_search_images_parses_results_and_needs_a_vqd():
 
 def test_foodimages_download_image_checks_status_and_size():
     import asyncio
+
     from app import foodimages
 
     class _FakeResp:
@@ -2115,6 +2159,7 @@ def test_mealie_set_food_image_does_a_full_put_with_extras_as_a_string():
     400s. set_food_image must keep that shape, and it must PUT the whole
     food back rather than a partial patch."""
     import asyncio
+
     from app import mealie
 
     seen = {}
@@ -2160,6 +2205,7 @@ def test_mealie_set_food_image_does_a_full_put_with_extras_as_a_string():
 
 def test_mealie_get_food_and_get_tool_return_none_rather_than_raise():
     import asyncio
+
     from app import mealie
 
     class _FakeResp:
@@ -2208,6 +2254,7 @@ def test_mealie_get_food_and_get_tool_return_none_rather_than_raise():
 
 def test_foodphotos_save_detects_kind_and_keeps_one_file_per_food():
     import tempfile
+
     from app import foodphotos
 
     fid = "11111"
@@ -2232,6 +2279,7 @@ def test_foodphotos_save_detects_kind_and_keeps_one_file_per_food():
 
 def test_foodphotos_rejects_junk_bytes_bad_ids_and_bad_names():
     import tempfile
+
     from app import foodphotos
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -2260,6 +2308,7 @@ def test_foodphotos_rejects_junk_bytes_bad_ids_and_bad_names():
 
 def test_foodphotos_keep_drawn_requires_a_real_png():
     import tempfile
+
     from app import foodphotos
 
     fid = "22222"
@@ -2287,6 +2336,7 @@ def test_toolimages_cache_round_trips_and_is_the_dedupe_check():
     checked BEFORE a search or a draw is ever attempted -- this test is
     that contract, not just a read/write round trip."""
     import tempfile
+
     from app import toolimages
 
     tid = "33333"
@@ -2315,6 +2365,7 @@ def test_toolimages_cache_round_trips_and_is_the_dedupe_check():
 
 def test_toolimages_photo_storage_same_rules_as_foodphotos():
     import tempfile
+
     from app import toolimages
 
     tid = "44444"
@@ -2447,7 +2498,9 @@ def test_recipe_requests_store():
     and a bad/stale id fulfilling nothing is simply a no-op rather than a
     crash -- own_save() in main.py calls request_fulfill() unconditionally
     after a save has already succeeded, so it must never raise."""
-    import tempfile, os
+    import os
+    import tempfile
+
     from app import core, store
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
@@ -2485,7 +2538,9 @@ def test_recipe_requests_store():
 
 def test_votes():
     """A thumb is one per person, and pressing it again takes it back."""
-    import tempfile, os
+    import os
+    import tempfile
+
     from app import core, store
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
@@ -2526,7 +2581,9 @@ def test_votes():
 
 def test_comments():
     """Notes belong to whoever wrote them; only they or the owner remove one."""
-    import tempfile, os
+    import os
+    import tempfile
+
     from app import core, store
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
@@ -2675,6 +2732,7 @@ def test_redirects_are_checked_every_hop():
     example.com the whole time.
     """
     import asyncio
+
     from app import core, crawl
 
     class FakeResponse:
@@ -2737,6 +2795,7 @@ def test_a_refused_upload_keeps_the_old_photo():
     """
     import io
     import tempfile
+
     from app import photos
 
     class Upload:
@@ -2781,7 +2840,9 @@ def test_keep_records_who_and_needs_no_approval():
     gate, enforced once at sign-in. mark_kept() now has to remember who did
     it, since nothing downstream can ask an approver any more.
     """
-    import tempfile, os
+    import os
+    import tempfile
+
     from app import core, store
 
     fd, path = tempfile.mkstemp(suffix=".db")
@@ -2857,7 +2918,9 @@ def test_write_access_is_the_household_not_the_sign_in_list():
 def test_kept_ids():
     """One query answers which of a batch's drafts already made it into the
     library -- what the Keep-all progress bar and button count are built on."""
-    import tempfile, os
+    import os
+    import tempfile
+
     from app import core, store
 
     fd, path = tempfile.mkstemp(suffix=".db")
@@ -2896,6 +2959,7 @@ def test_extras_shapes_the_models_answer():
     still a usable suggestion, not a reason to drop the whole item.
     """
     import asyncio
+
     from app import extras, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -2938,6 +3002,7 @@ def test_extras_tolerates_the_wrong_field_names():
     the whole answer away. Pinned so it cannot regress back to that.
     """
     import asyncio
+
     from app import extras, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -2971,6 +3036,7 @@ def test_extras_tolerates_the_wrong_container_key():
     key name, before any item is even looked at.
     """
     import asyncio
+
     from app import extras, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -2996,6 +3062,7 @@ def test_extras_tolerates_plain_string_items():
     isinstance(item, dict) check drops every one of them.
     """
     import asyncio
+
     from app import extras, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -3038,6 +3105,7 @@ def test_extras_finds_the_list_nested_a_level_down():
     alongside an ingredients list that must NOT be mistaken for it.
     """
     import asyncio
+
     from app import extras, llm
 
     async def fake_chat_json(system, user, **kw):
@@ -3068,6 +3136,7 @@ def test_extras_is_quiet_when_the_model_is_not_there():
     must look the same to the caller: an empty list, not an exception a
     background task would have to catch by name."""
     import asyncio
+
     from app import extras, llm
 
     async def fails(system, user, **kw):

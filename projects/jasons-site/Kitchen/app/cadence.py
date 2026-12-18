@@ -102,7 +102,7 @@ _NUMBER = (r"\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|"
            r"a third of a|two thirds of a|an eighth of a")
 _UNIT = (r"cups?|teaspoons?|tablespoons?|ounces?|pounds?|grams?|kilograms?|"
          r"millilitres?|minutes?|hours?|seconds?|degrees?|quarts?|pints?")
-_QTY = re.compile(rf"\b({_NUMBER})\s+({_UNIT})\b", re.I)
+_QTY = re.compile(rf"\b({_NUMBER})\s+({_UNIT})\b", re.IGNORECASE)
 
 
 def _restate_quantity(clause: str) -> str | None:
@@ -137,7 +137,7 @@ _DONENESS = re.compile(
     # is supposed to be free to wander on.
     r"|\b(?:until|is|has|have|had)\s+set\b"
     # "rest" the same way: "let it rest" matters, "rest of the flour" does not.
-    r"|\b(?:let\s+(?:\w+\s+){1,3}rest|resting)\b", re.I)
+    r"|\b(?:let\s+(?:\w+\s+){1,3}rest|resting)\b", re.IGNORECASE)
 
 
 def _is_important(clause: str) -> bool:

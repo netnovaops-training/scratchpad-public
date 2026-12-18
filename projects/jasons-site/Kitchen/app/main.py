@@ -35,17 +35,50 @@ from urllib.parse import quote, urlparse
 
 import httpx
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
-                               PlainTextResponse, RedirectResponse, Response)
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 from fastapi.templating import Jinja2Templates
 
-from . import diet
-from . import prep
-from . import (art, basket, core, crawl, dedupe, diagram, extras, foodimages,
-               foodphotos, handoff_tandoor, importer, iteminfo,
-               labels, llm, mealie, notify, nutrition, people, photos,
-               portions, recipe_nutrition, reparse, scale, store, subs,
-               tandoor, taxonomy, toolimages, tts, vram)
+from . import (
+    art,
+    basket,
+    core,
+    crawl,
+    dedupe,
+    diagram,
+    diet,
+    extras,
+    foodimages,
+    foodphotos,
+    handoff_tandoor,
+    importer,
+    iteminfo,
+    labels,
+    llm,
+    mealie,
+    notify,
+    nutrition,
+    people,
+    photos,
+    portions,
+    prep,
+    recipe_nutrition,
+    reparse,
+    scale,
+    store,
+    subs,
+    tandoor,
+    taxonomy,
+    toolimages,
+    tts,
+    vram,
+)
 
 templates = Jinja2Templates(directory=str(core.APP_DIR / "templates"))
 templates.env.globals["root"] = core.ROOT_PATH

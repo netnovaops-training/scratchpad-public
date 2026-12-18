@@ -77,10 +77,10 @@ _LEAD = re.compile(
     r"^\s*(?P<a>" + _NUM + r")"
     r"(?:\s*(?:-|–|—|to)\s*(?P<b>" + _NUM.replace("?P<", "?P<b_") + r"))?"
     r"(?P<rest>\s|$|(?=[a-zA-Z]))",
-    re.X | re.I,
+    re.VERBOSE | re.IGNORECASE,
 )
 _LEAD_WORD = re.compile(r"^\s*(" + "|".join(sorted(_WORDS, key=len, reverse=True)) +
-                        r")\b\s+(?=\S)", re.I)
+                        r")\b\s+(?=\S)", re.IGNORECASE)
 
 
 def _to_fraction(m: re.Match, prefix: str = "") -> Fraction | None:
@@ -115,7 +115,7 @@ _UNITS = re.compile(
     # a weight in grams -- which then rounds like a measurement and produces
     # "2 5/8 garlic cloves".
     r"|(?:c|g|kg|oz|lbs?|ml|l|fl|cm|mm)\b"
-    r")", re.I)
+    r")", re.IGNORECASE)
 
 # The units above that are an actual MEASURE, as opposed to a gesture. This
 # distinction only matters for one thing: whether a leading "a" is a quantity.
@@ -131,7 +131,7 @@ _PRECISE_UNITS = re.compile(
     r"|millilitres?|milliliters?|litres?|liters?"
     r"|pints?|quarts?|gallons?|sticks?|cans?|tins?|packs?|packets?|jars?"
     r"|(?:c|g|kg|oz|lbs?|ml|l|fl)\b"
-    r")", re.I)
+    r")", re.IGNORECASE)
 
 
 def render(q: Fraction, countable: bool = False) -> str:
@@ -178,7 +178,7 @@ def render(q: Fraction, countable: bool = False) -> str:
 # The article that belongs to a spoken quantity: "half A cup", "half THE
 # butter". Matched only after a number word -- a line that STARTS with "a cup"
 # is _LEAD_WORD's own business.
-_ARTICLE = re.compile(r"^(?:of\s+)?(?:a|an|the)\s+", re.I)
+_ARTICLE = re.compile(r"^(?:of\s+)?(?:a|an|the)\s+", re.IGNORECASE)
 
 # "a QUARTER OF an onion". The fraction is the quantity; the "a" in front of it
 # is just English.
@@ -187,12 +187,12 @@ _WORD_FRACTIONS = {
     "eighth": Fraction(1, 8),
 }
 _WORD_FRACTION = re.compile(
-    r"^(" + "|".join(_WORD_FRACTIONS) + r")\b\s*", re.I)
+    r"^(" + "|".join(_WORD_FRACTIONS) + r")\b\s*", re.IGNORECASE)
 
 # Amounts that are not amounts. There is no arithmetic to do on a pinch, and
 # "2 pinches" is not what anybody means by doubling a pinch of salt.
 _VAGUE = re.compile(r"^\s*(?:pinch|dash|drizzle|splash|handful|sprinkle|"
-                    r"knob|glug|squeeze|touch)\b", re.I)
+                    r"knob|glug|squeeze|touch)\b", re.IGNORECASE)
 
 
 def line(text: str, factor: Fraction) -> tuple[str, bool]:
@@ -284,7 +284,7 @@ def ingredients(lines: list, factor: Fraction) -> list:
 _SERVES = re.compile(
     r"(?:serves|makes|yield[s]?|for)?\s*(\d+)(?:\s*(?:-|–|to)\s*(\d+))?"
     r"\s*(?:servings?|portions?|people|persons?|pieces?|slices?|cookies?|muffins?)?",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -345,10 +345,10 @@ _ML_PER_CUP = Fraction(2365882, 10000)
 _ML_PER_TBSP = Fraction(147868, 10000)
 _ML_PER_TSP = _ML_PER_TBSP / 3
 
-_METRIC_WEIGHT = re.compile(r"^\s*(kilograms?|kilos?|kg|grams?|g)\b", re.I)
-_METRIC_VOLUME = re.compile(r"^\s*(litres?|liters?|l|millilitres?|milliliters?|ml)\b", re.I)
-_MID_WEIGHT = re.compile(r"\b(\d+(?:\.\d+)?)\s*(kilograms?|kilos?|kg|grams?|g)\b", re.I)
-_MID_VOLUME = re.compile(r"\b(\d+(?:\.\d+)?)\s*(litres?|liters?|l|millilitres?|milliliters?|ml)\b", re.I)
+_METRIC_WEIGHT = re.compile(r"^\s*(kilograms?|kilos?|kg|grams?|g)\b", re.IGNORECASE)
+_METRIC_VOLUME = re.compile(r"^\s*(litres?|liters?|l|millilitres?|milliliters?|ml)\b", re.IGNORECASE)
+_MID_WEIGHT = re.compile(r"\b(\d+(?:\.\d+)?)\s*(kilograms?|kilos?|kg|grams?|g)\b", re.IGNORECASE)
+_MID_VOLUME = re.compile(r"\b(\d+(?:\.\d+)?)\s*(litres?|liters?|l|millilitres?|milliliters?|ml)\b", re.IGNORECASE)
 # CAUGHT LIVE (2026-08-25), a real BBC Good Food recipe ("Easy classic
 # lasagne"): "Heat oven to 200C/180C fan/gas 6" has no degree symbol and
 # no word "degrees" -- the UK convention is a bare number directly
@@ -359,7 +359,7 @@ _MID_VOLUME = re.compile(r"\b(\d+(?:\.\d+)?)\s*(litres?|liters?|l|millilitres?|m
 # shorthand -- no oven is set to 2 degrees.
 _TEMP_C = re.compile(
     r"(\d+)\s*°\s*C\b|(\d+)\s*deg(?:rees?)?\.?\s*C(?:elsius)?\b|\b([12]\d\d|300)C\b",
-    re.I)
+    re.IGNORECASE)
 
 # CAUGHT LIVE (2026-08-25): re-running imperial_text() on a step that had
 # ALREADY been converted once turned "390°F (200C)" into
@@ -387,7 +387,7 @@ _TEMP_C = re.compile(
 # that pattern can produce is also recognized here as already-paired.
 _ALREADY_CONVERTED_LEAD = re.compile(
     r"(?:°[CF]|degrees?\s+[CF]\b|deg\.?\s+[CF]\b|"
-    r"oz|lbs?|cups?|tbsp|tablespoons?|tsp|teaspoons?)\s*\(\s*$", re.I)
+    r"oz|lbs?|cups?|tbsp|tablespoons?|tsp|teaspoons?)\s*\(\s*$", re.IGNORECASE)
 
 
 def _already_converted(text: str, pos: int) -> bool:
@@ -510,8 +510,8 @@ def flags(scaled_lines: list) -> list:
     out = []
     for item in scaled_lines:
         text = item["text"]
-        if re.search(r"\b\d+\s+\d/\d\s+(eggs?|yolks?|whites?)\b", text, re.I) or \
-           re.search(r"^\s*\d?\s*\d/\d\s+(eggs?|yolks?|whites?)\b", text, re.I):
+        if re.search(r"\b\d+\s+\d/\d\s+(eggs?|yolks?|whites?)\b", text, re.IGNORECASE) or \
+           re.search(r"^\s*\d?\s*\d/\d\s+(eggs?|yolks?|whites?)\b", text, re.IGNORECASE):
             out.append(f"“{text}” — you cannot measure part of an "
                        "egg without beating one and weighing it. Round it, or "
                        "pick a serving count that divides evenly.")

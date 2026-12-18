@@ -51,7 +51,7 @@ _DOUBLE_COMMA_RE = re.compile(r",\s*,")
 # "((Note 3))" loses its inner "(Note 3)" to _FOOTNOTE_REF_RE and would
 # otherwise leave the empty outer pair sitting there on its own.
 _EMPTY_PAREN_RE = re.compile(r"\s*\(\s*\)")
-_FOOTNOTE_REF_RE = re.compile(r"\s*\(\s*note\s+\d+\s*\)", re.I)
+_FOOTNOTE_REF_RE = re.compile(r"\s*\(\s*note\s+\d+\s*\)", re.IGNORECASE)
 # A markdown bullet marker left on the front of a line -- crawl.py's own
 # steps-mining backfill (fill_ingredients_from_steps) sometimes hands
 # back an added ingredient still wearing the "- " it was written with
@@ -67,9 +67,9 @@ _IMPERIAL_UNIT = r"(?:lbs?|oz|tbsps?|tsps?|cups?)"
 # name alternative ("caster / superfine sugar"): both sides here start
 # with a real number, which "caster" and "cornflour" never do.
 _METRIC_THEN_IMPERIAL_RE = re.compile(
-    rf"^({_NUM})\s*({_METRIC_UNIT})\s*/\s*({_NUM})\s*({_IMPERIAL_UNIT})\b", re.I)
+    rf"^({_NUM})\s*({_METRIC_UNIT})\s*/\s*({_NUM})\s*({_IMPERIAL_UNIT})\b", re.IGNORECASE)
 _IMPERIAL_THEN_METRIC_RE = re.compile(
-    rf"^({_NUM})\s*({_IMPERIAL_UNIT})\s*/\s*({_NUM})\s*({_METRIC_UNIT})\b", re.I)
+    rf"^({_NUM})\s*({_IMPERIAL_UNIT})\s*/\s*({_NUM})\s*({_METRIC_UNIT})\b", re.IGNORECASE)
 
 
 def _drop_metric_duplicate(text: str) -> str:

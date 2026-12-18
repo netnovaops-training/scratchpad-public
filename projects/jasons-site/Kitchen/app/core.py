@@ -28,9 +28,10 @@ THE TWO GUARDS
    pasting a link", so the check is here regardless.
 """
 import ipaddress
-import os as os          # re-exported: photos.py reads KITCHEN_MAX_PHOTO_MB
-                         # through core so every env name this app understands
-                         # is reachable from one module.
+
+# Re-exported: photos.py reads KITCHEN_MAX_PHOTO_MB through core so every env
+# name this app understands is reachable from one module.
+import os as os
 import socket
 from pathlib import Path
 from urllib.parse import urlparse

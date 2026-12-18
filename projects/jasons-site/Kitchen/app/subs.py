@@ -137,7 +137,7 @@ _KEYS = sorted(TABLE, key=len, reverse=True)
 _ALLERGENS = re.compile(
     r"\b(nut|nuts|peanut|almond|cashew|pistachio|walnut|pecan|hazelnut|"
     r"gluten|wheat|coeliac|celiac|shellfish|prawn|shrimp|crab|lobster|"
-    r"sesame|tahini|soy|soya|dairy|lactose|milk|egg|eggs)\b", re.I)
+    r"sesame|tahini|soy|soya|dairy|lactose|milk|egg|eggs)\b", re.IGNORECASE)
 
 ALLERGY_WARNING = (
     "This is a cooking suggestion, not allergy advice. If someone at the table "

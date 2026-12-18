@@ -241,7 +241,7 @@ def _iso_duration(v) -> str:
     m = re.fullmatch(
         r"P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?"
         r"(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?",
-        v.strip(), re.I)
+        v.strip(), re.IGNORECASE)
     if not m or not any(m.groups()):
         return _clean(v)
     years, months, weeks, days, hours, mins, secs = m.groups()
@@ -547,7 +547,7 @@ def from_jsonld(reader: Reader, url: str):
 # leading it is.
 _QTY_HINT = re.compile(
     r"^\s*(\d|[¼½¾⅓⅔⅐⅑⅒⅛⅜⅝⅞])|\b(a pinch|a dash|a splash|a drizzle|"
-    r"a handful|a knob|to taste|as needed)\b", re.I)
+    r"a handful|a knob|to taste|as needed)\b", re.IGNORECASE)
 
 
 def _looks_bare(line: str) -> bool:

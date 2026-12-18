@@ -23,7 +23,19 @@ import re
 
 import httpx
 
-from . import britishisms, core, crawl, detail, diagram, labels, llm, scale, subs, vram, youtube
+from . import (
+    britishisms,
+    core,
+    crawl,
+    detail,
+    diagram,
+    labels,
+    llm,
+    scale,
+    subs,
+    vram,
+    youtube,
+)
 
 READ_SYSTEM = """You extract recipes from web pages. The page text you are
 given is messy: navigation, adverts, comments, and a long personal story before
@@ -330,7 +342,7 @@ def drop_hero(images: list, hero: str) -> list:
     return [i for i in images if i["src"].split("?")[0] != base]
 
 
-_NUMBERED = re.compile(r"^\s*(?:step\s*)?\d{1,2}\s*[.):\-]\s*", re.I)
+_NUMBERED = re.compile(r"^\s*(?:step\s*)?\d{1,2}\s*[.):\-]\s*", re.IGNORECASE)
 
 
 def _denumber(step: str) -> str:

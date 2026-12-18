@@ -102,7 +102,7 @@ for _i, (_earlier, _) in enumerate(_TERMS):
         assert _earlier not in _later, \
             f"{_earlier!r} (listed first) is a substring of {_later!r} (listed after) -- list {_later!r} first"
 
-_PATTERNS = [(re.compile(r"(?<!\w)" + re.escape(uk) + r"(?!\w)", re.I), us)
+_PATTERNS = [(re.compile(r"(?<!\w)" + re.escape(uk) + r"(?!\w)", re.IGNORECASE), us)
             for uk, us in _TERMS]
 
 
