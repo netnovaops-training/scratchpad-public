@@ -48,8 +48,8 @@ SKIP_PATHS = ("/__sso", "/sso", "/auth", "/healthz")
 # Filled by the read-through (plan step 2), like HAND_PURPOSES in the NUC generator.
 HAND_ROUTES = {
     # 2026-12-13: the scan picked sub-handles for these two (checked against web/Caddyfile)
-    "audiobookshelf": "PC Caddy example.org/audiobookshelf",
-    "landing": "PC Caddy example.org/ (also /garden /portfolio /dashboard /jason/)",
+    "audiobookshelf": "PC Caddy pc.home.arpa/audiobookshelf",
+    "landing": "PC Caddy pc.home.arpa/ (also /garden /portfolio /dashboard /jason/)",
     # 2026-12-13 14:35: the PC Caddy only has tandoor under :9445/api/, but the NUC site
     # tandoor.example.com forwards all of it (plus /api/* and /media/*) to the PC.
     "tandoor": "https://tandoor.example.com/",

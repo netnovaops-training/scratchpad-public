@@ -21,10 +21,12 @@ if ($Compare) {
   return
 }
 $caddy = Get-Content 'C:\Jasons New Site\www\ai-stack\web\Caddyfile'
-$hosts = $caddy | Select-String '^([a-z0-9.-]+\.(duckdns|zapto)\.org)(:\d+)? *\{' | ForEach-Object { $_.Matches[0].Groups[1].Value + $_.Matches[0].Groups[3].Value } | Sort-Object -Unique
+# 2026-12-19: the PC Caddy's main site is pc.home.arpa since 12-17; the zapto/duckdns blocks left in the file are dead
+# names (never tested: zapto stopped resolving 11-28, duckdns is gone), so only *.home.arpa sites are hosts now.
+$hosts = $caddy | Select-String '^([a-z0-9.-]+\.home\.arpa)(:\d+)? *\{' | ForEach-Object { $_.Matches[0].Groups[1].Value + $_.Matches[0].Groups[2].Value } | Sort-Object -Unique
 $paths = $caddy | Select-String '^\s+handle(_path)? (/[A-Za-z0-9_./-]+)' | ForEach-Object { $_.Matches[0].Groups[2].Value -replace '/\*?$', '/' } |
   Where-Object { $_ -notmatch 'callback|twiml|webhook|koalendar|__sso|/api/|/rest/' } | Sort-Object -Unique
-$urls = @($hosts | ForEach-Object { "https://$_/" }) + @($paths | ForEach-Object { "https://example.org$_" })
+$urls = @($hosts | ForEach-Object { "https://$_/" }) + @($paths | ForEach-Object { "https://pc.home.arpa$_" })
 $rows = foreach ($u in $urls) {
   $h = ([uri]$u).Host; $port = ([uri]$u).Port
   $r = & curl.exe -s -o NUL -w '%{http_code} %{time_total}' --max-time 15 -k --resolve "${h}:${port}:127.0.0.1" $u 2>$null

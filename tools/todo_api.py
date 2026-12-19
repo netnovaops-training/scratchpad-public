@@ -10,7 +10,7 @@ in the list so he answers them when he opens the item; each task something he ca
     the list   ~/nuc-homelab/TODO-ALL.md   (plain Markdown, in the nuc-homelab git repo, so it rides along
                                             with every backup: Kopia to the NAS, Kopia to the SSD, a plain
                                             copy on the SSD, a nightly pull to the PC)
-    the page   https://example.org/todo/   (household sign-in, Jason only)
+    the page   https://example.com/tickets/   (household sign-in, Jason only; was /todo/ until 12-07, zapto.org gone 11-28)
 
 Caddy: `handle_path /todo/*` -> forward_auth -> reverse_proxy 127.0.0.1:8788. This service listens on
 127.0.0.1 only and checks X-Auth-Email again on its own side (same pattern as receipts_api.py).

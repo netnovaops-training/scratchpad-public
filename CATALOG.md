@@ -1,6 +1,6 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-18. Every script in this repo, one page per topic.*
+*Edition of 2026-12-19. Every script in this repo, one page per topic.*
 
 ## On the cover
 
@@ -3076,7 +3076,7 @@ hit every site host and main-site path, record the HTTP status (2026-11-13, Clau
 
 - **Run:** `powershell -File site_smoke.ps1`
 - **Where:** PC · **File:** `tools/site_smoke.ps1`
-- **Last changed:** 2026-11-16 · **Documented:** no
+- **Last changed:** 2026-12-19 · **Documented:** no
 
 ### `stirling_31_patch.py`
 
@@ -4596,7 +4596,7 @@ draft the home.* labels for the PC ai-stack (supernova).
 
 - **Run:** `python gen_home_labels_pc.py [--stack DIR] [--out FILE] [--print]`
 - **Where:** PC · **File:** `tools/gen_home_labels_pc.py`
-- **Last changed:** 2026-12-18 · **Documented:** no
+- **Last changed:** 2026-12-19 · **Documented:** no
 
 ### `gpu_power_cap.ps1`
 
@@ -5292,7 +5292,7 @@ the /todo page: ONE unified to-do list, kept in a plain file (2026-11-16, v2).
 
 - **Run:** no usage line in the header
 - **Where:** PC · **File:** `tools/todo_api.py`
-- **Last changed:** 2026-11-20 · **Documented:** no
+- **Last changed:** 2026-12-19 · **Documented:** no
 
 ### `todo_next.py`
 
