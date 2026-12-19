@@ -63,6 +63,23 @@ HAND_PURPOSES = {
     "authentik-worker": "authentik background worker (outposts, emails, scheduled tasks)",
 }
 
+# 2026-12-18 20:25 autopilot: two services carry profiles ["retired"] but still RUN on the PC
+# (docker ps: mom + homepage "Up 28 hours", hashes match the compose file). Skipping them left
+# two empty home.route values, so the ticket's acceptance check ("no empty route") could never
+# pass on the PC. Default taken (labels only, reversible): label them, do not stop them.
+# mom is in real use: NUC (site_main) handle_path /mama/* forwards to it, and Jason said on
+# 2026-11-19 "Leave mom"; its "retired" profile looks stale. homepage was replaced on 11-04 by
+# the NUC wall (/home); whether to stop it is Jason's call (ticket question).
+RUNNING_RETIRED = {"mom", "homepage"}
+HAND_ROUTES.update({
+    "mom": "https://example.com/mama/",
+    "homepage": "none: retired 2026-11-04 (dashboard. is the NUC wall /home now); still running",
+})
+HAND_PURPOSES.update({
+    "mom": "Mom's Tech Help (/mama): answers tech questions, known fixes first",
+    "homepage": "old Homepage dashboard (retired 2026-11-04, replaced by the NUC wall)",
+})
+
 # Public front door, read from the NUC Caddyfile.nuc on 2026-12-13 14:25 with a one-off
 # parser (site block or (site_x) snippet + handle path for every reverse_proxy https://100.64.0.13).
 # The PC Caddy still names its sites example.org / *.home.example.net, but
@@ -81,7 +98,10 @@ def public_route(route):
     if not m:
         return route  # "internal" and the caddy edge line stay as they are
     site, path = m.group(1), m.group(2) or "/"
-    if site == "example.org":
+    # 2026-12-18 20:30: the PC Caddy renamed its main site to pc.home.arpa on 12-17 (zapto.org is
+    # dead; the NUC reaches the PC by that private name). Without this line a regen turned 14
+    # public example.com routes into "PC only" (seen in the diff before swapping; not swapped).
+    if site in ("example.org", "pc.home.arpa"):
         if path.startswith("/ ") or path == "/" or path.startswith(NUC_MAIN_PATHS):
             return "https://example.com" + path
     sub = site.split(".")[0]
@@ -192,7 +212,7 @@ def main():
     routes = caddy_routes((stack / "web" / "Caddyfile").read_text(encoding="utf-8"), services)
     out = {"services": {}}
     for name, svc in services.items():
-        if "retired" in (svc.get("profiles") or []):
+        if "retired" in (svc.get("profiles") or []) and name not in RUNNING_RETIRED:
             continue
         route = public_route(HAND_ROUTES.get(name) or routes.get(name, "internal"))
         if name == "caddy":

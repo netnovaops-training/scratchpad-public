@@ -1,6 +1,6 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-17. Every script in this repo, one page per topic.*
+*Edition of 2026-12-18. Every script in this repo, one page per topic.*
 
 ## On the cover
 
@@ -4596,7 +4596,7 @@ draft the home.* labels for the PC ai-stack (supernova).
 
 - **Run:** `python gen_home_labels_pc.py [--stack DIR] [--out FILE] [--print]`
 - **Where:** PC · **File:** `tools/gen_home_labels_pc.py`
-- **Last changed:** 2026-12-13 · **Documented:** no
+- **Last changed:** 2026-12-18 · **Documented:** no
 
 ### `gpu_power_cap.ps1`
 
