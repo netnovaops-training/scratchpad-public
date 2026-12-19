@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# NUC planned reboot (runs as root from nuc-reboot-window.timer, daily at 03:00).
+# Only acts when an update has asked for a reboot (/var/run/reboot-required), or with --now.
+# 1. Warn: email Jason and put the notice on the wall (maint_notice.py, as user server).
+# 2. Wait an hour. To cancel during the wait: sudo systemctl stop nuc-reboot-window.service
+# 3. Reboot. After boot, server's @reboot cron runs "maint_notice.py after-boot", which clears
+#    the notice and emails Jason what came back.
+# Reboot hold (2026-12-09, P2-OPS-nuc-reboot-hold-long-jobs): a file in /run/reboot-hold touched in the
+# last 24 h (made by ~/bin/hold-reboot around a long job) postpones the reboot to the next night. Checked
+# before the warning AND again after the hour's wait, since a job may start during the wait.
+# Holds older than 24 h are ignored, so a crashed job cannot block patching for good.
+set -u
+WAIT_MIN=60
+holds() { find /run/reboot-hold -maxdepth 1 -type f -mmin -1440 -printf '%f ' 2>/dev/null; }
+postpone() {
+  logger -t reboot-hold "nuc-reboot-window: reboot postponed by: $1"
+  echo "$(date -Is) reboot postponed by hold: $1" >> /home/user/logs/reboot-hold.log
+  exit 0
+}
+if [ ! -f /var/run/reboot-required ] && [ "${1:-}" != "--now" ]; then
+  exit 0
+fi
+H=$(holds); [ -n "$H" ] && postpone "$H"
+WHY=$(tr '\n' ' ' < /var/run/reboot-required.pkgs 2>/dev/null || true)
+sudo -u server -H /usr/bin/python3 /home/user/learning-src/maint_notice.py announce "$WAIT_MIN" "${WHY:-manual}" \
+  || echo "notice failed; rebooting anyway after the wait"
+sleep $((WAIT_MIN * 60))
+H=$(holds); [ -n "$H" ] && postpone "$H (started during the warning hour; the wall notice stays until the next boot)"
+systemctl reboot

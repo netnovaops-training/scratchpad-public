@@ -12,7 +12,8 @@ What it reads (the "sources"):
   script  - the scripts cron/systemd start (.sh/.py, under $HOME only): absolute $HOME paths written in them.
             Lower confidence: a script may create the path itself, so these are marked "maybe".
 
-Status per path: ok / MISSING / no-access (exists check refused, e.g. /var/lib/docker/volumes as a normal user).
+Status per path: ok / MISSING / no-access (exists check refused, e.g. /var/lib/docker/volumes as a normal user)
+/ known-ok (missing, but listed with a reason in known-ok.tsv next to the CSVs; see load_known_ok()).
 The git column says which repo tracks the path, or "none" (input for T1013: untracked = lost in the next wipe).
 
 Output: one CSV (default ~/nuc-homelab/audit/break-finder/<host>-<date>.csv, or --out) and a short summary of
@@ -40,6 +41,7 @@ REDIRECT = re.compile(r"^\d*>>?&?$")  # >, >>, 2>, 2>>, &> forms as their own to
 # .alert added 2026-11-19: ~/kopia-nuc.alert etc. exist only after a failure (nuc_alert_mail.py mails and
 # deletes them), so a missing .alert is the healthy state; the daily run flagged kopia-nuc.alert as MISSING.
 SKIP_SUFFIX = (".log", ".err", ".out", ".lock", ".pid", ".tmp", ".alert")  # made on first write
+KNOWN_OK_NAME = "known-ok.tsv"  # next to the CSVs; see load_known_ok()
 
 
 def run(cmd):
@@ -108,6 +110,14 @@ def paths_in_command(cmd):
             skip_next = True
             continue
         if re.match(r"^\d*>>?", t):  # glued form: >>/x.log or 2>/dev/null
+            continue
+        # OUTCOME 2026-12-01 (P1-BAK-find-recover-rebuild-script-config-lost): the Pi auto_update cron line passes
+        # a whole command as one quoted arg, --wrap "/home/user/bin/pass run --env-file .../secrets.refs --",
+        # and that string was reported as one MISSING path (both files exist). A quoted arg with spaces that does
+        # not exist as a whole is now read as a command of its own; one that exists (a folder name with spaces)
+        # stays whole, as before. Checked: NUC rows unchanged, Pi's 2 fake rows became 2 ok paths.
+        if re.search(r"\s", t) and not os.path.lexists(expand(t)):
+            out.extend(paths_in_command(t))
             continue
         if "=" in t:
             k, _, v = t.partition("=")
@@ -213,6 +223,33 @@ def made_by_script(text, rel):
     return any(re.search(rf"\bmkdir\b[^\n;]*[\"']?{t}[\"']?(?=[\s;\"']|$)", text, re.MULTILINE) for t in targets)
 
 
+def load_known_ok(path):
+    """Return {path: reason} from a hand-reviewed TSV (path<TAB>reason; # comments and blank lines skipped).
+
+    A path listed there that does not exist gets status "known-ok" instead of MISSING. Only a person or the
+    autopilot, after reading the script that names the path, adds a line, and the reason says why it is safe.
+    OUTCOME 2026-12-01 (P1-BAK-find-recover-rebuild-script-config-lost, autopilot): the NUC run had 6 MISSING,
+    all script(maybe) rows and none of them a lost file: a temp folder config_export.py makes and renames
+    (~/config-export.new), a state file made on first write (~/.quarantine-seen), a folder the script checks
+    with is_dir() first (~/intake-unsorted/.quarantine), Pi-only paths quoted in a docstring (~/bin/dc-stack,
+    ~/stack/secrets.refs), and an optional Kuma push file that was never set up (~/.config/auto-update/
+    kuma-push-url). Python Path.mkdir/exists guards are too varied to detect by regex (made_by_script() only
+    reads shell mkdir), so a reviewed list was chosen over more pattern guessing. Missing file = empty list.
+    """
+    known = {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.rstrip("\n")
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                p, _, why = line.partition("\t")
+                known[expand(p.strip())] = why.strip()
+    except OSError:
+        pass
+    return known
+
+
 def main(argv):
     """Collect rows from every source, check each path once per (source, from), write the CSV, print MISSING."""
     host = socket.gethostname()
@@ -225,16 +262,20 @@ def main(argv):
         rows += from_scripts(rows)
     rows = sorted(set(rows))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    missing = []
+    known = load_known_ok(os.path.join(HOME, base, KNOWN_OK_NAME))
+    missing, known_hits = [], 0
     with open(out, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["source", "named_in", "path", "status", "git"])
         for src, frm, p in rows:
             st = status(p)
+            # rstrip: script rows can keep a trailing slash (~/archive/2026-11-24/wall-tokens/); the list has none.
+            if st == "MISSING" and (p.rstrip("/") or "/") in known:
+                st, known_hits = "known-ok", known_hits + 1
             w.writerow([src, frm, p, st, git_repo(p) if p.startswith(HOME) else "-"])
             if st == "MISSING":
                 missing.append((src, frm, p))
-    print(f"{host}: {len(rows)} paths checked, {len(missing)} MISSING -> {out}")
+    print(f"{host}: {len(rows)} paths checked, {len(missing)} MISSING, {known_hits} known-ok -> {out}")
     for src, frm, p in missing:
         print(f"  MISSING  {src!s:<14} {frm[:40]!s:<40} {p}")
     return 0

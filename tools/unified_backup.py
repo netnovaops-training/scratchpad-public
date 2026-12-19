@@ -37,7 +37,7 @@ from pathlib import Path, PureWindowsPath
 
 DEST = Path(r"\\192.168.1.68\Website backup\unified")
 NUC = ["ssh", "-o", "BatchMode=yes", "server@192.168.1.86"]
-PI = ["ssh", "-o", "BatchMode=yes", "-p", "1143", "jason@192.168.1.69"]
+PI = ["ssh", "-o", "BatchMode=yes", "-p", "850", "jason@192.168.1.69"]
 # (name, computer, kind, where, prefix in the unified tree) - order matters, see the docstring
 SOURCES = [
     ("pc-site", "pc", "local", r"C:\Jasons New Site\www", "website"),

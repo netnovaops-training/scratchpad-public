@@ -1,4 +1,4 @@
-# Python versions (2026-11-16)
+# Python versions (2026-12-14)
 
 Target for PC scripts: **3.14.10**. Written by `tools/py_versions.py`; re-run monthly.
 
@@ -6,8 +6,8 @@ Target for PC scripts: **3.14.10**. Written by `tools/py_versions.py`; re-run mo
 
 | Version | Free-threaded | Packages | Only in this one (vs target) | Path |
 |---|---|---|---|---|
-| 3.14.10 | no | 97 | 0 | `C:\Python314\python.exe` |
-| 3.12.10 | no | 266 | 197: accelerate, aiocache, aiodns, aiofiles, aiohappyeyeballs, aiohttp, aiosignal, aiosqlite, alembic, anthropic, antlr4-python3-runtime, apscheduler ... | `C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe` |
+| 3.14.10 | no | 102 | 0 | `C:\Python314\python.exe` |
+| 3.12.10 | no | 266 | 196: accelerate, aiocache, aiodns, aiofiles, aiohappyeyeballs, aiohttp, aiosignal, aiosqlite, alembic, anthropic, antlr4-python3-runtime, apscheduler ... | `C:\Users\USER\AppData\Local\Programs\Python\Python312\python.exe` |
 | 3.11.9 | no | 2 | 0 | `C:\Users\USER\AppData\Local\Programs\Python\Python311\python.exe` |
 
 No free-threaded build is installed (it is a separate `python3.14t.exe`, an installer option).
@@ -29,13 +29,12 @@ No free-threaded build is installed (it is a separate `python3.14t.exe`, an inst
 | `stt\Dockerfile.cpu` | 3.14 |
 | `tables\Dockerfile` | 3.15 |
 | `telegram\Dockerfile` | 3.15 |
-| `telephony\Dockerfile` | 3.15 |
 | `voice\Dockerfile.cpu` | 3.14 |
 | `watchdog\Dockerfile` | 3.15 |
 | `web\Dockerfile.app` | 3.15 |
 | `websites.ps1 (docker run)` | 3.12 |
 
-## Scripts that would not run on 3.14.10 (15 of 179)
+## Scripts that would not run on 3.14.10 (15 of 160)
 
 | Script | Problem |
 |---|---|
@@ -61,8 +60,7 @@ None.
 
 ## Scripts that run inside Docker (judged by their image, not this PC)
 
-- Python 3.12: 3 scripts
-- Python 3.15: 46 scripts
+- Python 3.15: 30 scripts
 - Python image: 6 scripts
 
 ## Free-threaded candidates

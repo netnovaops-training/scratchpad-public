@@ -55,6 +55,10 @@ def leaks(p: Path) -> list[str]:
     for _name, val in secret_scan.ASSIGN.findall(t):
         if val.startswith(("${", "/")) or secret_scan.PLACEHOLDER.match(val) or val == "<redacted>":
             continue
+        # 12-09: ASSIGN's \s* crosses a line break, so a YAML block key such as `grafana_auth:` took the NEXT
+        # line's key (`ipv4_address:`) as its value; that blocked every pull 12-04..12-09. A value is never a key.
+        if val.endswith(":"):
+            continue
         if entropy(val) > 3.3:
             found.append("KEY=value")
     return found
