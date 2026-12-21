@@ -1,0 +1,230 @@
+#!/usr/bin/env bash
+# work - one tool on every device (PC Git Bash, NUC, Pi 5, Pat) for the universal project folder.
+# Ticket P1-OPS-one-universal-project-folder-per-device + P1-BAK-universal-save-google-drive-one-command (2026-12-21).
+#
+#   work status              every project: branch, unsaved files, commits not on Gitea, last save, last test
+#   work start NAME          save first (Gitea refs/wip), then fast-forward to the latest pushed version
+#   work save [NAME|all]     save unsaved edits + all branches + stashes to Gitea refs/wip/<device>/<slug>/
+#   work test NAME           run the project's tests; the result is tied to the exact files tested
+#   work revert NAME [--yes] save first, then put the folder back to the last tested-good version
+#   work promote [NAME|all]  push branches whose CURRENT files passed `work test` to Gitea (normal branches)
+#   work upload [NAME|all]   encrypted copy of the current files to Google Drive (no history, no caches)
+#   work sync                save all + upload all + Bin report (cron/Task Scheduler every 4 h, and /goodnight)
+#
+# Saving never touches the working folder, the index or HEAD (see wip_push.sh). Nothing here pushes to GitHub.
+# Settings: ~/.config/work/conf (WORK_DEVICE, WORK_PROJECTS, WORK_GITEA, ...), ~/.config/work/repos ("name repo").
+set -uo pipefail
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+CONF=${WORK_CONF:-$HOME/.config/work/conf}
+[ -f "$CONF" ] && . "$CONF"
+: "${WORK_DEVICE:?set WORK_DEVICE in $CONF}"
+: "${WORK_PROJECTS:=$HOME/projects}"
+: "${WORK_GITEA:=}"            # http(s) base ending in /Jason, or "bare" (Pi/Pat: local bares the NUC collects)
+: "${WORK_TUNNEL:=}"           # PC: "13000" -> ssh -L 13000:127.0.0.1:3000 nuc (no Caddy 413 on big pushes)
+: "${WORK_DRIVE:=}"            # rclone remote for Google Drive, e.g. gdrive: (empty = this device does not upload)
+: "${WORK_PASS_CMD:=}"         # prints the crypt passphrase (Proton Pass); never echoed
+: "${WORK_FILTER:=$HERE/drive-filter.txt}"
+STATE=${WORK_STATE:-$HOME/.local/state/work}; mkdir -p "$STATE"
+# PC: the Gitea token only exists inside `pass-cli run` (never on disk); re-run this command inside it once.
+if [ -n "${WORK_TOKEN_ENV:-}" ] && [ -z "${GITEA_TOKEN:-}" ] && [ -z "${WORK_IN_PASS:-}" ]; then
+  WORK_IN_PASS=1 exec pass-cli run --env-file "$WORK_TOKEN_ENV" -- bash "$0" "$@"
+fi
+LOG="$STATE/work.log"
+RCLONE=${WORK_RCLONE:-rclone}
+gp() { git -C "$1" rev-parse --path-format=absolute --git-path "$2"; }
+say() { printf '%s\n' "$*"; printf '[%s] %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+
+repo_of() { local r; r=$(awk -v n="$1" '$1==n{print $2}' "$HOME/.config/work/repos" 2>/dev/null); echo "${r:-$1}"; }
+proj_dir() { [ -e "$WORK_PROJECTS/$1" ] || { echo "no project $1 in $WORK_PROJECTS" >&2; return 1; }; (cd "$WORK_PROJECTS/$1" && pwd -P); }
+names() { if [ "${1:-all}" = all ]; then (cd "$WORK_PROJECTS" && for d in */; do echo "${d%/}"; done); else echo "$1"; fi; }
+
+tunnel() {
+  [ -n "$WORK_TUNNEL" ] || return 0
+  (exec 3<>"/dev/tcp/127.0.0.1/$WORK_TUNNEL") 2>/dev/null && return 0
+  ssh -f -N -o ExitOnForwardFailure=yes -o BatchMode=yes -L "$WORK_TUNNEL:127.0.0.1:3000" nuc < /dev/null > /dev/null 2>&1
+}
+url_of() {
+  if [ "$WORK_GITEA" = bare ]; then local b="$HOME/.wip/$(repo_of "$1").git"; [ -d "$b" ] || git init -q --bare "$b"; echo "$b"
+  else local r; r=$(repo_of "$1")
+    # a full URL or path in ~/.config/work/repos is used as-is. ai-stack (jasons-site) MUST go to the NUC bare
+    # repo, never to Gitea Jason/jasons-site: that one is the scrubbed history (rule in /goodnight, 2026-11-26).
+    case "$r" in *://*|/*) echo "$r";; *) echo "$WORK_GITEA/$r.git";; esac; fi
+}
+tree_now() {   # tree hash of the folder as it is now (tracked + untracked, .gitignore respected), index untouched
+  local d=$1 t; t=$(mktemp); cp "$(gp "$d" index)" "$t" 2>/dev/null || rm -f "$t"
+  GIT_INDEX_FILE=$t git -C "$d" add -A 2>/dev/null; GIT_INDEX_FILE=$t git -C "$d" write-tree; rm -f "$t"
+}
+
+cmd_save() {
+  tunnel || { say "SAVE FAILED: no tunnel to the NUC"; return 1; }
+  local n rc=0
+  for n in $(names "${1:-all}"); do
+    local d; d=$(proj_dir "$n") || { rc=1; continue; }
+    local out; out=$(bash "$HERE/wip_push.sh" "$d" "$(url_of "$n")" "$WORK_DEVICE" < /dev/null 2>&1 | tail -1)
+    case "$out" in OK*) say "saved $n"; date -Is > "$(gp "$d" work-saved)";; *) say "SAVE FAILED $n: $out"; rc=1;; esac
+  done; return $rc
+}
+
+here_name() {
+  # which project folder is the current folder? match the git repo (junctions resolve through it)
+  local cd top p pc pt first=""
+  cd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+  top=$(git rev-parse --show-toplevel 2>/dev/null)
+  for p in $(names all); do
+    pc=$(git -C "$WORK_PROJECTS/$p" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || continue
+    [ "$pc" = "$cd" ] || continue
+    pt=$(git -C "$WORK_PROJECTS/$p" rev-parse --show-toplevel 2>/dev/null)
+    [ "$pt" = "$top" ] && { echo "$p"; return 0; }
+    [ -n "$first" ] || first=$p
+  done
+  [ -n "$first" ] && echo "$first"
+}
+cmd_start() {
+  if [ "${1:-}" = --here ]; then
+    set -- "$(here_name)"
+    [ -n "$1" ] || { say "this folder is not one of the projects in $WORK_PROJECTS; nothing to start"; return 0; }
+  fi
+  local n=${1:?work start NAME}; local d; d=$(proj_dir "$n") || return 1
+  cmd_save "$n" || say "warning: save failed, continuing to update only if the folder is clean"
+  # never open a sign-in window or wait on a password (start runs from the start-of-chat hook): no prompts, 60 s cap
+  local up; up=$(git -C "$d" config "branch.$(git -C "$d" symbolic-ref -q --short HEAD).remote")
+  [ -n "$up" ] && GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never timeout 60 git -c credential.interactive=false -C "$d" fetch -q "$up" 2>/dev/null \
+    || say "$n: could not reach ${up:-a remote} to check for newer code (offline or needs sign-in); using what is here"
+  if git -C "$d" rev-parse -q --verify '@{u}' >/dev/null; then
+    local behind; behind=$(git -C "$d" rev-list --count 'HEAD..@{u}')
+    if [ "$behind" -gt 0 ]; then
+      if git -C "$d" merge -q --ff-only '@{u}' 2>/dev/null; then say "$n: updated $behind commit(s) from $(git -C "$d" rev-parse --abbrev-ref '@{u}')"
+      else say "$n: $behind newer commit(s) on $(git -C "$d" rev-parse --abbrev-ref '@{u}') but this folder has diverged; nothing changed"; fi
+    fi
+  fi
+  say "$n ready: $(git -C "$d" rev-parse --abbrev-ref HEAD) @ $(git -C "$d" log -1 --format='%h %s' | cut -c1-70)"
+}
+
+test_cmd() {
+  local d=$1
+  if [ -f "$d/.work-test" ]; then cat "$d/.work-test"; return; fi
+  [ -f "$d/Cargo.toml" ] && { echo "cargo test -q"; return; }
+  [ -f "$d/package.json" ] && grep -q '"test"' "$d/package.json" && { echo "npm test --silent"; return; }
+  { [ -f "$d/pytest.ini" ] || grep -qs '\[tool.pytest' "$d/pyproject.toml"; } && { echo "python -m pytest -q"; return; }
+  [ -d "$d/tests" ] && ls "$d"/tests/test_*.py >/dev/null 2>&1 && { echo "python -m pytest -q tests"; return; }
+  echo ""
+}
+cmd_test() {
+  local n=${1:?work test NAME}; local d; d=$(proj_dir "$n") || return 1
+  local c; c=$(test_cmd "$d")
+  [ -n "$c" ] || { say "$n: no tests found (add a .work-test file with the command)"; return 2; }
+  local tree; tree=$(tree_now "$d")
+  if (cd "$d" && bash -c "$c") > "$STATE/test-$n.log" 2>&1; then r=pass; else r=fail; fi
+  printf '%s %s %s %s\n' "$r" "$(git -C "$d" rev-parse HEAD)" "$tree" "$(date -Is)" > "$(gp "$d" work-test)"
+  # the last PASSING version is kept apart, so a later failed test cannot erase the version revert goes back to
+  [ "$r" = pass ] && cp "$(gp "$d" work-test)" "$(gp "$d" work-good)"
+  say "$n: test $r ($c; log $STATE/test-$n.log)"; [ "$r" = pass ]
+}
+
+cmd_revert() {
+  local n=${1:?work revert NAME [--yes]}; local d; d=$(proj_dir "$n") || return 1
+  local f; f=$(gp "$d" work-good); local target=""
+  [ -f "$f" ] && read -r _ sha _ < "$f" && target=$sha
+  [ -n "$target" ] || target=$(git -C "$d" rev-parse -q --verify '@{u}') || { say "$n: no tested-good version and no upstream"; return 1; }
+  if [ "${2:-}" != --yes ]; then say "$n: would save, then reset to $(git -C "$d" log -1 --format='%h %s' "$target" | cut -c1-60). Run: work revert $n --yes"; return 0; fi
+  cmd_save "$n" || { say "$n: save failed, revert stopped (nothing changed)"; return 1; }
+  git -C "$d" reset -q --hard "$target" && git -C "$d" clean -fdq && say "$n: reverted to $(git -C "$d" log -1 --format=%h); the attempt is saved in refs/wip/$WORK_DEVICE"
+}
+
+cmd_promote() {
+  tunnel || return 1
+  local n
+  for n in $(names "${1:-all}"); do
+    local d; d=$(proj_dir "$n") || continue
+    local f; f=$(gp "$d" work-test)
+    [ -f "$f" ] || { say "$n: not promoted (never tested)"; continue; }
+    read -r r sha tree _ < "$f"
+    [ "$r" = pass ] || { say "$n: not promoted (last test failed)"; continue; }
+    [ "$tree" = "$(tree_now "$d")" ] || { say "$n: not promoted (files changed since the passing test)"; continue; }
+    local b; b=$(git -C "$d" rev-parse --abbrev-ref HEAD)
+    [ -n "$(git -C "$d" status --porcelain)" ] && { say "$n: not promoted (tested but not committed; commit first)"; continue; }
+    if [ "$WORK_GITEA" = bare ]; then git -C "$d" push -q "$(url_of "$n")" "HEAD:refs/promote/$b" && say "$n: $b queued for promotion via the NUC"
+    else git -C "$d" push -q "$(url_of "$n")" "HEAD:refs/heads/$b" 2>&1 | tail -1 && say "$n: promoted $b to Gitea"; fi
+  done
+}
+
+crypt_env() {
+  [ -n "$WORK_DRIVE" ] && [ -n "$WORK_PASS_CMD" ] || { say "upload: WORK_DRIVE/WORK_PASS_CMD not set on this device"; return 1; }
+  local pw; pw=$(bash -c "$WORK_PASS_CMD" | tr -d '\r\n')
+  [ "${#pw}" -ge 32 ] || { say "upload: passphrase not readable (length ${#pw})"; return 1; }
+  export RCLONE_CONFIG_WCRYPT_TYPE=crypt RCLONE_CONFIG_WCRYPT_REMOTE="${WORK_DRIVE}Backups/devices-encrypted"
+  export RCLONE_CONFIG_WCRYPT_FILENAME_ENCRYPTION=standard RCLONE_CONFIG_WCRYPT_DIRECTORY_NAME_ENCRYPTION=true
+  RCLONE_CONFIG_WCRYPT_PASSWORD=$(printf %s "$pw" | "$RCLONE" obscure -); export RCLONE_CONFIG_WCRYPT_PASSWORD
+}
+upload_one() {   # upload_one SRC DEST_NAME DEVICE : one rclone sync, deletions go to the Drive Bin (30 days)
+  local src=$1 name=$2 dev=$3 log; log="$STATE/upload-$dev-$name.log"; : > "$log"
+  "$RCLONE" sync -L "$src" "wcrypt:$dev/projects/$name" --filter-from "$WORK_FILTER" ${WORK_FILTER_EXTRA:+--filter-from "$WORK_FILTER_EXTRA"} \
+    --max-size 200M --drive-use-trash=true --transfers 8 --checkers 16 --log-level INFO --log-file "$log" --stats 0
+  local rc=$? del; del=$(grep -c ': Deleted$' "$log")
+  [ $rc -eq 0 ] && say "uploaded $dev/$name (deleted to Bin: $del)" || say "UPLOAD FAILED $dev/$name rc=$rc (see $log)"
+  if [ "$del" -gt 0 ]; then
+    { echo "[$(date '+%F %T')] $dev/$name: $del file(s) went to the Google Drive Bin (restore within 30 days):"
+      grep ': Deleted$' "$log" | sed -E 's/^.*INFO  : (.*): Deleted$/  \1/' | head -20; } >> "$STATE/bin-report.txt"
+  fi
+  return $rc
+}
+cmd_upload() {
+  crypt_env || return 1
+  local n rc=0
+  for n in $(names "${1:-all}"); do local d; d=$(proj_dir "$n") || continue; upload_one "$d" "$n" "$WORK_DEVICE" || rc=1; done
+  return $rc
+}
+
+cmd_upload_remote() {   # NUC only: upload_remote DEVICE HOST NAME ABS_PATH (Pi/Pat folders over sftp, port 850)
+  crypt_env || return 1
+  local dev=$1 host=$2 name=$3 path=$4
+  upload_one ":sftp,host=$host,user=jason,port=850,key_file=$HOME/.ssh/id_ed25519,known_hosts_file=$HOME/.ssh/known_hosts:$path" "$name" "$dev"
+}
+
+cmd_status() {
+  printf '%-26s %-28s %7s %8s  %-19s %s\n' PROJECT BRANCH UNSAVED UNPUSHED "LAST SAVE" "LAST TEST"
+  local n
+  for n in $(names all); do
+    local d; d=$(proj_dir "$n" 2>/dev/null) || continue
+    local b u p s t
+    b=$(git -C "$d" rev-parse --abbrev-ref HEAD 2>/dev/null); u=$(git -C "$d" status --porcelain 2>/dev/null | wc -l)
+    p=$(git -C "$d" rev-list --count '@{u}..HEAD' 2>/dev/null || echo -)
+    s=$(cut -c1-16 "$(gp "$d" work-saved)" 2>/dev/null || echo never)
+    t=$(awk '{print $1" "substr($4,1,16)}' "$(gp "$d" work-test)" 2>/dev/null || echo -)
+    printf '%-26s %-28s %7s %8s  %-19s %s\n' "$n" "${b:0:28}" "$u" "$p" "${s:-never}" "${t:--}"
+  done
+}
+
+cmd_sync() {
+  local lock="$STATE/sync.lock"
+  # 2026-12-21: the lock records its pid; a lock whose pid is gone, or a lock with no pid older than 12 h, is stale (a killed run
+  # or a reboot left it) and is taken over. WAS: plain mkdir, so one killed run blocked every later sync.
+  if ! mkdir "$lock" 2>/dev/null; then
+    local old; old=$(cat "$lock/pid" 2>/dev/null)
+    local aged; aged=$(find "$lock" -maxdepth 0 -mmin +720)
+    # no pid file = an older version made the lock: trust it until it is 12 h old
+    if { [ -n "$old" ] && kill -0 "$old" 2>/dev/null; } || { [ -z "$old" ] && [ -z "$aged" ]; }; then
+      say "sync already running (pid $old)"; return 0
+    fi
+    say "taking over a stale sync lock (pid ${old:-none})"
+  fi
+  echo $$ > "$lock/pid"
+  trap '/bin/rm -f "$lock/pid"; rmdir "$lock"' RETURN
+  say "== sync $WORK_DEVICE start"
+  cmd_save all; local r1=$?
+  local r2=0; [ -n "$WORK_DRIVE" ] && { cmd_upload all; r2=$?; }
+  [ -n "${WORK_SYNC_HOOK:-}" ] && bash -c "$WORK_SYNC_HOOK"
+  if [ -s "$STATE/bin-report.txt" ]; then
+    if [ -n "${WORK_ALERT_CMD:-}" ]; then bash -c "$WORK_ALERT_CMD" < "$STATE/bin-report.txt" && : > "$STATE/bin-report.txt"
+    else cat "$STATE/bin-report.txt" >> "$HOME/drive-save.alert" && : > "$STATE/bin-report.txt"; fi
+  fi
+  say "== sync $WORK_DEVICE done (save rc=$r1 upload rc=$r2)"
+  [ $r1 -eq 0 ] && [ $r2 -eq 0 ]
+}
+
+c=${1:-status}; shift || true
+case "$c" in
+  status) cmd_status;; start) cmd_start "$@";; save) cmd_save "${1:-all}";; test) cmd_test "$@";;
+  revert) cmd_revert "$@";; promote) cmd_promote "${1:-all}";; upload) cmd_upload "${1:-all}";; upload-remote) cmd_upload_remote "$@";; sync) cmd_sync;;
+  *) sed -n '2,15p' "$0"; exit 2;;
+esac

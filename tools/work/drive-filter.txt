@@ -1,0 +1,39 @@
+# drive-filter.txt: what the universal save leaves out (rclone --filter-from). Written 2026-12-21.
+# Jason: current code + files only; no history (Gitea has it), no caches or build output (they rebuild).
+- .git/**
+- node_modules/**
+- target/**
+- .venv/**
+- venv/**
+- __pycache__/**
+- *.pyc
+- .gradle/**
+- app/build/**
+- .cxx/**
+- .kotlin/**
+- .idea/**
+- .cache/**
+- .pytest_cache/**
+- .ruff_cache/**
+- .mypy_cache/**
+- .next/**
+- dist/**
+- *_cache/**
+- .Trash-*/**
+- Thumbs.db
+- .DS_Store
+- *.mmdb
+- *.mmdb.prev
+# archived copies (Jason 12-21: Drive keeps only the current version)
+- *.old-*/**
+- *.old-*
+- *.before-*
+- *.before-*/**
+- *.bak
+- *.bak-*
+- archive/**
+- _archive/**
+- target-*/**
+- cargo-tgt-*/**
+- *-target/**
+- tmp/**

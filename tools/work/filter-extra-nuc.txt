@@ -1,0 +1,2 @@
+# NUC-only exclusions (2026-12-21): Loki log storage rebuilds itself (7.6 GB).
+- logging/data/**

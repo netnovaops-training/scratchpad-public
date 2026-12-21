@@ -16,7 +16,6 @@ CLONES=(
   /c/Users/USER/Projects/garden-for-all-website
   /c/Users/USER/Projects/robin-photo-backup
   /c/Users/USER/AndroidStudioProjects/SproutPals
-  /c/Users/USER/AndroidStudioProjects/SproutPals-deps
   /c/Users/USER/AndroidStudioProjects/SproutPalsApple
 )
 for d in "${CLONES[@]}"; do
