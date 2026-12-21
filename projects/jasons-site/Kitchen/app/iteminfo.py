@@ -46,7 +46,7 @@ route.
 """
 import json
 
-from . import core, llm, nutrition, store
+from . import core, llm, store
 
 _FILES = {
     "food": core.DATA_DIR / "food-info.json",

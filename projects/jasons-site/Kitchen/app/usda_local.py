@@ -48,7 +48,6 @@ needs no changes at all to use a locally-sourced one.
 """
 import csv
 import json
-import re
 
 from . import core, foodmatch, nutrition, store
 
