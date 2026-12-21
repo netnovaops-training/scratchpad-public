@@ -1,0 +1,39 @@
+/* photos.css - /photos page (photos.py). Same palette as /pending; light and dark follow the device. */
+:root { color-scheme: light dark; --bg: #f6f4fb; --fg: #1d1a26; --mut: #5d5870; --card: #fff; --line: #dcd7ea;
+  --acc: #5b3fd1; --on: #ece6ff; --bad: #b3261e; font: 16px/1.45 system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15131c; --fg: #ece9f5; --mut: #a7a1ba; --card: #1f1c29;
+  --line: #34304a; --acc: #b6a4ff; --on: #2c2547; --bad: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); padding-bottom: 8rem; }
+header { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 1rem .25rem; }
+header h1 { margin: 0; font-size: 1.35rem; }
+.back { color: var(--acc); }
+main { padding: 0 1rem; max-width: 80rem; }
+.lead, #status { color: var(--mut); max-width: 44rem; }
+#status:empty { display: none; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .5rem 0 1rem; }
+.filters label, .bar label { display: flex; gap: .4rem; align-items: center; color: var(--mut); }
+select, input { min-height: 2.75rem; font: inherit; color: var(--fg); background: var(--card);
+  border: 1px solid var(--line); border-radius: .5rem; padding: 0 .5rem; max-width: 14rem; }
+.grid { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
+.card.on { border-color: var(--acc); background: var(--on); box-shadow: 0 0 0 2px var(--acc); }
+.pic { display: grid; place-items: center; aspect-ratio: 1; background: var(--line); color: var(--mut);
+  font-weight: 700; text-decoration: none; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic:focus-visible { outline: 3px solid var(--acc); outline-offset: -3px; }
+.tick { position: absolute; top: .3rem; left: .3rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+.tick input { width: 1.4rem; height: 1.4rem; min-height: 0; accent-color: var(--acc); }
+.meta { margin: 0; padding: .4rem .55rem .5rem; display: grid; font-size: .8rem; color: var(--mut); }
+.tag { color: var(--fg); font-weight: 600; }
+.btn, button { min-height: 2.75rem; padding: .5rem .9rem; border-radius: .6rem; border: 1px solid var(--acc);
+  background: var(--acc); color: var(--bg); font: inherit; cursor: pointer; }
+.ghost { background: transparent; color: var(--acc); }
+.danger { background: var(--bad); border-color: var(--bad); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+#more { margin: 1rem 0; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+  padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.bar[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .12s, background-color .12s; } }

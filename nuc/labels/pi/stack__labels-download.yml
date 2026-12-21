@@ -1,0 +1,37 @@
+# labels-download.yml - home.* labels for the Pi 5 (P2-OPS-give-container-home-labels-list-services).
+# Written by hand 2026-12-13 by the autopilot (17 containers, too few for a generator): routes read from the
+# NUC Caddyfile.nuc reverse_proxy 100.64.0.11:<port> lines and `tailscale serve status`, purposes from the
+# compose comments, backups = writable named volumes (nas_* volumes are NAS shares, backed up on the NAS).
+# Not loaded yet: applying recreates the containers (labels only). Apply with
+#   cd ~/stack && docker compose -f compose.yml -f compose-download.yml -f labels-core.yml -f labels-download.yml up -d
+services:
+  gluetun:
+    labels:
+      home.route: internal (VPN tunnel; publishes 3000, 8080-8081 for the apps below)
+      home.backup: gluetun_data
+      home.docs: docs/services/gluetun.md
+      home.purpose: Proton VPN tunnel (WireGuard, port forwarding) for the download apps
+  qbittorrent:
+    labels:
+      home.route: https://torrent.example.com/ (also tailnet serve :8443)
+      home.backup: qbt_config
+      home.docs: docs/services/qbittorrent.md
+      home.purpose: qBittorrent inside the VPN tunnel; finishes transfers into the NAS Downloads share
+  firefox:
+    labels:
+      home.route: https://sandbox.example.com/ (also tailnet serve /)
+      home.backup: firefox_config
+      home.docs: docs/services/firefox.md
+      home.purpose: throwaway Firefox in the browser, inside the VPN tunnel
+  metube:
+    labels:
+      home.route: https://grab.example.com/
+      home.backup: none (writes the NAS Downloads share)
+      home.docs: docs/services/metube.md
+      home.purpose: MeTube video downloader inside the VPN tunnel (explicit grant only)
+  ctrld:
+    labels:
+      home.route: internal (shares gluetun's network)
+      home.backup: none
+      home.docs: docs/services/ctrld.md
+      home.purpose: Control D DNS client for the VPN containers

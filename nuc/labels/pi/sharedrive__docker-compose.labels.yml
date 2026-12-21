@@ -1,0 +1,13 @@
+# docker-compose.labels.yml - home.* labels for the Pi 5 (P2-OPS-give-container-home-labels-list-services).
+# Written by hand 2026-12-13 by the autopilot (17 containers, too few for a generator): routes read from the
+# NUC Caddyfile.nuc reverse_proxy 100.64.0.11:<port> lines and `tailscale serve status`, purposes from the
+# compose comments, backups = writable named volumes (nas_* volumes are NAS shares, backed up on the NAS).
+# Not loaded yet: applying recreates the containers (labels only). Apply with
+#   cd ~/sharedrive && docker compose -f docker-compose.yml -f docker-compose.labels.yml up -d
+services:
+  sharedrive:
+    labels:
+      home.route: internal (100.64.0.11:8790 socket, NUC only; Abyss Find)
+      home.backup: none (USB drive /srv/sharedrive, read-only)
+      home.docs: docs/services/sharedrive.md
+      home.purpose: read-only file server for the USB share drive

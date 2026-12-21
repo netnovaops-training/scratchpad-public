@@ -1,0 +1,61 @@
+# PhotoPrism (2026-12-19, ticket P2-OPS-photos-convert-nas-photos-webp-videos)
+# Purpose: faces + labels for Jason's Synology Photos library WITHOUT copying or changing it.
+# - Originals: NAS //192.168.1.68/AbyssPhotos/Photos (= /volume1/homes/jay/Photos), read-only account
+#   abyss-photos-ro, mounted ro, and PHOTOPRISM_READONLY=true: PhotoPrism never writes there.
+# - Cache, thumbnails, sidecars, faces, database: M:\photoprism (2 TB HDD, Jason's choice).
+# - Reachable only from this PC: http://127.0.0.1:2342 (no new open ports).
+# Start/stop ONLY with pp-compose.cmd (fills the pass:// values).
+services:
+  photoprism:
+    image: photoprism/photoprism:latest
+    container_name: photoprism
+    restart: unless-stopped
+    depends_on: [photoprism-db]
+    ports:
+      - "127.0.0.1:2342:2342"
+    environment:
+      PHOTOPRISM_ADMIN_USER: admin
+      PHOTOPRISM_ADMIN_PASSWORD: ${PHOTOPRISM_ADMIN_PASSWORD}
+      PHOTOPRISM_AUTH_MODE: password
+      PHOTOPRISM_SITE_URL: http://127.0.0.1:2342/
+      PHOTOPRISM_SITE_TITLE: Photo tagging
+      PHOTOPRISM_READONLY: "true"
+      PHOTOPRISM_DISABLE_WEBDAV: "true"
+      PHOTOPRISM_DISABLE_SETTINGS: "false"
+      PHOTOPRISM_DISABLE_TENSORFLOW: "false"
+      PHOTOPRISM_DISABLE_FACES: "false"
+      PHOTOPRISM_DISABLE_CLASSIFICATION: "false"
+      PHOTOPRISM_DETECT_NSFW: "false"
+      PHOTOPRISM_SIDECAR_YAML: "true"
+      PHOTOPRISM_ORIGINALS_LIMIT: 5000
+      PHOTOPRISM_WORKERS: 6
+      PHOTOPRISM_DATABASE_DRIVER: mysql
+      PHOTOPRISM_DATABASE_SERVER: photoprism-db:3306
+      PHOTOPRISM_DATABASE_NAME: photoprism
+      PHOTOPRISM_DATABASE_USER: photoprism
+      PHOTOPRISM_DATABASE_PASSWORD: ${PHOTOPRISM_DB_PASSWORD}
+      PHOTOPRISM_HTTP_COMPRESSION: gzip
+    working_dir: /photoprism
+    volumes:
+      - nas_photos_ro:/photoprism/originals:ro
+      - M:/photoprism/storage:/photoprism/storage
+  photoprism-db:
+    image: mariadb:11
+    container_name: photoprism-db
+    restart: unless-stopped
+    command: --innodb-buffer-pool-size=1G --transaction-isolation=READ-COMMITTED --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --max-connections=512
+    environment:
+      MARIADB_AUTO_UPGRADE: "1"
+      MARIADB_DATABASE: photoprism
+      MARIADB_USER: photoprism
+      MARIADB_PASSWORD: ${PHOTOPRISM_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"  # root never used; random, not stored (security review 2026-12-19)
+    volumes:
+      - M:/photoprism/database:/var/lib/mysql
+volumes:
+  nas_photos_ro:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.68/AbyssPhotos/Photos"
+      o: "username=abyss-photos-ro,password=${NAS_PHOTOS_RO_PASSWORD},vers=3.0,ro,uid=1000,gid=1000,file_mode=0444,dir_mode=0555,iocharset=utf8"

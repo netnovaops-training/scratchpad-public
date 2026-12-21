@@ -1,0 +1,60 @@
+# compose.garden-drop.yml - Garden Drop for Robin: a SECOND instance of the intake (same code, theme "garden",
+# English + Korean image reading), STAGED 2026-11-22 (T0942 / T0943). Not started until Jason says so.
+#
+#   start:  docker compose -f ~/nuc-homelab/garden-drop/compose.garden-drop.yml -p garden-drop up -d --build
+#   stop:   docker compose -f ~/nuc-homelab/garden-drop/compose.garden-drop.yml -p garden-drop down
+#
+# Design (think-before-coding, security-discipline):
+#   - Separate from Jason's drop: own key (garden-drop.env, 600, made by SWAP-GARDEN-DROP.sh, never printed), own
+#     drop.toml (brand Garden Drop, theme garden, ONLY Robin as a person), own data folder ~/garden-drop-data.
+#     Every library is switched off in its drop.toml, so all his files land in HIS unsorted folder until Jason
+#     decides where Garden for All files belong (Ask on T0943); nothing can reach Jason's shelves or Paperless.
+#   - No new open port: 127.0.0.1:8101 only. Caddy (host network) is the only door, with the same sign-in gate
+#     as Jason's drop (Robin already has a sign-in); the site block is staged in caddy-garden-drop.snippet.
+#   - Shares the existing clamav scanner (virus check on) and gotenberg-web (link printing) over their networks.
+#   - OCR_LANGS=eng+kor: Korean words in photos are read too (Jason 11-21: Korean for Robin).
+#   - No SERVICE_KEY: the per-app grant lookup is not wired for Robin yet, so a kind that needs a grant is held,
+#     never filed into a library (fails closed).
+services:
+  garden-drop:
+    build: ../intake
+    image: nuc-homelab-intake:garden-drop
+    container_name: garden-drop
+    networks: [nuc, webprint]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8101:8100"
+    env_file:
+      - /home/user/.config/garden-drop/garden-drop.env   # INTAKE_KEY only (600, made by the swap script)
+    environment:
+      - TZ=America/New_York
+      - LLM_BASE=${LLM_BASE:-https://llm.home.example.net}
+      - GOTENBERG_URL=http://gotenberg-web:3000
+      - AUTH_LEVELS_URL=http://127.0.0.1:9/no-grants-for-garden-drop   # required setting; nothing listens: grants fail closed
+      - INTAKE_ALLOWED_PEERS=127.0.0.1,192.168.1.86
+      - INTAKE_SERVICE_PEERS=none
+      - PENDING_ROOT=/srv/unsorted/.pending
+      - TMPDIR=/srv/unsorted/.tmp
+      - CLAMD_HOST=clamav
+      - OCR_LANGS=eng+kor
+      - INTAKE_MAX_MB=4096
+      - INTAKE_MODEL=${INTAKE_MODEL:-mama}
+    volumes:
+      - /home/user/.config/garden-drop/drop.toml:/config/drop.toml:ro
+      - /home/user/garden-drop-data/unsorted:/srv/unsorted
+    healthcheck:
+      test: ["CMD-SHELL",
+             "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/healthz',timeout=5).status==200 else 1)\""]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  nuc:
+    external: true
+    name: nuc-homelab_default
+  webprint:
+    external: true

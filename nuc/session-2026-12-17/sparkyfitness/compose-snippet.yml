@@ -1,0 +1,62 @@
+
+  # 2026-12-17 (Jason: "Sure A then build it"): SparkyFitness, workouts + food log, at fitness.example.com.
+  # Upstream docker/docker-compose.prod.yml trimmed to what we set. Secrets = SPARKY_* pass:// refs in .env (vault
+  # NUC services, items "SparkyFitness ..."); no sample .env kept. Gate: Caddy forward_auth + admin_only.
+  sparkyfitness-db:
+    image: postgres:18.3-alpine
+    container_name: sparkyfitness-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sparkyfitness_db
+      POSTGRES_USER: sparky
+      POSTGRES_PASSWORD: ${SPARKY_DB_PASSWORD:?}
+    volumes:
+      - /home/user/sparky/postgresql:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sparky -d sparkyfitness_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [sparkyfitness-net]
+  sparkyfitness-server:
+    image: codewithcj/sparkyfitness_server:latest
+    container_name: sparkyfitness-server
+    restart: unless-stopped
+    environment:
+      SPARKY_FITNESS_DB_HOST: sparkyfitness-db
+      SPARKY_FITNESS_DB_PORT: 5432
+      SPARKY_FITNESS_DB_NAME: sparkyfitness_db
+      SPARKY_FITNESS_DB_USER: sparky
+      SPARKY_FITNESS_DB_PASSWORD: ${SPARKY_DB_PASSWORD:?}
+      SPARKY_FITNESS_APP_DB_USER: sparky_app
+      SPARKY_FITNESS_APP_DB_PASSWORD: ${SPARKY_APP_DB_PASSWORD:?}
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.example.com
+      SPARKY_FITNESS_API_ENCRYPTION_KEY: ${SPARKY_API_ENCRYPTION_KEY:?}
+      BETTER_AUTH_SECRET: ${SPARKY_AUTH_SECRET:?}
+      NODE_ENV: production
+      TZ: America/New_York
+      SPARKY_FITNESS_LOG_LEVEL: ERROR
+      SPARKY_FITNESS_SERVER_PORT: 3010
+      SPARKY_FITNESS_DISABLE_SIGNUP: "false"
+      SPARKY_FITNESS_ADMIN_EMAIL: user1@example.com
+      ALLOW_PRIVATE_NETWORK_AI: "true"   # LiteLLM gateway on the NUC (set in the app's AI settings)
+    depends_on:
+      sparkyfitness-db:
+        condition: service_healthy
+    volumes:
+      - /home/user/sparky/backup:/app/SparkyFitnessServer/backup
+      - /home/user/sparky/uploads:/app/SparkyFitnessServer/uploads
+    networks: [sparkyfitness-net]
+  sparkyfitness-frontend:
+    image: codewithcj/sparkyfitness:latest
+    container_name: sparkyfitness-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3004:80"
+    environment:
+      SPARKY_FITNESS_FRONTEND_URL: https://fitness.example.com
+      SPARKY_FITNESS_SERVER_HOST: sparkyfitness-server
+      SPARKY_FITNESS_SERVER_PORT: 3010
+    depends_on: [sparkyfitness-server]
+    networks: [sparkyfitness-net]

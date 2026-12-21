@@ -1,0 +1,31 @@
+# Gitea Actions runner (T0630, Jason 2026-11-18): scans ONLY code tagged done/<project> (see
+# .gitea/workflows/done-scan.yml in Scratchpad). Start: cd ~/nuc-homelab/ci && docker compose up -d
+#
+# - No published port. It talks to Gitea through the gitea-proxy sidecar on the ci_scan network
+#   (http://gitea-proxy), not the public URL (/git/ is behind SSO). Only the sidecar is on ci_scan, never
+#   gitea itself: Gitea trusts X-Webauth-User from anyone, the sidecar blanks it for everyone but Caddy.
+# - capacity 1: one scan at a time, so the NUC keeps its CPU for the household.
+# - The Docker socket is mounted because act_runner starts each job in its own container. That is
+#   root-equivalent on the NUC: only Jason's own repos run here (Gitea is loopback + SSO), never forks.
+# - Registration token: ./runner.env (mode 600, made by register step, never printed).
+services:
+  act-runner:
+    image: gitea/act_runner:0.2.11
+    restart: unless-stopped
+    env_file: ./runner.env
+    environment:
+      GITEA_INSTANCE_URL: http://gitea-proxy
+      GITEA_RUNNER_NAME: nuc-scan
+      GITEA_RUNNER_LABELS: scan:docker://scan-tools:2026-11-18
+      CONFIG_FILE: /config.yaml
+    volumes:
+      - ./runner-config.yaml:/config.yaml:ro
+      - ./runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [ci]
+    mem_limit: 512m
+
+networks:
+  ci:
+    name: ci_scan
+    external: true

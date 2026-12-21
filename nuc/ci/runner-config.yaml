@@ -1,0 +1,21 @@
+# act_runner config (T0630). Only the settings that differ from `act_runner generate-config` defaults.
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 1h
+  fetch_timeout: 10s
+  fetch_interval: 5s
+container:
+  # job containers join ci_scan, where the only Gitea door is the sidecar (http://gitea-proxy)
+  network: ci_scan
+  privileged: false
+  options: "--memory=3g --cpus=4"
+  workdir_parent: work
+  # no host folders may be mounted into jobs
+  valid_volumes: []
+  # scan-tools is a local image (built on the NUC), never pulled
+  force_pull: false
+host:
+  workdir_parent: /data/host-work

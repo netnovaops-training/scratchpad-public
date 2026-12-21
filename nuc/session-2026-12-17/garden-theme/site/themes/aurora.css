@@ -1,0 +1,26 @@
+/* themes/aurora.css - /home theme "Aurora" (template v1, 2026-12-09, part 3/7).
+   Every theme file fills the same slots, nothing else:
+     palette   --bg --bg-2 --surface --surface-2 --line --ink --ink-2 --ink-3 --accent --flare --ring-a --ring-b --unknown
+               (dark block, then the same names in the light block; ink-3 on surface must stay >= 4.5:1)
+     --hero    the header background (any background layers; the last should be the bg-2 -> bg gradient)
+     --particle the colour of the header's moving bits (shooting stars here; part 5 themes may restyle .shoot)
+   Selectors use [data-theme="aurora"] so the picker's preview dot (an element with the same attribute) gets the same
+   tokens. Motion, layout and cards live in home.css and are the same for every theme. Polar night: green light, violet edge. */
+[data-theme="aurora"] {
+  color-scheme: dark;
+  --bg: #04090c; --bg-2: #08131a; --surface: #0c1a20; --surface-2: #12242c; --line: #1f3a42;
+  --ink: #e9f7f3; --ink-2: #a9cbc2; --ink-3: #88aca3;
+  --accent: #7ef0c4; --flare: #c58cff; --ring-a: #7ef0c4; --ring-b: #8a9dff; --unknown: #88aca3;
+  --hero: linear-gradient(170deg, color-mix(in oklab, var(--ring-a) 9%, transparent), transparent 45%), linear-gradient(180deg, var(--bg-2), var(--bg));
+  --particle: #c9ffe9;
+}
+@media (prefers-color-scheme: light-off) {
+  [data-theme="aurora"] {
+    color-scheme: light;
+    --bg: #eef6f4; --bg-2: #e1efeb; --surface: #ffffff; --surface-2: #f3f9f7; --line: #cfe2dc;
+    --ink: #0b1d19; --ink-2: #3a5650; --ink-3: #506c66;
+    --accent: #0b6b52; --flare: #6b3fc4; --ring-a: #3fcf9b; --ring-b: #8a9dff; --unknown: #506c66;
+    --hero: linear-gradient(180deg, var(--bg-2), var(--bg));
+    --particle: #0b6b52;
+  }
+}

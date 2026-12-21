@@ -1,0 +1,13 @@
+/* living-screen.css - 12-18: the Outside channel page (living.html). The scene covers the frame (cropping the
+   longer side, centred), on black until the first frame is ready, then fades in. */
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.scene { position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.4s ease-out; }
+.scene-on .scene { opacity: 1; }
+.scene .stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(100vw, calc(100vh * var(--ar, 1.846))); }   /* 12-18: whole picture by default (black bars) */
+.fill .scene .stage { width: max(100vw, calc(100vh * var(--ar, 1.846))); }   /* Fill screen: covers, crops the longer side */
+@media (prefers-reduced-motion: reduce) { .scene { transition-duration: .01s; } }
+/* 12-18 phone held upright: the picture sits near the top, so the remote and clock below it no longer cover the lake */
+@media (orientation: portrait) and (max-aspect-ratio: 3/4) {
+  html:not(.fill) .scene .stage { top: calc(env(safe-area-inset-top, 0px) + 4vh); translate: -50% 0; }
+}

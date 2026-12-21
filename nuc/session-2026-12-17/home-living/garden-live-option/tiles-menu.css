@@ -1,0 +1,24 @@
+
+/* 12-18 Jason: "now it looks so empty". The menu chooses how the page looks, so each choice shows it: every option
+   in Theme and Garden picture is a picture tile (preview on top, name under it), two equal tiles per row at every
+   width; Garden place is a full-width select under them. Selected = accent ring. Overrides the pill rules above and
+   home.css's .tpill (loaded after this file, so the selectors start at .prefs-body for weight). */
+.prefs-body { width: min(100%, 25rem); justify-items: stretch; }
+.prefs-body .themes, .prefs-body .gstyle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem;
+  width: 100%; margin: 0; padding: 0; background: none; }
+.prefs-body .themes legend, .prefs-body .gstyle legend { position: static; float: none; width: auto; height: auto; overflow: visible;
+  clip-path: none; margin: 0 0 .45rem; padding: 0; color: var(--ink-2); font-size: .9375rem; }
+.prefs-body .tpill, .prefs-body .gstyle-opt { display: block; padding: 0 .75rem .6rem; min-height: 0;
+  border-radius: 14px; overflow: hidden; text-align: left; white-space: normal; font-size: .9375rem; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.prefs-body .tpill .sw, .prefs-body .gstyle-opt img { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0;
+  object-fit: cover; box-shadow: none; display: block; margin: 0 -.75rem .55rem; width: calc(100% + 1.5rem); }   /* edge to edge */
+.prefs-body .tpill .sw::after { display: none; }
+.prefs-body .tpill[data-t="deep-space"] .sw { background: #07050d url("../garden/preview-space.webp") center / cover no-repeat; }
+.prefs-body .tpill[data-t="garden"] .sw { background: #a9d3ef url("../garden/preview-garden.webp") center / cover no-repeat; }
+.prefs-body .gstyle-opt span { display: block; padding: 0; }
+.prefs-body .tpill[aria-pressed="true"], .prefs-body .gstyle-opt:has(input:checked) {
+  border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.prefs-body .gplace .gplace-l, .prefs-body .gplace select { width: 100%; }
+@media (hover: hover) { .prefs-body .tpill:hover, .prefs-body .gstyle-opt:hover { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); } }
+.prefs-body .tpill:active, .prefs-body .gstyle-opt:active { scale: .96; transition: scale .15s ease-out; }

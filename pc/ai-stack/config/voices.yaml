@@ -31,9 +31,9 @@ sites:
     used_by: [landing page, /casey, /jason]
 
   teewithmsdee.example.org:
-    voice: dee
-    clip: voices/dee.wav
-    whose: Miss Dee's own voice
+    voice: pat
+    clip: voices/pat.wav
+    whose: Miss Pat's own voice
     used_by: [booking site, the phone line]
     note: >
       The same voice answers the phone. Keep them the same on purpose -- a
@@ -50,10 +50,10 @@ sites:
 #  BY SURFACE — the things that aren't websites.
 # -----------------------------------------------------------------------------
 surfaces:
-  phone:    dee      # answers the business line
+  phone:    pat      # answers the business line
   hermes:   jason    # the CLI, when /speak is on
   telegram: jason    # spoken replies on your phone
 
 # What to use if a lookup above misses. Deliberately a real voice rather than
 # silence: a surface that can't find its voice should still speak.
-fallback: dee
+fallback: pat

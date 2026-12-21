@@ -131,7 +131,7 @@ else {
     Ok "voice is up" "engine: $($vh.engine), device: $($vh.device)"
     if ($vh.clones_voices) {
         if ($vh.voices -and $vh.voices.Count -gt 0) { Ok "voice samples found" "$($vh.voices -join ', ')" }
-        else { Warn "no voice sample" "put a 10-30s clip at voices\dee.wav, or set VOICE_ENGINE=kokoro" }
+        else { Warn "no voice sample" "put a 10-30s clip at voices\pat.wav, or set VOICE_ENGINE=kokoro" }
     } else { Ok "using a preset voice" "$($vh.default_voice) - Kokoro can't clone, that's expected" }
 }
 

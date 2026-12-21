@@ -1,0 +1,417 @@
+/* themes/garden.css - /home theme "Garden" (2026-12-17). Jason 12-16: "home garden ... new wood and growth colour ...
+   spring day ... clouds and birds"; 12-17: realistic sky by time of day and weather, trees and a flower bed laid over
+   it "as if it was a garden over a sky", light flower photos behind the cards that change every few hours.
+   Same slots as the other theme files (palette, --hero, --particle) plus the garden layers that garden.js adds.
+   The only light theme: it sets color-scheme itself; the page's dark-only meta stays for the others.
+   Pictures: wall/garden/ (sky, sprite, xmas, flower, robin), all drawn on the PC with RealVisXL except robin/ (Robin's
+   own garden photos, east region). */
+[data-theme="garden"] {
+  color-scheme: light;
+  --bg: #eef3e4;        /* new-leaf haze */
+  --bg-2: #d9e8f2;      /* morning sky low */
+  --surface: #fdfaf3;   /* fresh-cut pine */
+  --surface-2: #f4ecdc; /* birch */
+  --line: #ddcfb4;      /* cedar grain */
+  --ink: #1d2a19;       /* deep soil green */
+  --ink-2: #3f4e3a; --ink-3: #56624f;
+  --accent: #3b7421;    /* new growth */
+  --flare: #e6a12f;     /* daffodil */
+  --ring-a: #a9743f;    /* new wood */
+  --ring-b: #78ad45;    /* leaf */
+  --unknown: #56624f;
+  --hero: linear-gradient(180deg, #a9d3ef 0%, var(--bg-2) 60%, var(--bg) 100%);
+  --particle: #34412f;  /* birds */
+  --shadow: 0 1px 2px rgba(60, 50, 30, .06), 0 6px 18px rgba(60, 50, 30, .06);
+}
+@media (prefers-color-scheme: light-off) { [data-theme="garden"] { color-scheme: light; } }
+
+/* the space pieces stand down: event horizon, lensing canvases, shooting stars, city, rocks in and over the cards */
+[data-theme="garden"] .horizon, [data-theme="garden"] .lens, [data-theme="garden"] .top > .sky,
+[data-theme="garden"] .city, [data-theme="garden"] .deco, [data-theme="garden"] .belt { display: none; }
+
+/* ---------- header: sky picture, trees and a flower bed over it ---------- */
+[data-theme="garden"] .top { --city-h: clamp(110px, 17vw, 210px); background: var(--hero); border-bottom: 0; }
+.gscene { display: none; }
+[data-theme="garden"] .gscene { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.gsky { position: absolute; inset: 0 -30% 0 0; background: center / cover no-repeat; }   /* 30% wider than the header so it can drift */
+.gscene.xmas .gsky, .gscene.whole .gsky { inset: 0; background-position: center 62%; }
+.gtree { position: absolute; bottom: calc(var(--city-h) * .42); height: min(92%, 25rem); width: auto; max-width: none; }
+.gtree.l { left: max(-4rem, -6vw); }
+.gtree.r { right: max(-4rem, -6vw); height: min(80%, 22rem); }
+.gbed { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--city-h) * .62);   /* the bed strip repeats at its own scale */
+  background: left bottom / auto 100% repeat-x; }
+.gscene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;   /* bed meets page */
+  background: linear-gradient(180deg, transparent, var(--bg)); }
+.gscene.xmas .gtree, .gscene.xmas .gbed { display: none; }
+@media (max-width: 640px) {
+  .gtree { height: min(70%, 14rem); } .gtree.r { height: min(60%, 12rem); }
+  .gtree.l { left: -3.5rem; } .gtree.r { right: -3rem; }
+}
+/* the greeting sits on a pale pane so it reads on any sky, storm and night included */
+[data-theme="garden"] .top .wrap { position: relative; }
+[data-theme="garden"] .hello { justify-self: start; width: fit-content; max-width: min(44rem, 100%); padding: 1rem 1.25rem 1.1rem;
+  border-radius: 16px; background: color-mix(in oklab, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.1); backdrop-filter: blur(6px) saturate(1.1); box-shadow: var(--shadow); }
+[data-theme="garden"] .bar, [data-theme="garden"] .themes { width: fit-content; max-width: 100%; padding: .4rem .6rem; border-radius: 14px;
+  background: color-mix(in oklab, var(--surface) 78%, transparent); }
+[data-theme="garden"] .themes { margin-top: .75rem; }
+.season { color: var(--ink-2); font-size: 1rem; }
+.season[hidden] { display: none; }
+
+/* birds: three, crossing now and then */
+.gbirds { position: absolute; top: 8%; left: 0; width: 100%; height: 3.5rem; }
+.gbird { position: absolute; left: -5%; width: 22px; height: 10px; color: var(--particle); opacity: .75; }
+.gbird svg { width: 100%; height: 100%; display: block; }
+.gbird.b2 { top: 10px; transform: scale(.8); } .gbird.b3 { top: 18px; transform: scale(.65); }
+.gscene.night .gbirds, .gscene.wet .gbirds { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .gsky { animation: gdrift 240s linear infinite alternate; }
+  html:not(.still) .gscene.xmas .gsky, html:not(.still) .gscene.whole .gsky { animation: none; }
+  html:not(.still) .gbird { animation: gfly 46s linear infinite; }
+  html:not(.still) .gbird svg { animation: gflap .55s ease-in-out infinite alternate; }
+  html:not(.still) .gbird.b2 { animation-delay: -1.2s; } html:not(.still) .gbird.b3 { animation-delay: -2.1s; }
+}
+@keyframes gdrift { to { transform: translateX(-23%); } }   /* clouds blow slowly across, then back */
+@keyframes gfly { 0% { left: -5%; } 40%, 100% { left: 105%; } }   /* across in ~18 s, then a quiet sky for ~28 s */
+@keyframes gflap { to { transform: scaleY(.45); } }
+
+/* ---------- cards: a light flower photo on the right, solid card colour under the words ---------- */
+[data-theme="garden"] .card { background: var(--surface); }
+[data-theme="garden"] .card.gphoto { background:
+    linear-gradient(100deg, var(--surface) 0 42%, color-mix(in oklab, var(--surface) 72%, transparent) 60%, color-mix(in oklab, var(--surface) 18%, transparent) 100%),
+    var(--gphoto) center / cover no-repeat, var(--surface); }
+@media (max-width: 640px) {
+  [data-theme="garden"] .card.gphoto { background:
+      linear-gradient(180deg, color-mix(in oklab, var(--surface) 92%, transparent), color-mix(in oklab, var(--surface) 76%, transparent)),
+      var(--gphoto) center / cover no-repeat, var(--surface); }
+}
+[data-theme="garden"] .app, [data-theme="garden"] .app[data-skin] { background: var(--surface); color: var(--ink); }
+[data-theme="garden"] .app.gphoto, [data-theme="garden"] .app.gphoto[data-skin] { background:
+    linear-gradient(180deg, color-mix(in oklab, var(--surface) 90%, transparent), color-mix(in oklab, var(--surface) 72%, transparent)),
+    var(--gphoto) center / cover no-repeat, var(--surface); }
+
+/* ---------- first visit: choose a look (bottom of the page, image radios) ---------- */
+.firstlook { margin-top: 2.5rem; }
+.firstlook[hidden] { display: none; }
+.firstlook fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.firstlook legend { padding: 0; margin-bottom: 1rem; font: 600 1.25rem/1.2 "Chakra Petch", sans-serif; color: var(--ink); }
+.firstlook p.hint { color: var(--ink-2); margin: -.5rem 0 1rem; }
+.lookopt { position: relative; display: grid; gap: .6rem; padding: .6rem .6rem .9rem; border-radius: 16px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+.lookopt img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 10px; background: var(--surface-2); }
+.lookopt span { display: flex; align-items: center; gap: .6rem; font-weight: 700; padding-inline: .25rem; }
+.lookopt input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+.lookopt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lookopt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.firstlook .saved { color: var(--ink-2); margin-top: .75rem; min-height: 1.5em; }
+
+/* the theme pill's preview dot */
+.tpill .sw[data-theme="garden"] { background: linear-gradient(180deg, #a9d3ef 0 52%, #78ad45 52% 70%, #a9743f 70%); }
+.tpill .sw[data-theme="garden"]::after { background: radial-gradient(circle at 72% 26%, #fff7d6 0 3px, transparent 3.5px); }
+
+/* ---------- page background: the header's picture again, washed pale and fixed (Jason 12-17) ---------- */
+[data-theme="garden"] body { background: transparent; }
+[data-theme="garden"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 70%, transparent), color-mix(in oklab, var(--bg) 86%, transparent) 55%, var(--bg)),
+    var(--gpage, none) center top / cover no-repeat, var(--bg); }
+
+/* ---------- snow: Christmas days and snowy weather; two layers of soft flakes, header and page ---------- */
+.gsnow, [data-theme="garden"].gsnowing body::after { position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle, rgba(255,255,255,.75) 0 1.1px, transparent 1.6px);
+  background-size: 120px 120px, 70px 70px; background-position: 0 0, 35px 20px; }
+[data-theme="garden"].gsnowing body::after { content: ""; position: fixed; z-index: 0; opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .gsnow, html:not(.still)[data-theme="garden"].gsnowing body::after { animation: gsnowfall 14s linear infinite; }
+}
+@keyframes gsnowfall { to { background-position: 30px 240px, 75px 160px; } }
+
+/* ---------- garden picture style: Pre-rendered or Live (Jason 12-17; Live replaced Stitched 12-18) ----------
+   12-18 Jason "fix the sub menus so they are even and neatly compact": Theme, Garden picture and Garden place are
+   three rows with the same label width, the same control height (2.75rem) and the same pill shape. */
+.gstyle { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; padding: 0; border: 0;
+  width: fit-content; max-width: 100%; }
+.themes legend, .gstyle legend { width: 8.5rem; margin-right: .5rem; }
+@media (max-width: 560px) { .themes legend, .gstyle legend { width: 100%; margin: 0 0 .25rem; } }
+
+/* 12-18 Live garden picture: the Living lake fills the garden layer (cover, centred) and fades in when ready */
+.gscene.live .glive { position: absolute; inset: 0; overflow: hidden; container-type: size; opacity: 0; transition: opacity 1.4s ease-out; }
+.gscene.live.on .glive { opacity: 1; }
+.gscene.live .glive .stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100cqw, calc(100cqh * var(--ar, 1.846))); }
+@media (prefers-reduced-motion: reduce) { .gscene.live .glive { transition: none; } }
+.gstyle[hidden] { display: none; }
+.gstyle legend { float: left; margin-right: .25rem; color: var(--ink-2); font-size: .9375rem; }
+.gstyle-opt { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .85rem .35rem .45rem; cursor: pointer; position: relative;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in oklab, var(--surface) 70%, transparent); color: var(--ink); font-size: .875rem; }
+.gstyle-opt img { width: 1.75rem; height: 1.75rem; flex: none; object-fit: cover; border-radius: 50%; display: block; box-shadow: 0 0 0 1px var(--line); }   /* 12-18: same size as the Theme icons */
+.gstyle-opt span { display: inline-flex; align-items: center; gap: .4rem; }
+.gstyle-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }   /* 12-18: no dot; the outline shows the choice, like Theme */
+.gstyle-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.gstyle-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- full-page scene (Jason 12-17: "the header becomes the background and everything slides over") ----------
+   Preview with ?g-layout=full. The scene is a FIXED layer (a div, not background-attachment: fixed, which phones ignore);
+   cards are mostly solid so they read on any sky; the blur is desktop-only because a blur per card costs phones. */
+[data-theme="garden"].gfull .gscene { position: fixed; inset: 0; z-index: -1; --city-h: clamp(140px, 26vh, 280px); }
+[data-theme="garden"].gfull .gtree { height: min(62vh, 32rem); }
+[data-theme="garden"].gfull .gtree.r { height: min(54vh, 28rem); }
+[data-theme="garden"].gfull .top { background: transparent; }
+[data-theme="garden"].gfull body::before { display: none; }
+[data-theme="garden"].gfull .gscene::after { top: 0; height: auto;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in oklab, var(--bg) 28%, transparent)); }
+[data-theme="garden"].gfull .card:not(.gphoto), [data-theme="garden"].gfull .app:not(.gphoto) { background: color-mix(in oklab, var(--surface) 90%, transparent); }
+@media (pointer: fine) and (min-width: 900px) {
+  [data-theme="garden"].gfull .card, [data-theme="garden"].gfull .app { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
+@media (max-width: 640px) { [data-theme="garden"].gfull .gtree { height: min(40vh, 18rem); } [data-theme="garden"].gfull .gtree.r { height: min(34vh, 15rem); } }
+/* section headings sit on the open scene: give them the greeting's pale pane (12-17 preview check: "Today" was lost) */
+[data-theme="garden"].gfull .sec-h, [data-theme="garden"].gfull section.shelf > h3 { width: fit-content; max-width: 100%; padding: .35rem .8rem; border-radius: 12px;
+  background: color-mix(in oklab, var(--surface) 82%, transparent); box-shadow: var(--shadow); }
+
+/* 12-17 v2: a region bed in front of the pre-rendered scene (scene has no beds of its own) */
+.gaddon { position: absolute; pointer-events: none; height: auto; max-width: none; filter: drop-shadow(0 6px 6px rgb(0 0 0 / .25)); }
+.gaddon.bed { left: 5%; bottom: 3%; width: clamp(140px, 22vw, 360px); }
+.night .gaddon { filter: brightness(.45) saturate(.7); }
+@media (max-width: 640px) { .gaddon.bed { width: 42vw; left: 3%; bottom: 2%; } }
+
+
+/* ---------- 12-17 critters (garden.js): fixed layer over the page, never takes clicks ---------- */
+.gcritters { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.gcrit { position: absolute; left: 0; top: 0; width: var(--s); height: auto; max-height: var(--s); object-fit: contain;
+  transform: translate(var(--x0), var(--y0)) scaleX(var(--flip)); animation: gcrit-go linear 1 forwards;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.gcrit.fly { animation-name: gcrit-fly; animation-timing-function: ease-in-out; }
+@keyframes gcrit-go { from { transform: translate(var(--x0), var(--y0)) scaleX(var(--flip)); }
+  to { transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)); } }
+@keyframes gcrit-fly {
+  0% { transform: translate(var(--x0), var(--y0)) scaleX(var(--flip)) rotate(0); }
+  50% { transform: translate(calc((var(--x0) + var(--x1)) / 2), calc((var(--y0) + var(--y1)) / 2 - 40px)) scaleX(var(--flip)) rotate(-6deg); }
+  100% { transform: translate(var(--x1), var(--y1)) scaleX(var(--flip)) rotate(0); } }
+.gfly { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #f4ff9c;
+  box-shadow: 0 0 8px 3px rgba(230, 255, 120, .75); transform: translate(var(--x0), var(--y0));
+  animation: gfly-go ease-in-out 1 forwards; }
+@keyframes gfly-go { 0% { opacity: 0; transform: translate(var(--x0), var(--y0)); } 15%, 35%, 55%, 75% { opacity: 1; }
+  25%, 45%, 65% { opacity: .15; } 100% { opacity: 0; transform: translate(var(--x1), var(--y1)); } }
+.gstars { position: absolute; inset: 0; pointer-events: none; }
+.gstars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .8;
+  animation: gstar 6s ease-in-out infinite; }
+@keyframes gstar { 0%, 100% { opacity: .85; } 50% { opacity: .25; } }
+.still .gcritters, .still .gstars { display: none; }
+@media (prefers-reduced-motion: reduce) { .gcritters, .gstars { display: none; } }
+
+/* ---------- 12-17 Jason: card colours follow the season and the hour (garden.js sets data-gseason / data-gtime) ----------
+   Spring blossom, summer warm, autumn harvest, winter cool blue; evening warms, night turns dark blue. The icon ring takes
+   the season colours (--ring-a outline, --ring-b halo). */
+[data-theme=garden][data-gseason=spring] { --ring-a: #d9779f; --ring-b: #8cc63f; }
+[data-theme=garden][data-gseason=summer] { --ring-a: #e8901f; --ring-b: #e0603c;
+  --bg: #f7f0dc; --surface: #fff8ec; --surface-2: #fbe9cf; --line: #e6cfa6; }
+[data-theme=garden][data-gseason=autumn] { --ring-a: #c25a24; --ring-b: #a97a2c;
+  --bg: #f2e9da; --surface: #fdf6ec; --surface-2: #f5e5cf; --line: #dfc8a6; }
+[data-theme=garden][data-gseason=winter] { --ring-a: #4f86c0; --ring-b: #9dbad6;
+  --bg: #e7eef4; --surface: #f8fafc; --surface-2: #e9eff5; --line: #cbd7e3; }
+[data-theme=garden][data-gtime=evening] { --bg: color-mix(in oklab, #f1d9c0 55%, var(--bg)); }
+[data-theme=garden][data-gtime=night] {
+  --bg: #111a2c; --bg-2: #1a2742; --surface: #1c2740; --surface-2: #243150; --line: #34436a;
+  --ink: #e9eef8; --ink-2: #c4cfe2; --ink-3: #a3b3cc; --unknown: #a3b3cc; --accent: #a5d77f; --flare: #ffd76e;
+  --particle: #e9eef8; --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .35); color-scheme: dark; }
+[data-theme=garden] .app .glyph.art { border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ring-a), 0 0 0 6px color-mix(in oklab, var(--ring-b) 35%, transparent); }
+[data-theme=garden] .app .glyph.art img { border-radius: 50%; }
+
+/* 12-17 garden mood tags: the Calm / Action ... pills in garden colours instead of the Space blues */
+[data-theme=garden] .app .s .mood[data-m=calm] { --m: #4f8a4a; } [data-theme=garden] .app .s .mood[data-m=action] { --m: #2f8f83; }
+[data-theme=garden] .app .s .mood[data-m=drama] { --m: #b8435a; } [data-theme=garden] .app .s .mood[data-m=celebration] { --m: #c9921a; }
+[data-theme=garden] .app .s .mood[data-m=busy] { --m: #c46a2c; } [data-theme=garden] .app .s .mood[data-m=frantic] { --m: #d23c3c; }
+
+/* 12-17 audit (axe, contrast): Garden is light, so text tinted with an accent takes less of it -- the ticket numbers
+   (were 2.84:1) use the light-mode mix from home.css, and the mood pills (Celebrating was 4.47:1) lean on the ink. */
+[data-theme="garden"] .todo .tn { color: color-mix(in oklab, var(--c) 32%, var(--ink)); }
+[data-theme="garden"] .app .s .mood { color: color-mix(in oklab, var(--m) 45%, var(--ink)); }
+
+/* 12-17 Garden place chooser (beside Garden picture) */
+.gplace .gplace-l { display: block; }
+.gplace select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 2.2rem 0 .9rem; min-height: 2.75rem; max-width: 100%; }
+.gplace select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 12-17 grounding: items stand on the scene's ground spots (garden.js ground/groundLayout sets left/top/height) */
+.gground { position: absolute; inset: 0; pointer-events: none; }
+.gaddon.gg { left: 0; top: 0; width: auto; transform: translate(-50%, -100%); filter: hue-rotate(var(--hue, 0deg)) sepia(var(--gw, 0)) saturate(calc(var(--sat, 1) * var(--gs, 1))) brightness(calc(var(--bri, 1) * var(--gb, 1))) drop-shadow(0 4px 3px rgb(0 0 0 / .28)); }
+/* 12-17 night: lightItems() measures the dark picture, no fixed darkening */
+/* 12-17 lanterns and fires stay bright after dark and glow */
+.gaddon.gg.lit { filter: drop-shadow(0 0 10px rgb(255 170 60 / .85)) drop-shadow(0 0 28px rgb(255 120 30 / .5)); }
+.night .gaddon.gg.lit { filter: brightness(1.05) drop-shadow(0 0 12px rgb(255 170 60 / .95)) drop-shadow(0 0 40px rgb(255 120 30 / .6)); }
+
+/* 12-17 time-of-day light (garden.js tint()): over the picture and the items, under nothing you click */
+.gtint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; z-index: 2; transition: background-color 50s linear; }
+.gground { z-index: 1; }
+
+/* 12-17 sky layers: only where the picture is sky (mask = garden/skymask/<scene>.png, placed like the picture) */
+.gskyfx { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  -webkit-mask: var(--skymask) center 62% / cover no-repeat; mask: var(--skymask) center 62% / cover no-repeat; }
+.gaurora { position: absolute; inset: 0 0 25% 0; mix-blend-mode: screen; }
+.gaurora i { position: absolute; left: -10%; width: 120%; height: 38%; border-radius: 50%; filter: blur(22px); opacity: .55;
+  background: linear-gradient(180deg, transparent, var(--au) 45%, transparent); transform-origin: 50% 100%; }
+.gaurora i:nth-child(1) { --au: rgb(60 255 150 / .85); top: 6%; transform: skewX(-18deg) rotate(-4deg); }
+.gaurora i:nth-child(2) { --au: rgb(40 220 200 / .7); top: 18%; transform: skewX(14deg) rotate(3deg); opacity: .45; }
+.gaurora i:nth-child(3) { --au: rgb(170 90 255 / .55); top: 0; height: 26%; transform: skewX(-6deg); opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .gaurora i:nth-child(1) { animation: gau1 26s ease-in-out infinite alternate; }
+  .gaurora i:nth-child(2) { animation: gau2 34s ease-in-out infinite alternate; }
+  .gaurora i:nth-child(3) { animation: gau3 41s ease-in-out infinite alternate; }
+}
+html[data-motion="force"] .gaurora i:nth-child(1) { animation: gau1 26s ease-in-out infinite alternate; }
+html[data-motion="force"] .gaurora i:nth-child(2) { animation: gau2 34s ease-in-out infinite alternate; }
+html[data-motion="force"] .gaurora i:nth-child(3) { animation: gau3 41s ease-in-out infinite alternate; }
+.still .gaurora i { animation: none !important; }
+@keyframes gau1 { 0% { transform: translateX(-6%) skewX(-18deg) rotate(-4deg) scaleY(.9); opacity: .35; }
+  50% { opacity: .7; } 100% { transform: translateX(6%) skewX(-8deg) rotate(2deg) scaleY(1.15); opacity: .5; } }
+@keyframes gau2 { 0% { transform: translateX(5%) skewX(14deg) rotate(3deg); opacity: .25; }
+  100% { transform: translateX(-7%) skewX(4deg) rotate(-2deg) scaleY(1.2); opacity: .55; } }
+@keyframes gau3 { 0% { transform: translateX(-3%) skewX(-6deg); opacity: .15; } 60% { opacity: .45; }
+  100% { transform: translateX(8%) skewX(10deg) scaleY(1.3); opacity: .3; } }
+
+/* 12-17 a light item tipping over in the rain (garden.js groundLayout) */
+.gaddon.gg.gfall { transition: transform 1.1s cubic-bezier(.55, 0, .85, .55); }
+
+/* 12-17 breathing room: Theme / Garden picture / Garden place now sit inside the one top-bar pane (#prefs), so they
+   drop their own panes; the bar pane holds them. */
+[data-theme="garden"] .bar { padding: .5rem .75rem; border-radius: 16px; }
+[data-theme="garden"] .prefs-body { padding: 8px 4px 6px; border: 0; background: none; }
+[data-theme="garden"] .prefs-body .themes, .prefs-body .gstyle { width: auto; padding: 0; background: none; }
+[data-theme="garden"] .themes { margin-top: 0; }
+[data-theme="garden"].gfull .sec-h { padding: .5rem 1rem; }
+
+/* 12-18 Jason (phone screenshot): "they don't look the same size". On phones home.css shrank only the Theme pills
+   (made for four themes on one row; two are left). One rule for all three rows: label above, the same pill and
+   icon size everywhere (.prefs-body raises the weight over home.css, which loads after this file). */
+@media (max-width: 560px) {
+  .prefs-body .themes, .prefs-body .gstyle { flex-wrap: wrap; gap: .5rem; }
+  .prefs-body .themes legend, .prefs-body .gstyle legend { position: static; width: 100%; height: auto; overflow: visible;
+    clip-path: none; margin: 0 0 .25rem; float: none; }
+  .prefs-body .tpill, .prefs-body .gstyle-opt { padding: .35rem .85rem .35rem .45rem; gap: .5rem; font-size: .875rem; white-space: nowrap; }
+  .prefs-body .tpill .sw, .prefs-body .gstyle-opt img { width: 1.75rem; height: 1.75rem; }
+}
+
+/* 12-18 Jason: "now it looks so empty". The menu chooses how the page looks, so each choice shows it: every option
+   in Theme and Garden picture is a picture tile (preview on top, name under it), two equal tiles per row at every
+   width; Garden place is a full-width select under them. Selected = accent ring. Overrides the pill rules above and
+   home.css's .tpill (loaded after this file, so the selectors start at .prefs-body for weight). */
+.prefs-body { width: min(100%, 25rem); justify-items: stretch; }
+.prefs-body .themes, .prefs-body .gstyle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem;
+  width: 100%; margin: 0; padding: 0; background: none; }
+.prefs-body .themes legend, .prefs-body .gstyle legend { position: static; float: none; width: auto; height: auto; overflow: visible;
+  clip-path: none; margin: 0 0 .45rem; padding: 0; color: var(--ink-2); font-size: .9375rem; }
+.prefs-body .tpill, .prefs-body .gstyle-opt { display: block; padding: 0 .75rem .6rem; min-height: 0;
+  border-radius: 14px; overflow: hidden; text-align: left; white-space: normal; font-size: .9375rem; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.prefs-body .tpill .sw, .prefs-body .gstyle-opt img { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 0;
+  object-fit: cover; box-shadow: none; display: block; margin: 0 -.75rem .55rem; width: calc(100% + 1.5rem); }   /* edge to edge */
+.prefs-body .tpill .sw::after { display: none; }
+.prefs-body .tpill[data-t="deep-space"] .sw { background: #07050d url("../garden/preview-space.webp") center / cover no-repeat; }
+.prefs-body .tpill[data-t="garden"] .sw { background: #a9d3ef url("../garden/preview-garden.webp") center / cover no-repeat; }
+.prefs-body .gstyle-opt span { display: block; padding: 0; }
+.prefs-body .tpill[aria-pressed="true"], .prefs-body .gstyle-opt:has(input:checked) {
+  border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.prefs-body .gplace .gplace-l, .prefs-body .gplace select { width: 100%; }
+@media (hover: hover) { .prefs-body .tpill:hover, .prefs-body .gstyle-opt:hover { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); } }
+.prefs-body .tpill:active, .prefs-body .gstyle-opt:active { scale: .96; transition: scale .15s ease-out; }
+
+/* 12-18 tiles fix: home.css (loaded later) sets .prefs-body justify-items:start, which left the Theme row and the
+   place select narrower than the picture row; the place fieldset also shares the .gstyle class, so it is not a grid. */
+.prefs-body > fieldset { justify-self: stretch; min-width: 0; }
+.prefs-body .gstyle.gplace { display: block; }
+.prefs-body .themes, .prefs-body .gstyle:not(.gplace) { grid-template-columns: repeat(2, minmax(0, 12rem)); }
+
+/* 12-18 b (Jason: "allow me to see it at 100%"): the whole picture, never cropped: full width from the top of the
+   garden layer; any space below it gets a blurred, dimmed copy of the same picture so it does not end in a hard edge */
+.gscene.live::before { content: ""; position: absolute; inset: -20px; background: var(--gpage) center bottom / cover no-repeat;
+  filter: blur(18px) brightness(.55); }
+.gscene.live .glive { inset: 0 0 auto 0; height: auto; aspect-ratio: var(--ar, 1.846); }
+.gscene.live .glive .stage { left: 0; top: 0; translate: none; width: 100cqw; }
+.gscene.live .glive::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%;
+  background: linear-gradient(transparent, rgb(0 0 0 / .25)); pointer-events: none; }
+
+/* ---------- under the hero: one light flower picture (Jason 12-18), soft and pale so the cards stay the focus ---------- */
+[data-theme="garden"].gflower body::before { inset: -24px; filter: blur(6px);
+  background: linear-gradient(180deg, rgb(255 255 255 / .35), rgb(255 255 255 / .2)), var(--gflower) center / cover no-repeat, #f4f1ea; }
+/* full-page scene: the live scene stays fixed on top; the flower fills the space below it and the scene's lower edge fades into it */
+[data-theme="garden"].gfull.gflower body::before { display: block; }
+[data-theme="garden"].gfull.gflower .gscene { background: transparent; }
+[data-theme="garden"].gfull.gflower .gscene.live .glive { -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+
+/* ---------- hero layout (Jason 12-18): live lake banner on top, cut at the bottom; the tree picture fills the page below ---------- */
+[data-theme="garden"].ghero .top { min-height: min(72vh, 46vw); overflow: hidden; }
+[data-theme="garden"].ghero .gscene.live { -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); mask-image: linear-gradient(180deg, #000 82%, transparent); }
+[data-theme="garden"].ghero body::before {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 30%, transparent), color-mix(in oklab, var(--bg) 18%, transparent)),
+    var(--gpage, none) center / cover no-repeat, var(--bg); }
+
+/* ---------- hero palettes (12-18): light page under the dark lake, dark cards on top ---------- */
+[data-theme="garden"].ghero[data-gpal="moss"] { --bg: #e7eee0; --surface: #1f2d24; --surface-2: #283a2f; --line: #3a4d3f;
+  --ink: #eef3e6; --ink-2: #c9d6c3; --ink-3: #a9b8a3; --unknown: #a9b8a3; --accent: #b5dd8a; }
+[data-theme="garden"].ghero[data-gpal="lake"] { --bg: #e4eef1; --surface: #1a2b36; --surface-2: #223745; --line: #33495a;
+  --ink: #eaf2f6; --ink-2: #c3d3dd; --ink-3: #a2b5c2; --unknown: #a2b5c2; --accent: #8fd3c7; }
+[data-theme="garden"].ghero[data-gpal="dusk"] { --bg: #f1e8e4; --surface: #2a2233; --surface-2: #352b40; --line: #4a3d55;
+  --ink: #f4ecf2; --ink-2: #d8c9d6; --ink-3: #b9a9b8; --unknown: #b9a9b8; --accent: #f2b38a; }
+[data-theme="garden"].ghero .card:not(.gphoto), [data-theme="garden"].ghero .app:not(.gphoto) {
+  background: color-mix(in oklab, var(--surface) 94%, transparent); color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .14); }
+[data-theme="garden"].ghero .sec-h h2 { color: #1d2a19; text-shadow: 0 0 12px rgb(255 255 255 / .7); }
+[data-theme="garden"].ghero .gscene.live::before { display: none; }
+[data-theme="garden"].ghero .gscene.live .glive { inset: 0; aspect-ratio: auto; height: auto; }
+[data-theme="garden"].ghero .gscene.live .glive .stage { top: 0; left: 50%; translate: -50% 0; width: max(100cqw, calc(100cqh * var(--ar, 1.846))); }
+
+/* ---------- garden live theme, final pass (12-18) ---------- */
+@font-face { font-family: "Fraunces"; font-weight: 600; font-display: swap; src: url("../fonts/fraunces-600.woff2") format("woff2"); }
+/* page under the banner: a real plant photo, pre-toned to the palette (tone_flowers.py -> garden/flower-tone/<palette>/), light wash */
+[data-theme="garden"].ghero body::before { inset: -24px; filter: blur(2px);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 40%, transparent), color-mix(in oklab, var(--bg) 22%, transparent)),
+    var(--gflower, var(--gpage, none)) center / cover no-repeat, var(--bg); }
+/* banner edge: the lake ends on a clean rounded edge with a soft shadow, not a fade to white */
+[data-theme="garden"].ghero .gscene.live { -webkit-mask-image: none; mask-image: none; }
+[data-theme="garden"].ghero .gscene::after { display: none; }
+[data-theme="garden"].ghero .top { border-radius: 0 0 28px 28px; box-shadow: 0 1px 0 color-mix(in oklab, var(--accent) 45%, transparent), 0 14px 32px rgb(0 0 0 / .28); }
+/* garden serif for headings; body stays Atkinson Hyperlegible */
+[data-theme="garden"].ghero .hello h1, [data-theme="garden"].ghero .sec-h h2, [data-theme="garden"].ghero .card-h h3 { font-family: "Fraunces", Georgia, serif; letter-spacing: -.01em; }
+
+/* ---------- season palettes (12-18): spring brighter, summer moss, autumn amber, winter bluer ---------- */
+[data-theme="garden"].ghero[data-gpal="spring"] { --bg: #eef6e4; --surface: #1d3324; --surface-2: #26402e; --line: #3b5a43;
+  --ink: #f0f6ea; --ink-2: #cfe0c6; --ink-3: #adc4a3; --unknown: #adc4a3; --accent: #c6ec8e; }
+[data-theme="garden"].ghero[data-gpal="summer"] { --bg: #e7eee0; --surface: #1f2d24; --surface-2: #283a2f; --line: #3a4d3f;
+  --ink: #eef3e6; --ink-2: #c9d6c3; --ink-3: #a9b8a3; --unknown: #a9b8a3; --accent: #b5dd8a; }
+[data-theme="garden"].ghero[data-gpal="autumn"] { --bg: #f3e9dc; --surface: #2e2318; --surface-2: #3a2d1f; --line: #54412e;
+  --ink: #f6ede2; --ink-2: #e0cdb8; --ink-3: #c3ab93; --unknown: #c3ab93; --accent: #f0b36a; }
+[data-theme="garden"].ghero[data-gpal="winter"] { --bg: #e6eef6; --surface: #182838; --surface-2: #203345; --line: #314a63;
+  --ink: #eaf1f8; --ink-2: #c4d3e2; --ink-3: #a3b5c8; --unknown: #a3b5c8; --accent: #9cc8ee; }
+
+/* ---------- 12-18 better-interface fixes ---------- */
+/* section labels sit on the photo page: same dark pane as the cards, light ink on it */
+[data-theme="garden"].ghero .sec-h, [data-theme="garden"].ghero section.shelf > h3 { width: fit-content; max-width: 100%;
+  padding: .35rem .8rem; border-radius: 12px; background: color-mix(in oklab, var(--surface) 94%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .14); }
+[data-theme="garden"].ghero .sec-h h2, [data-theme="garden"].ghero section.shelf > h3 { color: var(--ink); text-shadow: none; }
+[data-theme="garden"].ghero .sec-h p { color: var(--ink-2); }
+/* the page photo stays a quiet backdrop so the cards read first */
+[data-theme="garden"].ghero body::before { filter: blur(8px) saturate(.85); }
+/* card plant photo: a framed picture on the right (::after, own rounded corners), solid card colour under the words.
+   Was a grey smear (18-72% mix), then a blown-out white panel when the photo had a light background.
+   12-18 fix (Jason's phone, 3 columns at ~980px): the panel took 34% of every card, so narrow cards kept ~100px for the
+   words and titles stacked one letter per line. Now the panel only shows on cards at least 30rem wide (the step is
+   clamp((100% - 30rem) * 1000) -> 0 or 34%; % = the card's own grid area); narrower cards are solid, words full width.
+   Verified: local render at 412 / 980 / 1400 px. */
+@media (min-width: 900px) {
+  [data-theme="garden"].ghero .card.gphoto { --gpw: clamp(0px, (100% - 30rem) * 1000, 34%);
+    padding-inline-end: max(20px, calc(var(--gpw) + 16px)); background: var(--surface); }
+  [data-theme="garden"].ghero .card.gphoto::after { content: ""; position: absolute; inset: 10px 10px 10px auto; width: clamp(0px, (100% - 30rem) * 1000, 34%);
+    border-radius: 12px; background: var(--gphoto) center / cover no-repeat; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); filter: brightness(.86) saturate(.95); }
+}
+/* app status: wrap to a second line instead of cutting off ("Online, 195 ms", "No check for this page yet") */
+[data-theme="garden"].ghero .app .s { flex-wrap: wrap; row-gap: 4px; }
+[data-theme="garden"].ghero .app .s > span:not(.mood):not(.dot) { white-space: normal; overflow: visible; text-overflow: clip; }
+/* the wrapped status needs room: cards keep their square look but grow instead of overlapping the description */
+[data-theme="garden"].ghero .app, [data-theme="garden"].ghero .app.big { aspect-ratio: auto; min-height: 12.5rem; }
+@media (max-width: 520px) { [data-theme="garden"].ghero .app, [data-theme="garden"].ghero .app.big { min-height: 11rem; } }

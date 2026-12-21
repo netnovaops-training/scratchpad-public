@@ -1,0 +1,19 @@
+# docker-compose.labels.yml - home.* labels for the Pi 5 (P2-OPS-give-container-home-labels-list-services).
+# Written by hand 2026-12-13 by the autopilot (17 containers, too few for a generator): routes read from the
+# NUC Caddyfile.nuc reverse_proxy 100.64.0.11:<port> lines and `tailscale serve status`, purposes from the
+# compose comments, backups = writable named volumes (nas_* volumes are NAS shares, backed up on the NAS).
+# Not loaded yet: applying recreates the containers (labels only). Apply with
+#   cd ~/gotenberg && docker compose -f compose.yml -f docker-compose.labels.yml up -d
+services:
+  gotenberg:
+    labels:
+      home.route: internal (127.0.0.1:3005; ~/bin/topdf)
+      home.backup: none
+      home.docs: docs/services/gotenberg.md
+      home.purpose: Gotenberg document-to-PDF (LibreOffice + Chromium)
+  gotenberg-print:
+    labels:
+      home.route: internal (127.0.0.1:3006)
+      home.backup: none
+      home.docs: docs/services/gotenberg.md
+      home.purpose: second Gotenberg for print jobs

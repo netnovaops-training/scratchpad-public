@@ -1,0 +1,239 @@
+/* space.css: the space home (prototype). Nova / event horizon theme, dark and light.
+   Tokens first; dark is the default, light comes from the device or the Theme button.
+   Contrast checked by tools/check.py (WCAG 1.4.3) in both schemes. */
+
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Chakra"; src: url("fonts/chakra-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Chakra"; src: url("fonts/chakra-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #07050d;
+  --panel: #120c20;
+  --panel-2: #1b1330;
+  --ink: #f1ecff;
+  --ink-2: #bdb2da;
+  --violet: #b388ff;
+  --on-violet: #170b2e;
+  --ember: #ff8a3d;
+  --line: rgb(179 136 255 / 0.2);
+  --ok: #5fd3a6;
+  --warn: #f2b441;
+  --bad: #ff7a87;
+  --badge: #d42a3c;
+  --focus: #ffb37a;
+  --plate: rgb(7 5 13 / 0.8);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f1fb; --panel: #ffffff; --panel-2: #efe8fa; --ink: #1b1230; --ink-2: #4b4166;
+    --violet: #6534c4; --on-violet: #ffffff; --ember: #a8430c; --line: rgb(80 50 150 / 0.22);
+    --ok: #1d7a58; --warn: #8a5a00; --bad: #b4202f; --badge: #c4202f; --focus: #6534c4;
+    --plate: rgb(245 241 251 / 0.86); color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f1fb; --panel: #ffffff; --panel-2: #efe8fa; --ink: #1b1230; --ink-2: #4b4166;
+  --violet: #6534c4; --on-violet: #ffffff; --ember: #a8430c; --line: rgb(80 50 150 / 0.22);
+  --ok: #1d7a58; --warn: #8a5a00; --bad: #b4202f; --badge: #c4202f; --focus: #6534c4;
+  --plate: rgb(245 241 251 / 0.86); color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 16px/1.5 "Atkinson", system-ui, sans-serif;
+  touch-action: manipulation;
+}
+h1, h2, h3 { font-family: "Chakra", system-ui, sans-serif; font-weight: 600; line-height: 1.2; margin: 0; text-wrap: balance; }
+a { color: var(--violet); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--panel); color: var(--ink); padding: 10px 14px; border-radius: 10px; }
+.skip:focus { top: 12px; }
+
+/* ---------- header ---------- */
+.bar { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 12px 24px; border-bottom: 1px solid var(--line); min-height: 64px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.mark { width: 28px; height: 28px; fill: none; stroke: var(--violet); stroke-width: 2; }
+.mark circle { fill: var(--ember); stroke: none; }
+.bar h1 { font-size: 1.3rem; }
+.alert { display: flex; align-items: center; gap: 8px; margin: 0; flex: 1 1 260px; color: var(--ink-2); }
+.alert .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex: none; }
+.alert[data-level="1"] .dot { background: var(--warn); border-radius: 2px; transform: rotate(45deg); }
+.alert[data-level="2"] .dot { background: var(--bad); border-radius: 1px; }
+.tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.updated { margin: 0 6px 0 0; color: var(--ink-2); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.tool {
+  font: 700 0.875rem/1 "Atkinson", system-ui, sans-serif; color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; min-height: 40px; cursor: pointer;
+}
+.tool:hover { background: var(--panel-2); }
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "sky needs" "sky feed"; height: calc(100dvh - 65px); min-height: 620px;
+}
+.needs { grid-area: needs; padding: 20px 20px 8px; border-left: 1px solid var(--line); background: var(--panel); }
+.feed { grid-area: feed; padding: 12px 20px 20px; border-left: 1px solid var(--line); background: var(--panel); overflow: auto; }
+.needs h2, .feed h2 { font-size: 1.05rem; margin-bottom: 10px; }
+.empty { color: var(--ink-2); margin: 6px 0; }
+.sky { grid-area: sky; position: relative; overflow: hidden; }
+.stage { position: absolute; inset: 0; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.needs-list, .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.need {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 12px; text-align: left;
+  font: inherit; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+}
+.need:hover { border-color: var(--violet); }
+.need strong { font-family: "Chakra"; font-weight: 600; }
+.need-col { display: flex; flex-direction: column; min-width: 0; }
+.need-text { color: var(--ink-2); font-size: 0.925rem; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c, var(--violet)); box-shadow: 0 0 10px var(--c, var(--violet)); }
+.feed-list li { display: flex; gap: 10px; color: var(--ink); }
+.feed-list time { color: var(--ink-2); font-variant-numeric: tabular-nums; flex: none; min-width: 4.5em; }
+
+/* ---------- planets in orbit (wide screens) ---------- */
+.planets { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.planets li { position: absolute; left: 0; top: 0; }
+.star-wrap { position: absolute; left: 0; top: 0; z-index: 1; }
+.planet {
+  --hit: 44px;
+  position: absolute; left: 0; top: 0; transform: translate(-50%, calc(var(--hit) / -2));
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 4px 4px;
+  background: none; border: 0; color: var(--ink); font: inherit; cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.planet .hit { width: var(--hit); height: var(--hit); border-radius: 50%; flex: none; }
+.planet:hover .hit { box-shadow: 0 0 0 1px var(--line), 0 0 24px rgb(179 136 255 / 0.25); }
+.planet .thumb { display: none; }
+.planet .txt {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: var(--plate); border-radius: 9px; padding: 2px 8px 3px; transition: opacity 0.25s;
+}
+.planet .name { font-family: "Chakra"; font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
+.planet .state { font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+.planet[data-status="bad"] .state::before { content: "■ " / ""; color: var(--bad); }
+.planet[data-status="warn"] .state::before { content: "▲ " / ""; color: var(--warn); }
+.planet[data-status="soon"] .name { color: var(--ink-2); }
+.planet.tucked .txt { opacity: 0; }
+.planet.tucked:hover .txt, .planet.tucked:focus-visible .txt { opacity: 1; }
+.planets li:has(.planet:hover, .planet:focus-visible) { z-index: 9 !important; }
+.badge {
+  position: absolute; top: calc(var(--hit) * 0.02); left: calc(50% + var(--hit) * 0.22);
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--badge); color: #fff; font: 700 0.8rem/1 "Atkinson", sans-serif; box-shadow: 0 0 0 2px var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.badge > span:not(.vh) { display: block; }
+.badge.bump { animation: bump 0.45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bump { 0% { transform: scale(0.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+/* ---------- the peek: the atmosphere opens from the planet ---------- */
+.peek {
+  --atmo: var(--violet); --ox: 50%; --oy: 0px; --rmax: 150%;
+  width: min(580px, calc(100vw - 32px)); max-height: min(84dvh, 760px); padding: 0; overflow: auto;
+  color: var(--ink); border: 1px solid color-mix(in oklab, var(--atmo) 45%, transparent); border-radius: 28px;
+  background:
+    radial-gradient(130% 70% at var(--ox) var(--oy), color-mix(in oklab, var(--atmo) 22%, var(--panel)) 0%, var(--panel) 70%);
+  box-shadow: 0 30px 90px -24px color-mix(in oklab, var(--atmo) 55%, transparent);
+  clip-path: circle(0px at var(--ox) var(--oy));
+  transition: clip-path 0.46s cubic-bezier(.22, .8, .24, 1);
+}
+.peek.shown { clip-path: circle(var(--rmax) at var(--ox) var(--oy)); }
+.peek.closing { transition-duration: 0.22s; transition-timing-function: ease-in; }
+.peek::backdrop { background: rgb(7 5 13 / 0.55); backdrop-filter: blur(5px); }
+.peek-head { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 20px 20px 6px; }
+.peek-planet { width: 72px; height: 72px; }
+.peek-head h2 { font-size: 1.5rem; }
+.peek-state { margin: 2px 0 0; color: var(--ink-2); }
+.close { min-height: 44px; }
+.peek-body { padding: 8px 20px 16px; display: grid; gap: 14px; }
+.peek-body h3 { font-size: 1rem; }
+.note { margin: 0; color: var(--ink-2); max-width: 60ch; }
+.sub { display: grid; gap: 8px; padding-top: 4px; }
+.peek-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 22px; }
+.peek-foot:empty { display: none; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700;
+}
+.btn.primary { background: var(--violet); color: var(--on-violet); border-color: transparent; }
+
+.readings { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; }
+.readings > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.readings dt { font-size: 0.85rem; color: var(--ink-2); }
+.readings dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.readings .val, .readings .dash { font: 600 1.35rem/1.2 "Chakra", sans-serif; font-variant-numeric: tabular-nums; }
+.readings .detail { margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.st { font-size: 0.8rem; font-weight: 700; }
+[data-status="warn"] .st { color: var(--warn); }
+[data-status="warn"] .st::before { content: "▲ " / ""; }
+[data-status="bad"] .st { color: var(--bad); }
+[data-status="bad"] .st::before { content: "■ " / ""; }
+[data-status="unknown"] .st, [data-status="off"] .st { color: var(--ink-2); }
+
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.apps li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.apps a { font-family: "Chakra"; font-weight: 600; color: var(--ink); text-decoration-color: var(--line); padding: 6px 0; }
+.app-state { font-size: 0.85rem; color: var(--ink-2); text-align: right; }
+.app-line { grid-column: 2 / -1; margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+.st-glyph { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+.apps [data-status="warn"] .st-glyph { background: var(--warn); border-radius: 1px; transform: rotate(45deg); }
+.apps [data-status="bad"] .st-glyph { background: var(--bad); border-radius: 1px; }
+.apps [data-status="bad"] .app-state, .apps [data-status="warn"] .app-state { color: var(--ink); font-weight: 700; }
+.todo { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.todo a { font-weight: 700; }
+.hours { list-style: none; margin: 0; padding: 0 0 4px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(76px, 1fr); gap: 8px; overflow-x: auto; }
+.hours li { display: grid; gap: 2px; text-align: center; background: var(--panel-2); border-radius: 12px; padding: 8px 6px; }
+.h-t, .h-r { font-size: 0.8rem; color: var(--ink-2); }
+.h-v { font: 600 1.1rem "Chakra", sans-serif; }
+
+/* ---------- phone: hero sky on top, planets as a list ---------- */
+@media (max-width: 859px) {
+  .bar { padding: 10px 16px; }
+  .alert { flex-basis: 100%; order: 3; }
+  .tools { margin-left: auto; }
+  .tool { min-height: 44px; }
+  .updated { display: none; }
+  /* hero sky first, then what needs you, then the planet list; only the star button moves ahead of
+     "Needs you" visually, so focus order still matches reading order for everything else */
+  .layout { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .sky { display: contents; }
+  .stage { order: 0; }
+  .needs { order: 1; }
+  .planets { order: 2; }
+  .feed { order: 3; }
+  .needs { border-left: 0; padding: 16px; background: transparent; }
+  .feed { border-left: 0; padding: 8px 16px 32px; background: transparent; overflow: visible; }
+  .stage { position: relative; height: clamp(250px, 70vw, 360px); }
+  .planets { position: static; pointer-events: auto; display: grid; gap: 8px; padding: 8px 16px 16px; }
+  .planets li { position: relative; transform: none !important; z-index: auto !important; }
+  .planets .planet {
+    position: relative; transform: none; flex-direction: row; gap: 14px; width: 100%; min-height: 68px;
+    padding: 10px 14px 10px 10px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  }
+  .planets .planet .hit { display: none; }
+  .planets .planet .thumb { display: block; width: 48px; height: 48px; flex: none; }
+  .planets .planet .txt { align-items: flex-start; text-align: left; background: none; padding: 0; flex: 1; min-width: 0; opacity: 1; }
+  .planets .planet .name { font-size: 1rem; white-space: normal; }
+  .planets .planet .state { white-space: normal; max-width: none; font-size: 0.875rem; }
+  .planets .badge { position: static; flex: none; box-shadow: none; }
+  .star .name { font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek, .peek.shown, .peek.closing { clip-path: none; transition: opacity 0.12s; }
+  .badge.bump { animation: none; }
+  .planet .txt { transition: none; }
+}
+@media (forced-colors: active) {
+  .badge { border: 1px solid CanvasText; }
+  .planet .txt { background: Canvas; }
+}

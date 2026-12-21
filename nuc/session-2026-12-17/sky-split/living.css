@@ -1,0 +1,78 @@
+/* living.css - Living Scenes engine layers (12-17; split from garden-live/live.css). Works under any root that carries
+   data-season / data-time / data-weather. Layer order (bottom to top): base still, video patches (drawn via WebGL when
+   it runs), .glb (sway, ripples, wet, sky, clouds), moment layers, season tint (foliage mask only), time tint, weather
+   tint, .gll (sun / moon light, screen blend), fx canvas (bugs, fireflies, rain, petals, snow).
+   Outcome: split 2026-12-17; parity checked with the Playwright scripts (same screenshots as live.css). */
+
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000 }
+.stage > *, .stage > .pic > * { position: absolute; inset: 0; width: 100%; height: 100% }
+.stage > .pic { top: auto; bottom: 0 }   /* 12-18 sky strip: the picture sits at the bottom, .skyx above it */
+.stage > .skyx { bottom: auto }
+/* 12-18 lightning: the whole picture flashes (living-sky.js sets --flash 0..1) */
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #dfe6ff; mix-blend-mode: screen; opacity: calc(var(--flash, 0) * .45) }
+.stage .base { object-fit: cover }
+.stage video.patch, .stage img.moment, .stage video.moment { inset: auto; height: auto; transition: opacity 1.5s ease-in-out }
+.stage video.patch { opacity: 0 } .stage video.patch.on { opacity: 1 }   /* no-WebGL fallback cross-fade */
+.stage .moment { opacity: 0; transition: opacity 2.6s ease-in-out, filter 3s ease-in-out }
+/* 12-17: wildlife layers get the scene's light (they glowed at night in daylight colours) */
+[data-time="evening"] .stage .moment { filter: brightness(.88) saturate(.85) }
+[data-time="night"] .stage .moment { filter: brightness(.82) saturate(.55) }   /* the night tint above darkens the rest */
+:is([data-weather="cloudy"], [data-weather="rain"]) .stage .moment { filter: brightness(.85) saturate(.7) }
+.stage img.moment.swim { will-change: transform }
+.stage .moment.on { opacity: 1 }
+/* 12-17 fluid pass: one layer per look, each only fading its opacity (3 s, ease-in-out = weather does not snap).
+   Before, one layer swapped its gradient + blend mode, which CSS cannot animate: time of day jumped. */
+.stage .tint { pointer-events: none; opacity: 0; transition: opacity 3s ease-in-out }
+.stage { transition: filter 3s ease-in-out }
+.stage .base, .stage video, .stage .glb { transition: opacity 1.2s ease-in-out, filter 3s ease-in-out }
+
+/* season: only where the foliage mask is white (leaves, grass, reeds and their reflections) */
+.season { -webkit-mask: var(--foliage) center / 100% 100% no-repeat; mask: var(--foliage) center / 100% 100% no-repeat; mix-blend-mode: color }
+.s-spring { background: #9bd35a } [data-season="spring"] .s-spring { opacity: .22 }
+.s-autumn { background: #b8642a } [data-season="autumn"] .s-autumn { opacity: .5 }
+.s-winter { background: #8a6a4a } [data-season="winter"] .s-winter { opacity: .18 }   /* brown twigs on the snow still */
+.t-winter { background: linear-gradient(#cfe3ff55, #9fb8e033); mix-blend-mode: soft-light } [data-season="winter"] .t-winter { opacity: 1 }
+
+/* time of day */
+.t-morning { background: linear-gradient(160deg, #ffd9a855, #ffffff00 60%); mix-blend-mode: soft-light } [data-time="morning"] .t-morning { opacity: 1 }
+.t-evening { background: linear-gradient(#ff9a5c66, #5b3a8a55); mix-blend-mode: multiply } [data-time="evening"] .t-evening { opacity: 1 }
+.t-night { background: #1c2b55; mix-blend-mode: multiply } [data-time="night"] .t-night { opacity: var(--night, .78) }   /* living-sky.js: moon */
+[data-time="night"] .stage .base, [data-time="night"] .stage video, [data-time="night"] .stage .glb { filter: saturate(.55) }
+
+/* weather (the WebGL layer adds real cloud shadows; the stripe is only the no-WebGL fallback) */
+.w-partly { background: linear-gradient(100deg, #0000 0 30%, #2233 50%, #0000 70%) 0 0 / 300% 100%; mix-blend-mode: multiply;
+  animation: cloudpass 60s linear infinite }
+.stage:not(.gl-video) .w-partly { opacity: 0 } [data-weather="partly"] .stage:not(.gl-video) .w-partly { opacity: 1 }
+.w-overcast { background: #6d7680; mix-blend-mode: multiply }
+:is([data-weather="cloudy"], [data-weather="rain"]) .w-overcast { opacity: .45 }
+.w-wind { background: #8a949e; mix-blend-mode: multiply } [data-weather="wind"] .w-wind { opacity: .2 }
+.w-snow { background: #dfe8f2; mix-blend-mode: screen } [data-weather="snow"] .w-snow { opacity: .25 }
+[data-season="winter"] .stage { filter: saturate(.72) contrast(1.05) }
+:is([data-weather="cloudy"], [data-weather="rain"]) .stage { filter: saturate(.7) contrast(1) }
+[data-season="winter"]:is([data-weather="cloudy"], [data-weather="rain"]) .stage { filter: saturate(.5) contrast(1.05) }
+@keyframes cloudpass { to { background-position: 300% 0 } }
+
+.fx { pointer-events: none }
+
+@media (prefers-reduced-motion: reduce) {
+  .w-partly { animation: none }
+}
+
+
+
+/* 12-17 sky.js: .glb = the still redrawn with swaying plants, rippling water and wet ground (under the tints);
+   .gll = sun / moon glints on water and puddles, screen-blended above the tints so night does not swallow them */
+.stage canvas.glb, .stage canvas.gll { pointer-events: none }
+.stage canvas.gll { mix-blend-mode: screen }
+.stage.gl-video video.patch, .stage.gl-video video.patch.on { opacity: 0 }   /* 12-17: sky.js draws the water clips through WebGL (soft, capped) */
+/* 12-17 alligator moment: rises out of the water, bobs, sinks back (opacity + a small lift) */
+.stage img.moment.rise { transform: translateY(.6%); transition: opacity 3s ease-in-out, transform 3s ease-out, filter 3s ease-in-out }
+.stage img.moment.rise.on { transform: translateY(0); animation: gbob 3.4s ease-in-out 3s infinite }
+@keyframes gbob { 50% { transform: translateY(.18%) } }
+@media (prefers-reduced-motion: reduce) { .stage img.moment.rise.on { animation: none } }
+/* 12-17 story actors (living-story.js): a wrapper per animal; opacity is driven by the story itself (no CSS
+   transition, so the jumping frog can leave the cluster in the same frame); faces stack inside it */
+.stage .moment.actor { transition: filter 3s ease-in-out }
+.stage .actor img.face { position: absolute; inset: 0; width: 100%; height: 100% }
+/* 12-17 live reflection of a moving animal: flipped at its waterline, squashed 25 %, faint and a touch soft */
+.stage .actor img.refl { transform: scaleY(-.75); opacity: .32; filter: blur(.6px) brightness(.85) saturate(.8) }

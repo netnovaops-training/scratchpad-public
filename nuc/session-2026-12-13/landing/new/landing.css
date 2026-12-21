@@ -1,0 +1,142 @@
+/* example.com root (2026-12-13). Look borrowed from /home (wall/home.css + themes/deep-space.css): the
+   "Deep Space" palette, the event-horizon disc, three shooting stars, lit-edge cards. Dark only, like /home.
+   No script; stars are CSS transform + opacity, off under reduced motion and forced colours. */
+
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap;
+  src: url("fonts/atkinson-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap;
+  src: url("fonts/atkinson-700.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap;
+  src: url("fonts/chakra-600.woff2") format("woff2"); }
+
+/* Deep Space palette, same values as /home */
+:root {
+  color-scheme: dark;
+  --bg: #050306; --bg-2: #0c0710; --surface: #130c16; --surface-2: #1c1220; --line: #33213a;
+  --ink: #fbf1e6; --ink-2: #cdbcc8; --ink-3: #a896a8;
+  --accent: #ffa44f; --flare: #ffd66b; --ring-a: #ff8a3d; --ring-b: #a06cf0;
+  --particle: #ffe2b8;
+  --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 12px 28px -14px rgb(0 0 0 / .8);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--bg);
+  font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, p, dl, dd { margin: 0; }
+a { color: inherit; }
+::selection { background: color-mix(in oklab, var(--accent) 40%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 48px); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 10; padding: .5rem .8rem; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 8px; }
+
+/* ---------- header: greeting under the event horizon ---------- */
+.top { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line);
+  padding-block: 20px clamp(56px, 9vw, 104px);
+  background: radial-gradient(70rem 26rem at 88% -6%, color-mix(in oklab, var(--ring-a) 13%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg-2), var(--bg)); }
+.horizon { position: absolute; z-index: -1; pointer-events: none; width: min(92vw, 760px); aspect-ratio: 1;
+  right: max(-26vw, -300px); top: -46%; border-radius: 50%; background: var(--bg); transform: rotate(-8deg);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ring-a) 80%, transparent),
+    0 0 0 5px color-mix(in oklab, var(--ring-a) 14%, transparent),
+    0 18px 70px 0 color-mix(in oklab, var(--ring-a) 30%, transparent),
+    0 -10px 120px 10px color-mix(in oklab, var(--ring-b) 22%, transparent); }
+.horizon::before { content: ""; position: absolute; inset: -9%; border-radius: 50%;
+  background: conic-gradient(from 200deg, transparent 0 18%, color-mix(in oklab, var(--ring-a) 70%, transparent) 30%,
+    transparent 46%, color-mix(in oklab, var(--ring-b) 55%, transparent) 70%, transparent 86%);
+  mask: radial-gradient(closest-side, transparent 88%, #000 90%, #000 93%, transparent 100%);
+  filter: blur(1.5px); opacity: .9; }
+/* phone: the disc sits up in the corner, clear of the text (12-13: at 390 px the ring crossed the thesis) */
+@media (max-width: 640px) { .horizon { width: 62vw; right: -18vw; top: -26vw; } }
+
+.sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.shoot { position: absolute; width: 36px; height: 1.6px; border-radius: 1px; background: var(--particle); opacity: 0;
+  transform: translate(0, 0) rotate(26deg); }
+.s1 { left: 13%; top: 7%; } .s2 { left: 46%; top: 3%; } .s3 { left: 4%; top: 30%; }
+@keyframes shoot {
+  0%, 88% { opacity: 0; transform: translate(0, 0) rotate(26deg); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(190px, 92px) rotate(26deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s1 { animation: shoot 24s linear infinite; animation-delay: -18s; }
+  .s2 { animation: shoot 31s linear infinite; animation-delay: -6s; }
+  .s3 { animation: shoot 43s linear infinite; animation-delay: -29s; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) { .sky { display: none; } }
+
+.corner { display: flex; justify-content: flex-end; }
+.corner a { color: var(--ink-2); font-size: .9375rem; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--ink-2) 40%, transparent); }
+.corner a:hover { color: var(--ink); }
+.hello { max-width: 44rem; display: grid; gap: 1rem; margin-top: clamp(40px, 7vw, 88px); }
+.eyebrow { color: var(--ink-3); font-size: .9375rem; letter-spacing: .02em; }
+h1 { font: 600 clamp(2.6rem, 1.6rem + 4.4vw, 4.75rem)/1 "Chakra Petch", sans-serif; letter-spacing: -.015em; }
+h1 span { display: block; margin-top: .35rem; font-size: .42em; letter-spacing: .14em; color: var(--accent); }
+.thesis { color: var(--ink-2); font-size: clamp(1.0625rem, 1rem + .35vw, 1.25rem); max-width: 38rem; text-wrap: pretty; }
+.act { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .55rem 1.1rem; border-radius: 999px;
+  border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent);
+  text-decoration: none; font-weight: 700; }
+.btn:hover { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1d1018; }
+.btn.primary:hover { background: var(--flare); border-color: var(--flare); }
+
+/* ---------- figures ---------- */
+main { flex: 1; padding-block: clamp(28px, 5vw, 56px); display: grid; gap: clamp(28px, 4vw, 44px); }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.figs div { background: var(--surface); padding: 18px 20px; display: flex; flex-direction: column-reverse; gap: .25rem; }
+.figs dt { color: var(--ink-3); font-size: .875rem; }
+.figs dd { font: 600 clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem)/1 "Chakra Petch", sans-serif;
+  font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* ---------- cards (lit edge in each card's colour, as on /home) ---------- */
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.card { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: .8rem; padding: 22px;
+  border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); isolation: isolate;
+  background: radial-gradient(120% 85% at 0% 0%, color-mix(in oklab, var(--c) 16%, transparent), transparent 64%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in oklab, var(--ring-b) 12%, transparent), transparent 68%), var(--surface); }
+.card::before { content: ""; position: absolute; inset: 0 18px auto; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c) 75%, transparent), transparent); }
+.card[data-c="av"] { --c: #ffa44f; }
+.card[data-c="lab"] { --c: #5fd3a6; }
+.card[data-c="sec"] { --c: #ff6b85; }
+.card h2 { font: 600 1.25rem/1.2 "Chakra Petch", sans-serif; }
+.card p { color: var(--ink-2); }
+.more { align-self: flex-start; margin-top: auto; text-underline-offset: 3px; text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in oklab, var(--c) 70%, transparent); min-height: 24px; }
+.more:hover { text-decoration-color: var(--c); }
+
+/* ---------- things I built (12-13): one panel per product, stats strip + tech chips ---------- */
+.sec-h { display: grid; gap: .35rem; margin-bottom: 16px; }
+.sec-h h2 { font: 600 clamp(1.5rem, 1.2rem + 1vw, 2rem)/1.1 "Chakra Petch", sans-serif; }
+.sec-h p { color: var(--ink-2); }
+.products { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
+.product { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: .9rem; padding: 22px;
+  border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); isolation: isolate;
+  background: radial-gradient(120% 85% at 0% 0%, color-mix(in oklab, var(--c) 16%, transparent), transparent 64%), var(--surface); }
+.product::before { content: ""; position: absolute; inset: 0 18px auto; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c) 75%, transparent), transparent); }
+.product[data-c="garden"] { --c: #5fd3a6; }
+.product[data-c="nova"] { --c: #a06cf0; }
+.product[data-c="sprout"] { --c: #ffd66b; }
+.product[data-c="fluff"] { --c: #ff8a3d; }
+.product h3 { margin: 0; font: 600 1.375rem/1.15 "Chakra Petch", sans-serif; }
+.product p { color: var(--ink-2); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stats div { background: var(--surface-2); padding: 12px 14px; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .2rem; min-width: 0; }
+.stats dt { color: var(--ink-3); font-size: .8125rem; line-height: 1.3; }
+.stats dd { font: 600 clamp(1.125rem, 1rem + .6vw, 1.5rem)/1.1 "Chakra Petch", sans-serif; overflow-wrap: anywhere;
+  color: color-mix(in oklab, var(--c) 55%, var(--ink)); font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .stats { grid-template-columns: 1fr 1fr; } .stats div:last-child { grid-column: 1 / -1; } }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips li { padding: .2rem .65rem; border-radius: 999px; font-size: .8125rem; color: var(--ink-2);
+  border: 1px solid color-mix(in oklab, var(--c) 35%, var(--line)); background: color-mix(in oklab, var(--c) 8%, transparent); }
+
+.foot { padding-block: 8px 28px; }
+.foot a { color: var(--ink-3); font-size: .875rem; text-underline-offset: 3px; }

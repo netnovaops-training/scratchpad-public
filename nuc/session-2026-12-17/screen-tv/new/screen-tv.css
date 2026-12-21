@@ -1,0 +1,106 @@
+/* screen-tv.css - 12-18 /screen "Outside" TV. With the menu open (body.menu-open) the picture shrinks into a TV:
+   right of the menu on wide screens, above it on phones. body[data-tv=modern]: thin black bezel and a stand.
+   body[data-tv=old]: a wooden cabinet, a rounded CRT screen with scanlines and a vignette (kept in full screen too),
+   and two dials (Sound, Music) beside the screen (below it on phones). Done = the full-screen screensaver again.
+   Geometry: --menu = menu width, --sw = screen width, the screen is 16:9; everything else is placed from those. */
+:root { --menu: min(420px, 38vw); --sw: min(calc((100vw - var(--menu)) * .72), calc(62vh * 16 / 9));
+  --sh: calc(var(--sw) * 9 / 16); --sx: calc(var(--menu) + (100vw - var(--menu) - var(--sw)) / 2); --sy: 13vh; }
+@media (max-width: 899px) { :root { --menu: 0px; --sw: 88vw; --sx: 6vw; --sy: max(14px, env(safe-area-inset-top)); } }
+/* the wooden set is 1.34 screens wide (dials on the right): a smaller screen, and the whole set centred */
+@media (min-width: 900px) {
+  body[data-tv="old"] { --sw: min(calc((100vw - var(--menu)) * .62), calc(56vh * 16 / 9)); --sh: calc(var(--sw) * 9 / 16);
+    --sx: calc(var(--menu) + (100vw - var(--menu) - var(--sw) * 1.34) / 2 + var(--sw) * .06); }
+}
+
+#stage { z-index: 1; overflow: hidden; pointer-events: none; }   /* the picture never takes taps; the buttons sit above it */
+#remote, #menuBtn { z-index: 5; }
+#stage iframe { border: 0; opacity: 1; background: #000; }
+#crt { pointer-events: none; opacity: 0; }
+#room, #cabinet, #knobs { display: none; }
+#start { z-index: 40; }
+#osd { z-index: 20; }
+#corner { z-index: 2; }
+
+/* ---------- menu open: the TV ---------- */
+body.menu-open #room { display: block; position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(120% 90% at 60% 40%, #1d2630 0, #0d1218 55%, #06090c 100%); }
+body.menu-open #stage { inset: auto; left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); border-radius: 6px;
+  box-shadow: 0 0 0 12px #0c0e11, 0 0 0 13px #2b3139, 0 34px 80px rgb(0 0 0 / .6); }
+body.menu-open #cabinet { display: block; position: fixed; z-index: 0; left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); }
+body.menu-open #cabinet .stand { position: absolute; left: 50%; top: calc(100% + 13px); translate: -50% 0; width: 18%; height: 5vh;
+  background: linear-gradient(#1a1e23, #101316); clip-path: polygon(38% 0, 62% 0, 70% 78%, 100% 82%, 100% 100%, 0 100%, 0 82%, 30% 78%); }
+body.menu-open #corner { left: calc(var(--sx) + 18px); top: calc(var(--sy) + 12px); bottom: auto; }   /* top-left: the volume bars use the bottom */
+body.menu-open #clock { font-size: clamp(22px, calc(var(--sw) * .06), 54px); }
+body.menu-open #cond, body.menu-open #now { font-size: 13px; margin-top: 3px; }
+body.menu-open #osd { left: calc(var(--sx) + var(--sw) / 2); bottom: calc(100vh - var(--sy) - var(--sh) + 20px); font-size: clamp(13px, calc(var(--sw) * .028), 24px); }
+body.menu-open #remote, body.menu-open #menuBtn { display: none; }
+body.menu-open #panel { z-index: 30; left: 0; right: auto; width: var(--menu); border-left: 0; border-right: 1px solid var(--line);
+  overscroll-behavior: contain; }
+@media (max-width: 899px) {
+  body.menu-open #panel { width: 100vw; top: calc(var(--sy) + var(--sh) + 9vh); border-right: 0; border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0; }
+  body.menu-open #cabinet .stand { display: none; }
+}
+
+/* ---------- old-fashioned set ---------- */
+body[data-tv="old"] #crt { opacity: 1;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px),
+    radial-gradient(130% 120% at 50% 50%, transparent 58%, rgb(0 0 0 / .55) 100%); }
+body.menu-open[data-tv="old"] #stage { border-radius: 26px / 34px; box-shadow: 0 0 0 10px #1b1410, inset 0 0 40px rgb(0 0 0 / .6); }
+body.menu-open[data-tv="old"] #cabinet { left: calc(var(--sx) - var(--sw) * .06); top: calc(var(--sy) - var(--sw) * .05);
+  width: calc(var(--sw) * 1.34); height: calc(var(--sh) + var(--sw) * .1); border-radius: 26px;
+  background: linear-gradient(90deg, rgb(0 0 0 / .18), transparent 12%, transparent 88%, rgb(0 0 0 / .25)),
+    repeating-linear-gradient(92deg, #6b3f22 0 7px, #75482a 7px 15px, #5f371d 15px 19px),
+    #6b3f22;
+  box-shadow: inset 0 2px 0 rgb(255 220 180 / .18), inset 0 -6px 14px rgb(0 0 0 / .45), 0 36px 80px rgb(0 0 0 / .65); }
+body.menu-open[data-tv="old"] #cabinet .stand { width: 70%; height: 4.5vh; top: 100%;
+  background: linear-gradient(#3b2414, #24160c); clip-path: polygon(0 0, 100% 0, 96% 100%, 88% 100%, 86% 30%, 14% 30%, 12% 100%, 4% 100%); }
+body.menu-open[data-tv="old"] #knobs { display: flex; position: fixed; z-index: 3; flex-direction: column; align-items: center;
+  gap: calc(var(--sw) * .05); left: calc(var(--sx) + var(--sw) * 1.06); width: calc(var(--sw) * .22);
+  top: calc(var(--sy) + var(--sh) * .12); }
+@media (max-width: 899px) {
+  body.menu-open[data-tv="old"] #cabinet { width: calc(var(--sw) * 1.12); height: calc(var(--sh) + var(--sw) * .34); }
+  body.menu-open[data-tv="old"] #knobs { flex-direction: row; justify-content: center; gap: 18vw; width: var(--sw);
+    left: var(--sx); top: calc(var(--sy) + var(--sh) + var(--sw) * .055); }
+  body.menu-open #panel { top: calc(var(--sy) + var(--sh) + 9vh); }
+  body.menu-open[data-tv="old"] #panel { top: calc(var(--sy) + var(--sh) + var(--sw) * .34); }
+}
+
+/* a dial: the range input stays for keyboard and screen readers, drawn as a ribbed knob with a pointer line */
+.knob { position: relative; display: grid; justify-items: center; gap: 6px; color: #f3dcc0; cursor: grab; touch-action: none;
+  font: 600 13px/1 system-ui, sans-serif; letter-spacing: .04em; -webkit-tap-highlight-color: transparent; }
+.knob input { position: absolute; inset: 0; opacity: 0; pointer-events: none; margin: 0; }
+.knob .dial { width: clamp(44px, calc(var(--sw) * .1), 78px); aspect-ratio: 1; border-radius: 50%; rotate: var(--turn, 0deg);
+  background: radial-gradient(circle at 50% 50%, #2a2420 0 38%, transparent 39%),
+    repeating-conic-gradient(#3a302a 0 6deg, #1e1915 6deg 12deg);
+  box-shadow: 0 4px 10px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 3px #2a1a10;
+  transition: rotate .12s ease-out; }
+.knob .dial::after { content: ""; position: absolute; left: 50%; top: 8%; width: 3px; height: 30%; translate: -50% 0;
+  border-radius: 2px; background: #f0d9a8; box-shadow: 0 0 4px rgb(240 217 168 / .7); }
+.knob .dial { position: relative; }
+.knob:has(input:focus-visible) .dial { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ---------- picker ---------- */
+#panel details { border-top: 1px solid var(--line); }
+#panel summary { list-style: none; cursor: pointer; padding: 14px 0; font-weight: 600; color: var(--accent);
+  display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+#panel summary::-webkit-details-marker { display: none; }
+#panel summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--dim); }
+#panel details[open] summary::after { content: "\2212"; }
+.sec { display: grid; gap: 10px; padding: 0 0 18px; }
+.lab { color: var(--dim); font-size: 16px; }
+.grid { display: grid; gap: 8px; }
+.grid.chan { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.grid.art { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.tile { position: relative; display: grid; align-content: end; padding: 0; min-height: 66px; overflow: hidden;
+  border-radius: 10px; background: #18222c; text-align: left; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+.tile span { position: relative; padding: 18px 10px 8px; font-size: 15px; font-weight: 600; background: linear-gradient(transparent, rgb(0 0 0 / .7)); }
+.tile span:empty { display: none; }
+.grid.art .tile { aspect-ratio: 16 / 10; min-height: 0; }
+.tile[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+.tile[data-kind="video"] { background: linear-gradient(135deg, #22303c, #121a22); }
+.tile:active { scale: .96; transition: scale .15s ease-out; }
+#shuffle[aria-pressed="true"] { background: var(--accent); color: #0b1016; border-color: transparent; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .knob .dial { transition: none; } }

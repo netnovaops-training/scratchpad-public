@@ -1,0 +1,11 @@
+# docker-compose.labels.yml - home.* labels (P2-OPS-give-container-home-labels-list-services, plan step 4).
+# Written by hand 2026-12-13 (autopilot) from this compose file, its comments and Caddyfile.nuc.
+# Not applied: add it with -f after the base file(s) at a quiet time (labels change = recreate).
+# Apply: cd ~/nuc-homelab/scratchpad && docker compose -f docker-compose.yml -f docker-compose.labels.yml up -d
+services:
+  scratchpad:
+    labels:
+      home.route: "https://example.com/scratchpad/ (/scratchpad/shared/ is public)"
+      home.backup: "/home/user/scratchpad-data"
+      home.docs: "docs/services/scratchpad.md"
+      home.purpose: "Code scratchpad: browse, search and share Jason's scripts"

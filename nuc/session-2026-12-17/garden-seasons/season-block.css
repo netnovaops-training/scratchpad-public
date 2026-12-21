@@ -1,0 +1,18 @@
+/* ---------- 12-17 Jason: card colours follow the season and the hour (garden.js sets data-gseason / data-gtime) ----------
+   Spring blossom, summer warm, autumn harvest, winter cool blue; evening warms, night turns dark blue. The icon ring takes
+   the season colours (--ring-a outline, --ring-b halo). */
+[data-theme=garden][data-gseason=spring] { --ring-a: #d9779f; --ring-b: #8cc63f; }
+[data-theme=garden][data-gseason=summer] { --ring-a: #e8901f; --ring-b: #e0603c;
+  --bg: #f7f0dc; --surface: #fff8ec; --surface-2: #fbe9cf; --line: #e6cfa6; }
+[data-theme=garden][data-gseason=autumn] { --ring-a: #c25a24; --ring-b: #a97a2c;
+  --bg: #f2e9da; --surface: #fdf6ec; --surface-2: #f5e5cf; --line: #dfc8a6; }
+[data-theme=garden][data-gseason=winter] { --ring-a: #4f86c0; --ring-b: #9dbad6;
+  --bg: #e7eef4; --surface: #f8fafc; --surface-2: #e9eff5; --line: #cbd7e3; }
+[data-theme=garden][data-gtime=evening] { --bg: color-mix(in oklab, #f1d9c0 55%, var(--bg)); }
+[data-theme=garden][data-gtime=night] {
+  --bg: #111a2c; --bg-2: #1a2742; --surface: #1c2740; --surface-2: #243150; --line: #34436a;
+  --ink: #e9eef8; --ink-2: #c4cfe2; --ink-3: #a3b3cc; --unknown: #a3b3cc; --accent: #a5d77f; --flare: #ffd76e;
+  --particle: #e9eef8; --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .35); color-scheme: dark; }
+[data-theme=garden] .app .glyph.art { border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ring-a), 0 0 0 6px color-mix(in oklab, var(--ring-b) 35%, transparent); }
+[data-theme=garden] .app .glyph.art img { border-radius: 50%; }

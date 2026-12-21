@@ -1,4 +1,4 @@
-# Generic image for the three FastAPI sites (Casey, Mom, Tea Miss Dee booking).
+# Generic image for the three FastAPI sites (Casey, Mom, Tea Miss Pat booking).
 #
 # One Dockerfile, three containers. Each build passes APP_DIR so the same
 # recipe produces a different image per app -- there's no meaningful

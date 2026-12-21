@@ -1,0 +1,95 @@
+/* live.css - Garden Live preview (12-17). One still + small video patches + CSS layers for season, time, weather.
+   Layer order (bottom to top): base still, video patches, moment layers, season tint (foliage mask only),
+   time tint, weather tint, fx canvas (bugs, fireflies, rain, snow). Tints use mix-blend-mode so they also
+   colour the moving patches underneath. Outcome: written 2026-12-17, checked by Playwright screenshots. */
+:root { color-scheme: dark; font: 15px/1.4 system-ui, sans-serif; background: #111; color: #eee }
+body { margin: 0 }
+header { padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center }
+header h1 { font-size: 1.05rem; margin: 0 }
+header a { color: #9cf }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: .3rem; align-items: center; flex-wrap: wrap }
+legend { float: left; margin-right: .3rem; opacity: .7; font-size: .85rem }
+fieldset button { font: inherit; font-size: .85rem; padding: .25rem .6rem; border-radius: 1rem; border: 1px solid #555;
+  background: #222; color: #ddd; cursor: pointer; min-height: 2rem }
+fieldset button[aria-pressed="true"] { background: #2d6a4f; border-color: #52b788; color: #fff }
+
+.stage { position: relative; width: 100%; aspect-ratio: 1536 / 832; overflow: hidden; background: #000 }
+.stage > * { position: absolute; inset: 0; width: 100%; height: 100% }
+.stage .base { object-fit: cover; transition: opacity 1.2s }
+.stage video.patch, .stage img.moment, .stage video.moment { inset: auto; height: auto; transition: opacity 1.5s }
+.stage .moment { opacity: 0 }
+.stage .moment.on { opacity: 1 }
+.stage .tint { pointer-events: none; transition: opacity 1.5s, background 1.5s }
+
+/* season: only where the foliage mask is white (leaves, grass, reeds and their reflections) */
+.season { -webkit-mask: var(--foliage) center / 100% 100% no-repeat; mask: var(--foliage) center / 100% 100% no-repeat;
+  mix-blend-mode: color; opacity: 0 }
+[data-season="spring"] .season { background: #9bd35a; opacity: .22 }
+[data-season="autumn"] .season { background: #b8642a; opacity: .5 }
+[data-season="winter"] .season { background: #8a6a4a; opacity: .18 }          /* brown twigs on the snow still */
+[data-season="winter"] .stage { filter: saturate(.72) contrast(1.05) }
+[data-season="winter"] .time { background: linear-gradient(#cfe3ff55, #9fb8e033); mix-blend-mode: soft-light; opacity: 1 }
+
+/* time of day */
+.time { opacity: 0 }
+[data-time="morning"] .time { background: linear-gradient(160deg, #ffd9a855, #ffffff00 60%); mix-blend-mode: soft-light; opacity: 1 }
+[data-time="evening"] .time { background: linear-gradient(#ff9a5c66, #5b3a8a55); mix-blend-mode: multiply; opacity: 1 }
+[data-time="night"] .time { background: #0b1636; mix-blend-mode: multiply; opacity: var(--night, .78) }   /* sky.js: moon phase */
+[data-time="night"] .stage .base, [data-time="night"] .stage video, [data-time="night"] .stage .glb { filter: saturate(.55) }
+
+/* weather */
+.weather { opacity: 0 }
+[data-weather="partly"] .weather { background: linear-gradient(100deg, #0000 0 30%, #2233 50%, #0000 70%) 0 0 / 300% 100%;
+  animation: cloudpass 40s linear infinite; mix-blend-mode: multiply; opacity: 1 }
+[data-weather="cloudy"] .weather, [data-weather="rain"] .weather { background: #6d7680; mix-blend-mode: multiply; opacity: .45 }
+[data-weather="cloudy"] .stage, [data-weather="rain"] .stage { filter: saturate(.7) }
+[data-weather="wind"] .weather { background: #8a949e; mix-blend-mode: multiply; opacity: .2 }
+[data-weather="snow"] .weather { background: #dfe8f2; mix-blend-mode: screen; opacity: .25 }
+@keyframes cloudpass { to { background-position: 300% 0 } }
+
+.fx { pointer-events: none }
+.note { padding: .4rem 1rem; opacity: .7; font-size: .85rem }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-weather="partly"] .weather { animation: none }
+}
+
+/* 12-17 progress panel: done (plays), making now, queued placeholders */
+.progress { padding: 0 1rem 1.5rem } .progress h2 { font-size: 1rem; margin: .6rem 0 }
+#plist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)) }
+.pc { background: #1b1f24; border: 1px solid #333; border-radius: .6rem; overflow: hidden }
+.pc .pm { aspect-ratio: 1; display: grid; place-items: center; font-size: 2rem; background: #0d1014; color: #667 }
+.pc video { width: 100%; height: 100%; object-fit: cover; display: block }
+.pc p { margin: 0; padding: .4rem .6rem; font-size: .85rem } .pc b { font-size: .8rem }
+.pc.done b { color: #74c69d } .pc.making b { color: #ffd166 } .pc.queued b, .pc.retry b { color: #8899aa }
+.pc.making .pm { animation: pulse 1.6s ease-in-out infinite }
+@keyframes pulse { 50% { background: #1d2733 } }
+@media (prefers-reduced-motion: reduce) { .pc.making .pm { animation: none } }
+
+/* 12-17 map: scene picture + lettered part boxes coloured by status; clip plays in place */
+.pmap { position: relative; margin: 0 1rem .4rem; border-radius: .6rem; overflow: hidden; background: #0d1014 }
+.pmap img { display: block; width: 100%; height: auto }
+.pmap .pb { position: absolute; z-index: 2; border: 2px dashed #8899aa; background: #8899aa22; border-radius: .3rem; padding: 0; color: #fff; cursor: pointer; min-width: 1.6rem; min-height: 1.4rem }
+.pmap .pb span { position: absolute; left: 0; top: 0; font: 700 .72rem/1 system-ui; background: #000b; padding: .15rem .3rem; border-radius: 0 0 .3rem 0; white-space: nowrap }
+.pmap .pb.done { border: 2px solid #74c69d; background: #74c69d22 } .pmap .pb.making { border: 2px solid #ffd166; background: #ffd16633; animation: pulse 1.6s ease-in-out infinite }
+.pmap .pb:disabled { cursor: default } .pmap .pb:focus-visible { outline: 3px solid #fff }
+.pmap video.inplace { position: absolute; object-fit: cover; pointer-events: none; box-shadow: 0 0 0 2px #74c69d }
+.pnow { margin: 0 1rem .8rem; font-size: .85rem; color: #aab }
+.pc .tag { font: 700 .75rem system-ui; color: #cde } .pc .bar { height: .4rem; background: #333; border-radius: .2rem; margin: .3rem 0 .15rem; overflow: hidden }
+.pc .bar i { display: block; height: 100%; background: #ffd166 }
+.pc .play { margin-top: .35rem; background: #2d6a4f; color: #fff; border: 0; border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; cursor: pointer; min-height: 2rem }
+@media (prefers-reduced-motion: reduce) { .pmap .pb.making { animation: none } }
+
+/* 12-17 sky.js: .glb = the still redrawn with swaying plants, rippling water and wet ground (under the tints);
+   .gll = sun / moon glints on water and puddles, screen-blended above the tints so night does not swallow them */
+.stage canvas.glb, .stage canvas.gll { pointer-events: none }
+.stage canvas.gll { mix-blend-mode: screen }
+fieldset button[data-sky][aria-pressed="true"] { background: #1d4e89; border-color: #5aa9e6; color: #fff }
+#sky { opacity: .9 }
+.stage.gl-video video.patch { opacity: 0 }   /* 12-17: sky.js draws the water clips through WebGL (soft, capped) */
+fieldset a.scn { font-size: .85rem; padding: .25rem .6rem; border-radius: 1rem; border: 1px solid #555; color: #ddd; text-decoration: none; min-height: 2rem; display: inline-flex; align-items: center }
+/* 12-17 alligator moment: rises out of the water, bobs, sinks back (opacity + a small lift) */
+.stage img.moment.rise { transform: translateY(.6%); transition: opacity 3s ease, transform 3s ease }
+.stage img.moment.rise.on { transform: translateY(0); animation: gbob 3.4s ease-in-out 3s infinite }
+@keyframes gbob { 50% { transform: translateY(.18%) } }
+@media (prefers-reduced-motion: reduce) { .stage img.moment.rise.on { animation: none } }

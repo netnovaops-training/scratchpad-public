@@ -410,9 +410,9 @@ example.org {
 	redir /mom /mama/ 308
 	redir /mom/ /mama/ 308
 
-	# --- REMOVED 2026-11-19 (Jason: "Both tea book and Dee can go. Leave mom") -----
+	# --- REMOVED 2026-11-19 (Jason: "Both tea book and Pat can go. Leave mom") -----
 	# The phone-line routes (/twiml/incoming, /twiml/sms, /media -> telephony), the
-	# Koalendar booking webhook (-> n8n) and the commented /dee block (-> teabook)
+	# Koalendar booking webhook (-> n8n) and the commented /pat block (-> teabook)
 	# are gone with the services. Archived in D:\ai-stack-archive\outdated\teabook\.
 
 	# --- the recipe importer, under /kitchen ---------------------------------

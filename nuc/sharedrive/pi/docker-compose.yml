@@ -1,0 +1,60 @@
+# sharedrive (2026-11-24, Jason: "DMZ it from the access from normal file access").
+# A read-only HTTP listing + file server for the USB drive at /srv/sharedrive, for the NUC (Abyss Find) only.
+#
+# Isolation:
+# - Own network "sharedrive_net": internal (no route out: cannot reach the NAS, the LAN, the internet or the VPN
+#   stack), bridge br-sharedrive, no other container on it. No published port: the host's systemd socket
+#   sharedrive-proxy.socket (100.64.0.11:8790, Tailscale address only) forwards to 172.30.99.10:8080, and
+#   /etc/sharedrive/fw.nft drops port 8790 from anything but the NUC (100.64.0.10) and drops new connections
+#   from br-sharedrive to the host.
+# - Mounts only /srv/sharedrive, read-only. No NAS mount, no other Pi folder, no docker socket.
+# - Non-root (65534), read-only root fs, cap_drop ALL, no-new-privileges, 64 MB / 0.5 CPU / 32 pids.
+# Image: rclone v1.76.0 (built 2026-11-06), pinned by digest.
+name: sharedrive
+
+services:
+  sharedrive:
+    image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+    container_name: sharedrive
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    cpus: 0.5
+    pids_limit: 32
+    environment:
+      - HOME=/tmp
+      - RCLONE_CONFIG=/tmp/rclone.conf   # no config needed (local path); keeps rclone off the read-only root
+    command:
+      - serve
+      - http
+      - /data
+      - --read-only
+      - --addr=:8080
+      - --exclude=/lost+found/**
+      - --dir-cache-time=10s   # VFS default 5m hid freshly published folders (seen 11-24: 404 "Directory not found")
+      - --log-level=NOTICE
+    volumes:
+      - /srv/sharedrive:/data:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks:
+      sharedrive_net:
+        ipv4_address: 172.30.99.10
+
+networks:
+  sharedrive_net:
+    name: sharedrive_net
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-sharedrive
+    ipam:
+      config:
+        - subnet: 172.30.99.0/24

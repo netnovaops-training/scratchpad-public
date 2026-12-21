@@ -1,0 +1,32 @@
+# Abyss PDF.js sandbox (2026-11-24). Project abysspdf-sb (never nuc-homelab). Made and torn down by pdf-sb.sh.
+# sb.env (mode 600, openssl rand, never printed): ABYSS_PROXY_SECRET. No Novashare/intake here (not needed; the
+# intake job is someone else's). Port (loopback only, reached from the PC with ssh -L): 18344 = Abyss through Caddy.
+name: abysspdf-sb
+services:
+  abyss:
+    build: ./abyss
+    image: abysspdf-sb-abyss
+    tmpfs: ["/alerts:uid=1000,gid=1000,mode=700"]
+    volumes: ["./run/data:/data"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.38.10,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_IP_LIMIT=5000
+      - ABYSS_PUBLIC_URL=http://127.0.0.1:18344
+      - ABYSS_SWEEP_SECONDS=5
+      - ABYSS_ALERT_FILE=/alerts/abyss.alert
+      - ABYSS_TRIM_MAX_MB=200
+    networks:
+      front: {ipv4_address: 10.251.38.20}
+  caddy:
+    image: caddy:2.11.4-alpine
+    ports: ["127.0.0.1:18344:80"]
+    volumes: ["./Caddyfile.sandbox:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+    networks:
+      front: {ipv4_address: 10.251.38.10}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.38.0/24}]}

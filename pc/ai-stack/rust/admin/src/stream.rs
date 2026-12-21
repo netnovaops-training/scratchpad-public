@@ -98,7 +98,7 @@ const EX_PLACES: &str = r#"{
       "name": "Walnut Recreation Center",
       "category": "senior_centers",
       "address": "3075 N. Walnut Rd., Las Vegas, NV 89115",
-      "phone": "555-0162",
+      "phone": "555-0125",
       "hours": "Mon-Fri 8am-8pm, Sat 8am-4pm",
       "good_for": ["indoor", "cards", "classes", "summer_refuge"],
       "cost": "free",
@@ -136,7 +136,7 @@ pub(crate) const STREAMS: &[Stream] = &[
         file: "places.json",
         collection: "places",
         label: "Places",
-        sub: "/dee and the phone line",
+        sub: "/pat and the phone line",
         hint: "Somewhere-to-be listings. Add anything you find online and both \
                the phone agent and the booking site can answer from it — the \
                phone line picks up a change within a minute, with no restart.",
@@ -211,7 +211,7 @@ impl Doc {
             format!(
                 "The file that is live right now is not valid JSON, so it cannot be \
                  patched safely — line {}, column {}: {e}. Nothing was changed. Fix it \
-                 by hand in ai-stack\\site-data\\data, or replace the whole file from the site \
+                 by hand in www\\Admin\\data, or replace the whole file from the site \
                  page, then come back.",
                 e.line(),
                 e.column()

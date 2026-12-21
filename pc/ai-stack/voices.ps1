@@ -112,7 +112,7 @@ if (Test-Path $cfgPath) {
 
 # --- who speaks where --------------------------------------------------------
 Head "Which voice each surface uses"
-$fallback = if ($env_["VOICE_DEFAULT"]) { $env_["VOICE_DEFAULT"] } else { "dee" }
+$fallback = if ($env_["VOICE_DEFAULT"]) { $env_["VOICE_DEFAULT"] } else { "pat" }
 
 $surfaces = @(
     @{ what = "the phone line"; var = "PHONE_VOICE";    why = "your mum's business" },

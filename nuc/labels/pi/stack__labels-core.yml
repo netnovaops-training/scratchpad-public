@@ -1,0 +1,31 @@
+# labels-core.yml - home.* labels for the Pi 5 (P2-OPS-give-container-home-labels-list-services).
+# Written by hand 2026-12-13 by the autopilot (17 containers, too few for a generator): routes read from the
+# NUC Caddyfile.nuc reverse_proxy 100.64.0.11:<port> lines and `tailscale serve status`, purposes from the
+# compose comments, backups = writable named volumes (nas_* volumes are NAS shares, backed up on the NAS).
+# Not loaded yet: applying recreates the containers (labels only). Apply with
+#   cd ~/stack && docker compose -f compose.yml -f compose-download.yml -f labels-core.yml -f labels-download.yml up -d
+services:
+  n8n:
+    labels:
+      home.route: https://n8n.example.com/
+      home.backup: n8n_data
+      home.docs: docs/services/n8n.md
+      home.purpose: 'n8n workflows: the mail gatekeeper (own login + household sign-in in front)'
+  uptime-kuma:
+    labels:
+      home.route: https://watch.example.com/
+      home.backup: kuma_data
+      home.docs: docs/services/uptime-kuma-pi.md
+      home.purpose: 'Uptime Kuma on the Pi: outside-in watchdog for the NUC and PC'
+  node-exporter:
+    labels:
+      home.route: internal (tailnet :9100, scraped for Grafana)
+      home.backup: none
+      home.docs: docs/services/node-exporter-pi.md
+      home.purpose: Pi host metrics for Grafana
+  ntfy:
+    labels:
+      home.route: https://push.example.com/
+      home.backup: ntfy_data,ntfy_cache
+      home.docs: docs/services/ntfy.md
+      home.purpose: 'ntfy push server: phone notifications'

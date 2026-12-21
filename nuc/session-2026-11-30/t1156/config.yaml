@@ -1,0 +1,87 @@
+# NUC LiteLLM gateway (T1156, 2026-12-01) - ~/nuc-homelab/litellm-gw/config.yaml
+# Jason 12-01: "Move litellm". This is the ALWAYS-ON model door: the NUC never sleeps, the PC does.
+# Callers (each with its own virtual key + daily cap, made by make_gw_keys.py): the Pi studio MCP (T1154, images,
+# $1/day), the team MCP helpers ($3/day), Hermes, n8n. The PC's own LiteLLM (127.0.0.1:4000 on the PC) stays for the
+# PC apps and for the NUC's local-only jobs (coach, digest, heal_reminders via :8547) - those must never go to cloud.
+# Doors: 127.0.0.1:4100 (this process, host network) and Caddy http://100.64.0.10:8553 (tailnet, Pi + PC only).
+# Local tiers reach the PC GPU through the PC LiteLLM (Caddy loopback :8547) with the PC key "nuc-gateway", which the
+# PC only allows local tiers: cloud money can only be spent HERE, under these caps.
+# PC off: the "normal" local tiers fall back to cloud (router_settings.fallbacks); the private tiers have no fallback
+# and fail, so private text never leaves the house.
+# Keys come from Proton Pass at start (~/bin/dc -> secrets.refs); no value is in this file.
+# OUTCOME: see T1156 Review in TODO-ALL.md.
+
+model_list:
+  # --- cloud (always available) -------------------------------------------------------------------------------
+  - model_name: cheap-code
+    litellm_params: {model: deepseek/deepseek-flash, api_key: os.environ/GW_DEEPSEEK_API_KEY, rpm: 30, tpm: 400000}
+  - model_name: cheap-reason
+    litellm_params: {model: deepseek/deepseek-v4-pro, api_key: os.environ/GW_DEEPSEEK_API_KEY, rpm: 15, tpm: 300000}
+  - model_name: second-opinion
+    litellm_params: {model: openai/gpt-5.4-mini, api_key: os.environ/GW_OPENAI_API_KEY, rpm: 10, tpm: 100000}
+  - model_name: cloud-vision
+    litellm_params: {model: gemini/gemini-3.6-flash, api_key: os.environ/GW_GEMINI_API_KEY, rpm: 15, tpm: 200000}
+  # Images (T1154). Model list read from the key on 12-01: gemini-3.1-flash-image is current; -lite is cheaper.
+  # Price set here so the per-key $ caps count image spend even if LiteLLM's own price table lacks the model.
+  # 12-01 test: both Gemini image models answer 429 "exceeded your current quota" on this key (image models have no
+  # free tier; Google AI Studio billing must be on). So "image" is OpenAI gpt-image-1-mini (the OpenAI key works),
+  # and the Gemini models are "image-gemini" / "image-lite" for when billing is on.
+  - model_name: image
+    litellm_params: {model: openai/gpt-image-1-mini, api_key: os.environ/GW_OPENAI_API_KEY, rpm: 10, quality: low}
+    model_info: {mode: image_generation, output_cost_per_image: 0.04}
+  - model_name: image-gemini
+    litellm_params: {model: gemini/gemini-3.1-flash-image, api_key: os.environ/GW_GEMINI_API_KEY, rpm: 10}
+    model_info: {mode: image_generation, output_cost_per_image: 0.04}
+  - model_name: image-lite
+    litellm_params: {model: gemini/gemini-3.1-flash-lite-image, api_key: os.environ/GW_GEMINI_API_KEY, rpm: 10}
+    model_info: {mode: image_generation, output_cost_per_image: 0.04}
+
+  # --- local (PC GPU through the PC LiteLLM; only while the PC is on) --------------------------------------------
+  # "normal": fall back to cloud when the PC is off.
+  - model_name: fast
+    litellm_params: &pc {model: openai/fast, api_base: "http://127.0.0.1:8547/v1", api_key: os.environ/GW_PC_KEY, timeout: 600}
+  - model_name: chat
+    litellm_params: {<<: *pc, model: openai/chat}
+  - model_name: coding
+    litellm_params: {<<: *pc, model: openai/coding}
+  - model_name: docs
+    litellm_params: {<<: *pc, model: openai/docs}
+  - model_name: reasoning
+    litellm_params: {<<: *pc, model: openai/reasoning}
+  - model_name: vision
+    litellm_params: {<<: *pc, model: openai/vision}
+  # "private": NO fallback. With the PC off these fail; the text never goes to a cloud company.
+  - model_name: private
+    litellm_params: {<<: *pc, model: openai/chat}
+  - model_name: private-long
+    litellm_params: {<<: *pc, model: openai/long-context}
+  - model_name: embed
+    litellm_params: {<<: *pc, model: openai/embed}
+
+litellm_settings:
+  # Whole-gateway ceiling on top of every key's own cap: $5 a day across all callers.
+  max_budget: 5.0
+  budget_duration: 1d
+  drop_params: true
+  request_timeout: 600
+  num_retries: 1
+  json_logs: true
+
+router_settings:
+  routing_strategy: simple-shuffle
+  # PC off (connection refused / 502 from Caddy) -> the same request goes to cloud. Private tiers are NOT listed.
+  fallbacks:
+    - fast: ["cheap-code"]
+    - chat: ["cheap-code"]
+    - coding: ["cheap-code"]
+    - docs: ["cheap-code"]
+    - reasoning: ["cheap-reason"]
+    - vision: ["cloud-vision"]
+    - image-gemini: ["image-lite", "image"]
+  allowed_fails: 2
+  cooldown_time: 30
+
+general_settings:
+  master_key: os.environ/GW_MASTER_KEY
+  # Database: env DATABASE_URL (compose), its own Postgres litellm-gw-db on 127.0.0.1:5434.
+  # The admin UI is not served through any Caddy door (8553 blocks /ui); use it over ssh -L if ever needed.

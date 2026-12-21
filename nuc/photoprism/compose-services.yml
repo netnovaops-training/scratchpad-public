@@ -1,0 +1,81 @@
+  # ---------------------------------------------------------------------------
+  # PhotoPrism (2026-11-24, plan functional-greeting-horizon step 2). Photo manager with auto labels + faces.
+  # Originals = NAS share "Pictures" mounted READ-ONLY (nas_pictures); PhotoPrism never writes there.
+  # Its own data (thumbnails, sidecars, DB) lives on /mnt/vault/photoprism. Web: photos.home.example.net
+  # (Caddy SSO + admin_only), port 127.0.0.1 only. Passwords from Proton Pass via secrets.refs + ~/bin/dc.
+  # Skipped folders: //192.168.1.68/Pictures/.ppignore (_* #* .*), tested in the sandbox 11-24.
+  # Sandbox 11-24 (500 photos): 3m27s, CPU avg 320% / peak 392% (cap 400%), RAM peak ~1 GB, DB ~125 MB;
+  # 114 labels, 377 faces found. Storage ~0.6 MB per photo -> ~90 GB for the whole library.
+  # Nightly re-index 02:30 New York (PHOTOPRISM_INDEX_SCHEDULE). Rollback: README in D:\scratchpad\nuc\photoprism.
+  photoprism-db:
+    image: mariadb:11.8.8-noble@sha256:24e76fcec8c003a0362d0dd53f4806e7e79458d7fdeaf47437760e19496f5a9c
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 1g
+    cpus: 2
+    security_opt: ["no-new-privileges:true"]
+    command: --innodb-buffer-pool-size=256M --transaction-isolation=READ-COMMITTED --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --max-connections=512 --innodb-rollback-on-timeout=OFF --innodb-lock-wait-timeout=120
+    volumes:
+      - /mnt/vault/photoprism/db:/var/lib/mysql
+    environment:
+      - MARIADB_AUTO_UPGRADE=1
+      - MARIADB_INITDB_SKIP_TZINFO=1
+      - MARIADB_DATABASE=photoprism
+      - MARIADB_USER=photoprism
+      - MARIADB_PASSWORD=${PHOTOPRISM_DB_PASSWORD:-}
+      - MARIADB_ROOT_PASSWORD=${PHOTOPRISM_DB_ROOT_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  photoprism:
+    image: photoprism/photoprism:261029@sha256:9409cf8e5a6ebcbe3170d14537556cbc20997aaa307096d6eeedbfc5eeef6719
+    restart: unless-stopped
+    depends_on:
+      photoprism-db: {condition: service_healthy}
+    ports: ["127.0.0.1:2342:2342"]
+    cpus: 4
+    mem_limit: 6g
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      - TZ=America/New_York
+      - PHOTOPRISM_UID=1000
+      - PHOTOPRISM_GID=1000
+      - PHOTOPRISM_AUTH_MODE=password
+      - PHOTOPRISM_ADMIN_USER=jason
+      - PHOTOPRISM_ADMIN_PASSWORD=${PHOTOPRISM_ADMIN_PASSWORD:-}
+      - PHOTOPRISM_SITE_URL=https://photos.home.example.net/
+      - PHOTOPRISM_DISABLE_TLS=true
+      - PHOTOPRISM_READONLY=true
+      - PHOTOPRISM_DISABLE_WEBDAV=true
+      - PHOTOPRISM_WORKERS=2
+      - PHOTOPRISM_DISABLE_TENSORFLOW=false
+      - PHOTOPRISM_DISABLE_CLASSIFICATION=false
+      - PHOTOPRISM_DISABLE_FACES=false
+      - PHOTOPRISM_INDEX_SCHEDULE=30 2 * * *
+      - PHOTOPRISM_DATABASE_DRIVER=mysql
+      - PHOTOPRISM_DATABASE_SERVER=photoprism-db:3306
+      - PHOTOPRISM_DATABASE_NAME=photoprism
+      - PHOTOPRISM_DATABASE_USER=photoprism
+      - PHOTOPRISM_DATABASE_PASSWORD=${PHOTOPRISM_DB_PASSWORD:-}
+    volumes:
+      - nas_pictures:/photoprism/originals:ro
+      - /mnt/vault/photoprism/storage:/photoprism/storage
+    healthcheck:
+      # `photoprism status` dials 0.0.0.0:2342 and fails (seen 11-24); curl the status API instead.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:2342/api/v1/status"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    labels:
+      diun.enable: "false"

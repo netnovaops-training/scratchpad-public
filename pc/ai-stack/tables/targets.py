@@ -10,7 +10,7 @@ kind of editor you get:
     list      a file that is a growing table of records - places you can go,
               fixes you have written down. Edited as a grid.
 
-    document  a file that is one set of settings - Ms Dee's hours, the panels
+    document  a file that is one set of settings - Ms Pat's hours, the panels
               on the dashboard. A grid is the wrong tool: there are no rows.
               Edited as text, with the JSON checked before it is saved.
 """
@@ -18,7 +18,7 @@ kind of editor you get:
 TARGETS = {
     "booking": {
         "file": "booking.json",
-        "label": "Tea with Ms Dee",
+        "label": "Tea with Ms Pat",
         "shape": "document",
         "hint": "Location, service area, hours and rates. Read by the booking "
                 "site and by the phone line when it answers.",

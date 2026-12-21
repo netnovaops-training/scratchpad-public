@@ -79,7 +79,7 @@ OWNERS: dict[str, list] = {
          "backups of your record.")),
     ] + HOUSEHOLD,
     "user5@example.com": [
-        ("Tea with Miss Dee", "/data/mom",
+        ("Tea with Miss Pat", "/data/mom",
          "Your site's own files."),
     ] + HOUSEHOLD,
     "user6@example.com": HOUSEHOLD,

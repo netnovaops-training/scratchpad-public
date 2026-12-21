@@ -1,0 +1,75 @@
+/* From Uiverse.io by MijailVillegas - https://uiverse.io/MijailVillegas/empty-otter-85
+   MIT License, Copyright (c) MijailVillegas (Mijail Friedrich Alexander Villegas Murillo)
+
+   captain2.css - Captain card v2 (2026-12-09, Jason: unique monitor shapes, "not all parts being lit", "speed").
+   Loads AFTER captain-card.css and replaces its two expensive parts:
+   - the animated drop-shadow glow (repainted every frame, 16 fps on a slowed desktop with 24 cards) becomes two
+     pre-blurred colour blobs behind the card; only their opacity pulses (compositor, no repaint);
+   - the spinning 250% gradient edge becomes captain2.js's SVG outline: each edge segment lit, dim or dead, a few lit
+     ones flicker (opacity only).
+   The card shape comes from --cp2-clip (captain2.js builds it per card from the title), the cracks follow it. */
+
+.cp-card { clip-path: var(--cp2-clip, polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%)); }
+.cp-card::after { clip-path: var(--cp2-clip-in, inset(1%)); }
+.cp-card::before { content: none; animation: none; }
+
+.cp-card-glow { position: relative; isolation: isolate; filter: none; animation: none; }
+.cp-card-glow::before,
+.cp-card-glow::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6% 2%;   /* 12-09 first try (8% -10%, blur 26px, shifted 30%) made round blobs, not a card-shaped glow */
+  border-radius: 12%;
+  filter: blur(20px);
+  will-change: opacity;
+  animation: cp2-pulse 8s ease-in-out infinite alternate;
+}
+.cp-card-glow::before { background: var(--cp-g1); translate: 16% 10%; opacity: 0.75; }
+.cp-card-glow::after { background: var(--cp-g2); translate: -16% -10%; animation-delay: -4s; opacity: 0.6; }
+@keyframes cp2-pulse { from { opacity: 0.25; } to { opacity: 0.85; } }
+
+/* the outline (captain2.js): drawn over the card, never catches clicks */
+.cp2-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 95; }
+.cp2-frame .seg { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: square; }
+.cp2-frame .seg.dim { stroke-opacity: 0.28; }
+.cp2-frame .seg.dead { stroke: #2a2033; stroke-opacity: 0.9; }
+.cp2-frame .halo { position: absolute; }
+.cp2-halo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 94;
+  will-change: opacity; }
+.cp2-halo .seg { fill: none; stroke-width: 5; vector-effect: non-scaling-stroke; opacity: 0.55; }
+/* flicker: captain2.js dims one random .flick segment for ~90 ms every ~0.4 s (class off). 12-09 first try was a CSS
+   keyframe on every flick segment: SVG opacity animations repaint each frame (desktop main thread 34% -> 20% without) */
+.cp2-frame .flick.off, .cp2-halo .flick.off { opacity: 0.15; }
+.cp2-frame .bolt { fill: #1b1222; stroke: #7a6a8a; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.cp2-frame .vent { stroke: #5c4d6e; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.cp2-frame .ant { stroke: #8a7a9a; stroke-width: 1.2; vector-effect: non-scaling-stroke; fill: none; }
+.cp2-frame .ant-tip { fill: var(--cp-g2); }
+.cp2-frame .foot { fill: #160f1c; stroke: #3b2f47; stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+.cp-card-link.cp-asleep .cp-card-glow::before, .cp-card-link.cp-asleep .cp-card-glow::after { animation-play-state: paused; }
+
+/* cracks follow the card's own shape (v1 had the Uiverse polygon fixed) */
+.cp-cracked::after { clip-path: var(--cp2-clip, inset(0)); }
+.cp-cracked.cp-cracked-2::after { clip-path: var(--cp2-clip-m, inset(0)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-card-glow::before, .cp-card-glow::after { animation: none; }
+}
+
+/* damage layers (captain2.js): rust / moss creep in from the edge, bullet hit with cracks. Still images, clipped to
+   the card's own shape, under the lit outline, never catch clicks. */
+.cp2-dmg { position: absolute; inset: 0; z-index: 93; pointer-events: none; clip-path: var(--cp2-clip, inset(0)); }
+.cp2-dmg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cp2-dmg .cp2-rust, .cp2-dmg .cp2-moss { opacity: 0.92; }
+
+/* 12-09 tilt + vines (captain2.js). Crooked: the rotate property, so the 3D pointer tilt (transform on the glow
+   wrapper) stacks on top. Vines: an image a little bigger than the card, over the outline, never catch clicks. */
+/* crooked: turn the monitor and its layers, NOT the glow wrapper. 12-09 first try rotated the whole link: its two
+   pulsing blurred blobs were then redrawn at an angle and desktop fell 60 -> 41-47 fps (speedtest.py); the blobs
+   are a blur, so leaving them upright does not show. preserve-3d dropped too (perspective() needs no 3D context). */
+.cp-card, .cp2-frame, .cp2-halo, .cp2-dmg, .cp2-vines { rotate: var(--cp2-tilt, 0deg); transform-origin: center; }
+.cp-card-glow { transition: transform 0.35s ease-out; }
+.cp-card-link.cp2-tilting .cp-card-glow { transition: transform 0.08s linear; will-change: transform; }
+.cp2-vines { position: absolute; z-index: 96; pointer-events: none; max-width: none; }
+@media (prefers-reduced-motion: reduce) { .cp-card-glow { transition: none; } }

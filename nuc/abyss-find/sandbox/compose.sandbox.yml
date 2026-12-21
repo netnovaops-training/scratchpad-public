@@ -1,0 +1,92 @@
+# Abyss step 3 "Find" SANDBOX (2026-11-24). Project abyssfind-sb (never nuc-homelab). On the NUC:
+#   cd ~/sandbox/abyss-find && bash make_sb_volumes.sh && bash seed.sh
+#   docker compose -p abyssfind-sb -f compose.sandbox.yml --env-file sb.env up -d --build
+# sb.env (mode 600, made with openssl rand, never printed) holds a throwaway ABYSS_PROXY_SECRET.
+# Ports: only 127.0.0.1:8322 (sandbox Caddy, the way in) and 127.0.0.1:8321 (Abyss direct, for checks).
+# Stand-ins: ./pc-standin/* are bind mounts (they show in mountinfo, so the "!" remote check sees them as mounted);
+# pc-offline points at the sidecar's real PC mount point, which stays empty (no PC password here) = offline.
+# The Pi source is the REAL read-only rclone SFTP mount made by the abyss-mounts sidecar.
+name: abyssfind-sb
+services:
+  abyss:
+    build: ./abyss
+    image: abyssfind-sb-abyss
+    restart: unless-stopped
+    ports: ["127.0.0.1:8321:8300"]
+    tmpfs: ["/data:uid=1000,gid=1000,mode=700", "/alerts:uid=1000,gid=1000,mode=700"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.33.10,10.251.33.1,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_IP_LIMIT=2000
+      - ABYSS_LIBRARY=photos=/library/photos,videos=/library/videos,private=/library/private,unsorted=/library/unsorted
+      - ABYSS_FIND=nas-photos=/library/photos,nas-videos=/library/videos,nas-private=/library/private,nas-paperless=/find/nas/paperless,nas-downloads=/find/nas/downloads,nuc-unsorted=/library/unsorted,pc-documents=/find/sbpc/documents!,pc-downloads=/find/sbpc/downloads!,pc-videos=/find/sbpc/videos!,pc-desktop=/find/sbpc/desktop!,pc-offline=/find/remote/pc/documents!,pi-downloads=/find/remote/pi/downloads!,pi-sbtest=/find/remote/pi/sbtest!
+      - ABYSS_FIND_DB=/index/find.db
+    volumes:
+      # photos stand-in: Synology Photos layout (Library/YYYY/MM + MobileBackup); live = //NAS/home/Photos as jay, ro
+      - ./photos-standin:/library/photos:ro
+      - sb_videos_ro:/library/videos:ro
+      - sb_private_ro:/library/private:ro
+      - sb_paperless_ro:/find/nas/paperless:ro
+      - sb_downloads_ro:/find/nas/downloads:ro
+      - /home/user/intake-unsorted:/library/unsorted:ro
+      - ./pc-standin/documents:/find/sbpc/documents:ro
+      - ./pc-standin/downloads:/find/sbpc/downloads:ro
+      - ./pc-standin/videos:/find/sbpc/videos:ro
+      - ./pc-standin/desktop:/find/sbpc/desktop:ro
+      - type: bind
+        source: /mnt/vault/abyss-find-sb
+        target: /find/remote
+        read_only: true
+        bind: {propagation: rslave, create_host_path: true}
+      - index:/index
+    networks:
+      front: {ipv4_address: 10.251.33.20}
+  abyss-mounts:
+    build: ./mounts
+    image: abyssfind-sb-mounts
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    cap_add: [SYS_ADMIN, DAC_READ_SEARCH]
+    devices: ["/dev/fuse:/dev/fuse"]
+    security_opt: ["apparmor:unconfined", "no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 64
+    environment:
+      - HOME=/tmp
+      - RCLONE_CACHE_DIR=/tmp/rclone-cache
+      - MOUNT_EVERY=30
+      - PC_HOST=100.64.0.13
+      - PC_SHARES=documents=NucRead-Documents downloads=NucRead-Downloads videos=NucRead-Videos desktop=NucRead-Desktop
+      - PI_HOST=100.64.0.11
+      - PI_PORT=1143
+      - PI_USER=jason
+      - PI_DIRS=downloads=/mnt/downloads sbtest=/home/user/abyss-find-test
+    volumes:
+      - type: bind
+        source: /mnt/vault/abyss-find-sb
+        target: /mnt/remote
+        bind: {propagation: rshared, create_host_path: true}
+      - /home/user/.ssh/abyss-pi-reader:/run/keys/pi_reader:ro
+      - /home/user/.ssh/abyss-pi-known_hosts:/run/keys/pi_known_hosts:ro
+    networks: [front]
+  caddy:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8322:80"]
+    volumes: ["./Caddyfile.sandbox:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+    networks:
+      front: {ipv4_address: 10.251.33.10}
+volumes:
+  index:
+  sb_videos_ro: {external: true, name: abyssfind-sb-videos-ro}
+  sb_private_ro: {external: true, name: abyssfind-sb-private-ro}
+  sb_paperless_ro: {external: true, name: abyssfind-sb-paperless-ro}
+  sb_downloads_ro: {external: true, name: abyssfind-sb-downloads-ro}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.33.0/24}]}

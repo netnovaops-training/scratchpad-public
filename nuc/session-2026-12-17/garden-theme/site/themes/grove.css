@@ -1,0 +1,26 @@
+/* themes/grove.css - /home theme "Grove" (template v1, 2026-12-09, part 3/7).
+   Every theme file fills the same slots, nothing else:
+     palette   --bg --bg-2 --surface --surface-2 --line --ink --ink-2 --ink-3 --accent --flare --ring-a --ring-b --unknown
+               (dark block, then the same names in the light block; ink-3 on surface must stay >= 4.5:1)
+     --hero    the header background (any background layers; the last should be the bg-2 -> bg gradient)
+     --particle the colour of the header's moving bits (shooting stars here; part 5 themes may restyle .shoot)
+   Selectors use [data-theme="grove"] so the picker's preview dot (an element with the same attribute) gets the same
+   tokens. Motion, layout and cards live in home.css and are the same for every theme. Evening woods: warm lamp light, green. */
+[data-theme="grove"] {
+  color-scheme: dark;
+  --bg: #060b09; --bg-2: #0b130f; --surface: #101a15; --surface-2: #16231c; --line: #24382d;
+  --ink: #eef6ef; --ink-2: #b6c8bb; --ink-3: #93a899;
+  --accent: #f0b46b; --flare: #9fd6a3; --ring-a: #f0b46b; --ring-b: #6fbf86; --unknown: #93a899;
+  --hero: linear-gradient(180deg, var(--bg-2), var(--bg));
+  --particle: #f6e7a0;
+}
+@media (prefers-color-scheme: light-off) {
+  [data-theme="grove"] {
+    color-scheme: light;
+    --bg: #f1f5f0; --bg-2: #e6eee4; --surface: #ffffff; --surface-2: #f5f8f3; --line: #d3e0d2;
+    --ink: #13201a; --ink-2: #3f5446; --ink-3: #566b5d;
+    --accent: #95500c; --flare: #2f7240; --ring-a: #f0a34b; --ring-b: #6fbf86; --unknown: #566b5d;
+    --hero: linear-gradient(180deg, var(--bg-2), var(--bg));
+    --particle: #95500c;
+  }
+}

@@ -1,0 +1,72 @@
+# PhotoPrism sandbox (2026-11-24). Throwaway project "ppsandbox", NOT nuc-homelab.
+# Run on the NUC from ~/ppsandbox:
+#   ~/bin/pass run --env-file ~/nuc-homelab/secrets.refs -- docker compose --env-file ~/nuc-homelab/.env -p ppsandbox up -d
+# 500 photos are copied first by the "copier" one-shot (NAS Pictures read-only -> /mnt/vault/photoprism/sandbox-tmp/originals).
+# Tear down: docker compose -p ppsandbox down -v ; trash-put /mnt/vault/photoprism/sandbox-tmp
+name: ppsandbox
+services:
+  copier:
+    image: photoprism/photoprism:261029@sha256:9409cf8e5a6ebcbe3170d14537556cbc20997aaa307096d6eeedbfc5eeef6719
+    user: "1000:1000"
+    profiles: ["copy"]
+    entrypoint: ["bash", "-c"]
+    command:
+      - >
+        cd /nas && find 2016 2018 2019 2021 2022 2023 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \) -size +200k 2>/dev/null
+        | shuf -n 500 > /out/list.txt;
+        while IFS= read -r f; do mkdir -p "/out/originals/$$(dirname "$$f")"; cp -p "$$f" "/out/originals/$$f"; done < /out/list.txt;
+        find /out/originals -type f | wc -l
+    volumes:
+      - pp_nas_pictures:/nas:ro
+      - /mnt/vault/photoprism/sandbox-tmp:/out
+
+  photoprism-db:
+    image: mariadb:11.8.8-noble@sha256:24e76fcec8c003a0362d0dd53f4806e7e79458d7fdeaf47437760e19496f5a9c
+    user: "1000:1000"
+    mem_limit: 1g
+    command: --innodb-buffer-pool-size=256M --transaction-isolation=READ-COMMITTED --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --max-connections=512 --innodb-rollback-on-timeout=OFF --innodb-lock-wait-timeout=120
+    volumes:
+      - /mnt/vault/photoprism/sandbox-tmp/db:/var/lib/mysql
+    environment:
+      - MARIADB_AUTO_UPGRADE=1
+      - MARIADB_INITDB_SKIP_TZINFO=1
+      - MARIADB_DATABASE=photoprism
+      - MARIADB_USER=photoprism
+      - MARIADB_PASSWORD=${PHOTOPRISM_DB_PASSWORD:-}
+      - MARIADB_ROOT_PASSWORD=${PHOTOPRISM_DB_ROOT_PASSWORD:-}
+
+  photoprism:
+    image: photoprism/photoprism:261029@sha256:9409cf8e5a6ebcbe3170d14537556cbc20997aaa307096d6eeedbfc5eeef6719
+    depends_on: [photoprism-db]
+    ports: ["127.0.0.1:2399:2342"]
+    cpus: 4
+    mem_limit: 6g
+    environment:
+      - PHOTOPRISM_UID=1000
+      - PHOTOPRISM_GID=1000
+      - PHOTOPRISM_AUTH_MODE=password
+      - PHOTOPRISM_ADMIN_USER=jason
+      - PHOTOPRISM_ADMIN_PASSWORD=${PHOTOPRISM_ADMIN_PASSWORD:-}
+      - PHOTOPRISM_SITE_URL=http://127.0.0.1:2399/
+      - PHOTOPRISM_DISABLE_TLS=true
+      - PHOTOPRISM_READONLY=true
+      - PHOTOPRISM_WORKERS=2
+      - PHOTOPRISM_DISABLE_TENSORFLOW=false
+      - PHOTOPRISM_DISABLE_FACES=false
+      - PHOTOPRISM_DISABLE_CLASSIFICATION=false
+      - PHOTOPRISM_DATABASE_DRIVER=mysql
+      - PHOTOPRISM_DATABASE_SERVER=photoprism-db:3306
+      - PHOTOPRISM_DATABASE_NAME=photoprism
+      - PHOTOPRISM_DATABASE_USER=photoprism
+      - PHOTOPRISM_DATABASE_PASSWORD=${PHOTOPRISM_DB_PASSWORD:-}
+    volumes:
+      - /mnt/vault/photoprism/sandbox-tmp/originals:/photoprism/originals:ro
+      - /mnt/vault/photoprism/sandbox-tmp/storage:/photoprism/storage
+
+volumes:
+  pp_nas_pictures:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.68/Pictures"
+      o: "username=homelab,password=${NAS_HOMELAB_PASSWORD},vers=3.0,uid=1000,gid=1000,ro,file_mode=0444,dir_mode=0555,noserverino"

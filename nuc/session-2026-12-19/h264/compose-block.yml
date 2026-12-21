@@ -1,0 +1,28 @@
+  # 2026-12-19 h264-convert (Jason): non-H.264 videos in Jellyfin General + Private -> H.264/AAC mp4.
+  # Hourly pass, or at once when Novashare creates ~/h264-wake/wake after filing a video. Originals wait
+  # 7 days in ~/video-hold, then are deleted. No ports. Source ~/nuc-homelab/h264/ (convert.py docstring).
+  h264-convert:
+    build: ./h264
+    image: nuc-homelab-h264
+    container_name: h264-convert
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    network_mode: none
+    environment:
+      HOLD_DAYS: "7"
+      FFMPEG_THREADS: "4"
+    volumes:
+      - nas_videos:/media/general
+      - nas_private:/media/private
+      - /home/user/video-hold:/hold
+      - /home/user/h264-wake:/wake
+    healthcheck:
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(cat /hold/heartbeat 2>/dev/null || echo 0) )) -lt 14400"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 2h
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}

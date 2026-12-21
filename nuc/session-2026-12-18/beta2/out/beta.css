@@ -1,0 +1,15 @@
+/* beta.css - 12-19 approval page: dark, plain, readable */
+:root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #10161d; color: #e8edf2 }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px }
+.lede { color: #b8c4cf; margin: 0 0 16px }
+fieldset { border: 1px solid #2c3a47; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 20px }
+legend { padding: 0 6px; color: #b8c4cf }
+label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px }
+input[type=checkbox] { width: 20px; height: 20px }
+select, button { font: inherit; background: #1b2631; color: inherit; border: 1px solid #3a4b5b; border-radius: 8px; padding: 6px 12px; min-height: 40px }
+.tag { font-size: .85rem; color: #9fb3c4; border: 1px solid #3a4b5b; border-radius: 99px; padding: 0 8px }
+.frame { aspect-ratio: 1536 / 1088; background: #000; border-radius: 10px; overflow: hidden }
+.frame iframe { width: 100%; height: 100%; border: 0; display: block }
+#perf { font-variant-numeric: tabular-nums; color: #b8c4cf }
+:focus-visible { outline: 2px solid #8fc3ff; outline-offset: 2px }

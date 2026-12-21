@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# hold-reboot NAME CMD [ARGS...]  (2026-12-09, P2-OPS-nuc-reboot-hold-long-jobs)
+# Runs CMD while holding off the NUC's planned reboots (nuc-reboot-window, os_update.sh --reboot).
+# Makes /run/reboot-hold/NAME, touches it every 30 min while CMD runs (holds count for 24 h after the last
+# touch), and removes it when CMD ends, however it ends. Exit code = CMD's exit code.
+# Also: hold-reboot --list (show holds)   hold-reboot --clear NAME (drop one by hand).
+set -u
+D=/run/reboot-hold
+case "${1:-}" in
+  --list)  ls -la --time-style=+%F_%T "$D" 2>/dev/null | tail -n +2; exit 0 ;;
+  --clear) rm -f -- "$D/${2:?name}"; exit 0 ;;
+  ""|-h|--help) sed -n 2,6p "$0"; exit 2 ;;
+esac
+NAME=$(printf %s "$1" | tr -c '[:alnum:]_.-' _); shift
+[ $# -gt 0 ] || { echo "hold-reboot: no command given" >&2; exit 2; }
+[ -d "$D" ] && [ -w "$D" ] || { echo "hold-reboot: $D missing or not writable (run install.sh)" >&2; exit 2; }
+H="$D/$NAME"
+touch "$H"
+# Keep-alive loop: its output goes to /dev/null so it never holds the caller's terminal or ssh open, and
+# the trap kills its sleep too (tested 12-09: without that, an ssh session hung until the sleep ended).
+( while sleep 1800; do [ -e "$H" ] && touch "$H" || exit 0; done ) >/dev/null 2>&1 </dev/null &
+KEEP=$!
+trap 'pkill -P $KEEP 2>/dev/null; kill $KEEP 2>/dev/null; rm -f -- "$H"' EXIT
+"$@"
