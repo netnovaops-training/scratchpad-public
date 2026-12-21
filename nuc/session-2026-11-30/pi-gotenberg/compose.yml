@@ -1,0 +1,25 @@
+# Gotenberg on the Pi 5 (T1146, 2026-11-30): the one document-to-PDF service. Word/Excel/PowerPoint/ODF via
+# LibreOffice, HTML/Markdown via Chromium. Free, offline, no key. Same major version and flags as the NUC's.
+# Loopback only (no new open port): callers use ~/bin/topdf on the Pi, or ssh from the PC/NUC (topdf.ps1).
+# Memory capped: the Pi has 3.9 GB and runs 15 other containers.
+# OUTCOME: test results in T1146's Review line (TODO-ALL.md on the NUC).
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: gotenberg
+    restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+      - --api-timeout=180s
+      - --libreoffice-restart-after=10
+    ports:
+      - "127.0.0.1:3005:3000"
+    mem_limit: 1200m
+    cpus: 2
+    pids_limit: 512
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

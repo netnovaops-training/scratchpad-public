@@ -1,0 +1,60 @@
+/* preview.css - Living Scenes preview page (12-17 redesign, Jason: "use frontend-design on the page").
+   The scene is the hero: full width at the top with a quiet caption (scene name + live sky line) over a scrim;
+   controls sit below in pond colours (deep water, moss, ivy cream) instead of generic black. One serif (the
+   scene name) for character, system sans for everything else. Engine layers live in living/living.css.
+   Outcome: checked by screenshots at 1000 px and 390 px (motion_check / page shots). */
+:root { --water: #0f1d1b; --deep: #172a27; --edge: #2c443f; --moss: #4f7a4a; --reed: #a7b38c; --ivy: #f3eedf;
+  color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; background: var(--water); color: var(--ivy) }
+body { margin: 0 }
+a { color: var(--ivy) }
+
+.hero { position: relative; margin: 0 }
+.hero figcaption { position: absolute; inset: auto 0 0 0; padding: 3rem 1.25rem .9rem; pointer-events: none;
+  background: linear-gradient(to top, #0f1d1bd9, #0f1d1b00) }
+.hero h1 { margin: 0; font: 400 clamp(1.5rem, 3.2vw, 2.4rem)/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: .01em; text-wrap: balance }
+.hero p { margin: .25rem 0 0; max-width: 72ch; font-size: .85rem; color: var(--reed); font-variant-numeric: tabular-nums }
+.hero #now:empty { display: none }
+.hero #now { color: var(--ivy) }
+@media (max-width: 560px) {
+  .hero figcaption { position: static; padding: .8rem 1rem 0; background: none }
+}
+
+.controls { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; align-items: center; padding: 1rem 1.25rem;
+  background: var(--deep); border-block: 1px solid var(--edge) }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: .3rem; align-items: center; flex-wrap: wrap }
+legend { float: left; margin-right: .35rem; color: var(--reed); font-size: .85rem }
+fieldset button, fieldset a.scn { font: inherit; font-size: .85rem; padding: .3rem .7rem; border-radius: 1rem; min-height: 2.25rem;
+  border: 1px solid var(--edge); background: var(--water); color: var(--ivy); cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; transition-property: background-color, border-color, scale; transition-duration: 150ms;
+  transition-timing-function: ease-out; -webkit-tap-highlight-color: transparent }
+fieldset button[aria-pressed="true"], fieldset a.scn[aria-current="page"] { background: var(--moss); border-color: #7fae76 }
+fieldset button[data-sky][aria-pressed="true"] { background: #2b5878; border-color: #6ea7cf }
+@media (hover: hover) { fieldset button:hover, fieldset a.scn:hover { border-color: var(--reed) } }
+@media (prefers-reduced-motion: no-preference) { fieldset button:not(:disabled):active, fieldset a.scn:active { scale: .96 } }
+:focus-visible { outline: 2px solid var(--ivy); outline-offset: 2px }
+.controls .back { margin-left: auto; font-size: .85rem; color: var(--reed) }
+.note { padding: .6rem 1.25rem 0; margin: 0; color: var(--reed); font-size: .85rem }
+
+/* progress panel: done (plays), making now, queued placeholders */
+.progress { padding: 0 1.25rem 1.5rem } .progress h2 { font: 400 1.2rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 1rem 0 .6rem }
+#plist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)) }
+.pc { background: var(--deep); border: 1px solid var(--edge); border-radius: .6rem; overflow: hidden }
+.pc .pm { aspect-ratio: 1; display: grid; place-items: center; font-size: 2rem; background: var(--water); color: #667 }
+.pc video { width: 100%; height: 100%; object-fit: cover; display: block }
+.pc p { margin: 0; padding: .4rem .6rem; font-size: .85rem } .pc b { font-size: .8rem }
+.pc.done b { color: #8fd0a6 } .pc.making b { color: #ffd166 } .pc.queued b, .pc.retry b { color: var(--reed) }
+.pc.making .pm { animation: pulse 1.6s ease-in-out infinite }
+@keyframes pulse { 50% { background: #1d3330 } }
+.pmap { position: relative; margin: 0 0 .4rem; border-radius: .6rem; overflow: hidden; background: var(--water) }
+.pmap img { display: block; width: 100%; height: auto }
+.pmap .pb { position: absolute; z-index: 2; border: 2px dashed var(--reed); background: #a7b38c22; border-radius: .3rem; padding: 0; color: #fff; cursor: pointer; min-width: 1.6rem; min-height: 1.4rem }
+.pmap .pb span { position: absolute; left: 0; top: 0; font: 700 .72rem/1 system-ui; background: #000b; padding: .15rem .3rem; border-radius: 0 0 .3rem 0; white-space: nowrap }
+.pmap .pb.done { border: 2px solid #8fd0a6; background: #8fd0a622 } .pmap .pb.making { border: 2px solid #ffd166; background: #ffd16633; animation: pulse 1.6s ease-in-out infinite }
+.pmap .pb:disabled { cursor: default }
+.pmap video.inplace { position: absolute; object-fit: cover; pointer-events: none; box-shadow: 0 0 0 2px #8fd0a6 }
+.pnow { margin: 0 0 .8rem; font-size: .85rem; color: var(--reed) }
+.pc .tag { font: 700 .75rem system-ui; color: var(--ivy) } .pc .bar { height: .4rem; background: var(--edge); border-radius: .2rem; margin: .3rem 0 .15rem; overflow: hidden }
+.pc .bar i { display: block; height: 100%; background: #ffd166 }
+.pc .play { margin-top: .35rem; background: var(--moss); color: #fff; border: 0; border-radius: .4rem; padding: .35rem .6rem; font-size: .85rem; cursor: pointer; min-height: 2.25rem }
+@media (prefers-reduced-motion: reduce) { .pc.making .pm, .pmap .pb.making { animation: none } }

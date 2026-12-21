@@ -170,10 +170,10 @@ fn sections() -> Vec<Section> {
             icon: ICON_HELP,
         },
         Section {
-            name: "Ms Dee",
+            name: "Ms Pat",
             sub: "Tea & company",
             desc: "Book a visit, a ride, or a hand with the day.".into(),
-            href: "/dee/",
+            href: "/pat/",
             accent: "#e8a35a",
             icon: ICON_TEA,
         },
@@ -475,7 +475,7 @@ fn android_apps() -> Vec<AndroidApp> {
         },
         AndroidApp {
             name: "Casey Awards",
-            package: "Jason.Casey.Dee",
+            package: "Jason.Casey.Pat",
             version: "—",
             size: "—",
             built: "Started July 2026",

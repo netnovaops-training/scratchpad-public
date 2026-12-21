@@ -1,0 +1,6 @@
+
+/* 12-18 tiles fix: home.css (loaded later) sets .prefs-body justify-items:start, which left the Theme row and the
+   place select narrower than the picture row; the place fieldset also shares the .gstyle class, so it is not a grid. */
+.prefs-body > fieldset { justify-self: stretch; min-width: 0; }
+.prefs-body .gstyle.gplace { display: block; }
+.prefs-body .themes, .prefs-body .gstyle:not(.gplace) { grid-template-columns: repeat(2, minmax(0, 12rem)); }

@@ -52,7 +52,7 @@ TOOLS = {
                "only you can see.")),
     "mom": ("Mama's guides", "/mama/kb",
             "The published guides, as she sees them."),
-    "booking": ("The booking site", "/dee/",
+    "booking": ("The booking site", "/pat/",
                 "What clients actually see and book through."),
     "legacy": ("The photo albums", "/legacy/",
                "What is published, as visitors see it."),

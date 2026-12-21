@@ -1,0 +1,48 @@
+# Abyss albums SANDBOX (2026-11-24). Project abyssalbum-sb (never nuc-homelab). Made and torn down by sb.sh.
+# sb.env (mode 600, openssl rand, never printed): ABYSS_PROXY_SECRET, SB_DROP_KEY.
+# Ports (loopback only, reached from the PC with ssh -L): 18331 = Abyss through Caddy, 18332 = Novashare through
+# Caddy. The two origins the browser sees are http://127.0.0.1:18331 and http://127.0.0.1:18332 (one per port, like
+# abyss.* and drop.* live), so the keyring really runs cross-origin.
+name: abyssalbum-sb
+services:
+  abyss:
+    build: ./abyss
+    image: abyssalbum-sb-abyss
+    tmpfs: ["/data:uid=1000,gid=1000,mode=700", "/alerts:uid=1000,gid=1000,mode=700"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.34.10,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_IP_LIMIT=5000
+      - ABYSS_HANDOFF_ORIGIN=http://127.0.0.1:18332
+      - ABYSS_PUBLIC_URL=http://127.0.0.1:18331
+    networks:
+      front: {ipv4_address: 10.251.34.20}
+  intake:
+    image: abyssalbum-sb-intake
+    environment:
+      - INTAKE_KEY=${SB_DROP_KEY}
+      - INTAKE_TOKEN=sbx-token
+      - INTAKE_ALLOWED_PEERS=10.251.34.10,127.0.0.1
+      - INTAKE_ABYSS_ORIGIN=http://127.0.0.1:18331
+      - LLM_BASE=http://10.255.255.1
+      - AUTH_LEVELS_URL=http://10.255.255.1/auth/levels
+      - GOTENBERG_URL=http://10.255.255.1:3000
+      - TMPDIR=/srv/unsorted/.tmp
+    volumes:
+      - ./run/drop.toml:/config/drop.toml:ro
+      - ./run/unsorted:/srv/unsorted
+    networks:
+      front: {ipv4_address: 10.251.34.30}
+  caddy:
+    image: caddy:2.11.4-alpine
+    ports: ["127.0.0.1:18331:80", "127.0.0.1:18332:81"]
+    volumes: ["./Caddyfile.sandbox:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - SB_DROP_KEY=${SB_DROP_KEY}
+    networks:
+      front: {ipv4_address: 10.251.34.10}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.34.0/24}]}

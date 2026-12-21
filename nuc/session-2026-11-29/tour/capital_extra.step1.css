@@ -1,0 +1,56 @@
+
+/* ---------- 2026-11-29 race-day redesign ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sign.racing { padding: 22px 0 0; }
+.sign.racing small { color: var(--hot); }
+.sign.racing h1 { color: var(--fg); text-shadow: 0 3px 0 var(--burnt); padding: 0 18px; }
+.sign.racing p { padding: 0 18px; color: var(--dim); }
+.race { margin: 14px 0 0; position: relative; }
+.pause { position: absolute; right: 10px; bottom: 10px; font: 15px var(--font-sign); min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 2px solid var(--fg); background: #2B1A0Ecc; color: var(--fg); cursor: pointer; }
+.ev :focus-visible, .wx :focus-visible { outline-color: var(--card-link); }
+.race canvas { display: block; width: 100%; height: auto; aspect-ratio: 760 / 300; background: #E08A2C; }
+
+/* dust cards: dark ink on the dust color */
+.ev, .wx div { background: var(--card); color: var(--card-fg); }
+.ev .meta, .ev .src, .wx .s { color: var(--card-dim); }
+.ev a, .win a { color: var(--card-link); }
+.win a { color: var(--link); }
+.wx b { color: var(--card-link); }
+.wx .t { color: var(--burnt); }
+.ev .flag { color: var(--burnt); border-color: var(--burnt); }
+.ev .flag.pick { color: var(--on-light); }
+.ev b { color: var(--card-fg); }
+.pill, .sub, #q, .q, .tools select, .sheet, .sq { background: var(--ctl); }
+.group { color: var(--hot); }
+.machine { border-color: var(--hot); background-image: radial-gradient(circle at 8px 8px, #F2A20C22 0 2px, transparent 3px); background-size: 16px 16px; }
+.window { box-shadow: inset 0 0 0 2px #000, inset 0 10px 12px -8px #000c, inset 0 -10px 12px -8px #000c; }
+.cell { text-shadow: 0 0 8px #F2A20C88; }
+
+/* main tabs: a row of numbered saddle-cloth tabs; the selected one sits on the dust */
+.mtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 0; border-bottom: 3px solid var(--hot); }
+.mtab { font: 16px var(--font-sign); min-height: 48px; padding: 8px 14px; border: 2px solid var(--edge); border-bottom: 0;
+  border-radius: 10px 10px 0 0; background: var(--ctl); color: var(--dim); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.mtab .no { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 4px;
+  font: 15px var(--font-sign); background: var(--fg); color: var(--on-light); }
+.mtab[aria-selected="true"] { background: var(--hot); border-color: var(--hot); color: var(--on-light); }
+.mtab[aria-selected="true"] .no { background: var(--on-light); color: var(--hot); }
+.panel { padding-top: 4px; }
+.panel:focus-visible { outline-offset: 6px; }
+.panel > h2:first-child { margin-top: 26px; }
+@media (max-width: 420px) { .mtabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 0; } .mtab { border-radius: 10px; border-bottom: 2px solid var(--edge); justify-content: center; } }
+
+/* support */
+.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.help .ev { margin: 0; border-left: 6px solid var(--stub); }
+.help .call { display: block; font: 18px/1.25 var(--font-sign); color: var(--burnt); margin: 4px 0; }
+h3.sh { font: 21px/1.2 var(--font-sign); color: var(--hot); margin: 34px 0 8px; }
+.sq { width: 100%; font: inherit; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--edge); color: var(--fg); }
+.meet { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
+.meet .t { font: 18px var(--font-sign); color: var(--burnt); font-variant-numeric: tabular-nums; }
+.save { font: inherit; font-size: 15px; min-height: 44px; min-width: 44px; padding: 4px 10px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--card-link); background: none; color: var(--card-link); font-weight: 700; }
+.save[aria-pressed="true"] { background: var(--card-link); color: var(--card); }
+.kind { display: inline-block; font: 13px/1.6 var(--font-sign); padding: 0 8px; border-radius: 4px; margin-right: 6px; background: var(--on-light); color: var(--hot); }
+.tag { display: inline-block; font-size: 14px; padding: 0 8px; border-radius: 999px; margin: 4px 4px 0 0; border: 1px solid var(--card-dim); color: var(--card-dim); }
+.srcnote { color: var(--dim); font-size: 15px; margin-top: 10px; }

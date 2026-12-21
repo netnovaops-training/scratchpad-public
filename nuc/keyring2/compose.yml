@@ -1,0 +1,28 @@
+# Owner PIN SANDBOX (2026-11-24; folder keyring2). Project keyring2-sb. Loopback port 18341 = Abyss through Caddy.
+# sb.env: openssl rand, never printed.
+name: keyring2-sb
+services:
+  abyss:
+    build: ./abyss
+    image: keyring2-sb-abyss
+    tmpfs: ["/data:uid=1000,gid=1000,mode=700", "/alerts:uid=1000,gid=1000,mode=700"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.36.10,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_IP_LIMIT=5000
+      - ABYSS_HANDOFF_ORIGIN=http://127.0.0.1:18342
+      - ABYSS_PUBLIC_URL=http://127.0.0.1:18341
+    networks:
+      front: {ipv4_address: 10.251.36.20}
+  caddy:
+    image: caddy:2.11.4-alpine
+    ports: ["127.0.0.1:18341:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+    networks:
+      front: {ipv4_address: 10.251.36.10}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.36.0/24}]}

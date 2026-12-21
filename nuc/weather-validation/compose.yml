@@ -1,0 +1,116 @@
+# weather-validation: the comparison/validation side. NOT part of Robin's site, compose or release.
+# Two separate MariaDB databases in two separate containers (weather_reference, forecast_log) plus three
+# small Python services built from the same image. No ports are published anywhere.
+#
+# NO restart policy is set in this file on purpose; see DEPLOY-NUC.md for the override that adds one when
+# Jason says go. Start by hand:  ./wv.sh up      Stop:  ./wv.sh down
+#
+# Files it needs (made by `./wv.sh init-secrets`, never printed, never in git):
+#   ${SECRETS_DIR:-./secrets}/ref_root.txt ref_pw.txt fc_root.txt fc_pw.txt         database passwords (one line each)
+#   ${SECRETS_DIR:-./secrets}/ref_client.env fc_client.env nightly_client.env       KEY=VALUE logins, mounted read-only
+
+name: weather-validation
+
+x-service: &service
+  image: weather-validation:latest
+  build: .
+  read_only: true
+  tmpfs:
+    - /tmp:size=8m                       # only the last-run status file for the healthcheck
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  pids_limit: 64
+  networks: [db, internet]
+  logging:
+    driver: json-file
+    options: {max-size: "1m", max-file: "3"}
+
+x-db: &db
+  image: mariadb:11
+  networks: [db]                         # internal network: the databases cannot reach the internet and nothing reaches them
+  mem_limit: 384m
+  command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-buffer-pool-size=64M"]
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+    start_period: 20s
+
+services:
+  reference-db:
+    <<: *db
+    container_name: wv-reference-db
+    environment:
+      MARIADB_DATABASE: weather_reference
+      MARIADB_USER: wv_ref
+      MARIADB_PASSWORD_FILE: /run/secrets/ref_pw
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/ref_root
+    secrets: [ref_pw, ref_root]
+    volumes: [ref_data:/var/lib/mysql]
+
+  forecast-db:
+    <<: *db
+    container_name: wv-forecast-db
+    environment:
+      MARIADB_DATABASE: forecast_log
+      MARIADB_USER: wv_fc
+      MARIADB_PASSWORD_FILE: /run/secrets/fc_pw
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/fc_root
+    secrets: [fc_pw, fc_root]
+    volumes: [fc_data:/var/lib/mysql]
+
+  reference-loader:                      # bounded history first (catches up in a few runs), then every 6 hours
+    <<: *service
+    container_name: wv-reference-loader
+    command: ["reference", "loop"]
+    environment:
+      WEATHER_SECRETS_FILE: /run/secrets/weather.env
+      REF_DAILY_DAYS: ${REF_DAILY_DAYS:-}      # empty = use config.toml (5 years daily, 2 years hourly)
+      REF_HOURLY_DAYS: ${REF_HOURLY_DAYS:-}
+    volumes:
+      - ${SECRETS_DIR:-./secrets}/ref_client.env:/run/secrets/weather.env:ro
+    depends_on:
+      reference-db: {condition: service_healthy}
+
+  forecast-logger:                       # NWS + Open-Meteo forecasts every 6 hours
+    <<: *service
+    container_name: wv-forecast-logger
+    command: ["forecast", "loop"]
+    environment:
+      WEATHER_SECRETS_FILE: /run/secrets/weather.env
+    volumes:
+      - ${SECRETS_DIR:-./secrets}/fc_client.env:/run/secrets/weather.env:ro
+    depends_on:
+      forecast-db: {condition: service_healthy}
+
+  nightly:                               # score_forecasts + export_parquet once a day (03:00 EDT), and once at start
+    <<: *service
+    container_name: wv-nightly
+    command: ["nightly"]
+    environment:
+      WEATHER_SECRETS_FILE: /run/secrets/weather.env
+      EXPORT_ROOT: /export
+    volumes:
+      - ${SECRETS_DIR:-./secrets}/nightly_client.env:/run/secrets/weather.env:ro
+      - ${EXPORT_DIR:-./export}:/export  # the only writable mount: Parquet, CSV and scoreboard.json
+    depends_on:
+      reference-db: {condition: service_healthy}
+      forecast-db: {condition: service_healthy}
+
+networks:
+  db:
+    internal: true
+  internet: {}
+
+volumes:
+  ref_data:
+  fc_data:
+
+secrets:
+  ref_pw: {file: "${SECRETS_DIR:-./secrets}/ref_pw.txt"}
+  ref_root: {file: "${SECRETS_DIR:-./secrets}/ref_root.txt"}
+  fc_pw: {file: "${SECRETS_DIR:-./secrets}/fc_pw.txt"}
+  fc_root: {file: "${SECRETS_DIR:-./secrets}/fc_root.txt"}

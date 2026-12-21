@@ -1,7 +1,7 @@
 //! The admin — upload JSON data files without rebuilding anything.
 //!
 //! WHAT IT IS FOR
-//! Ms Dee's location data, and whatever `/mama` and `/casey` need, live in JSON
+//! Ms Pat's location data, and whatever `/mama` and `/casey` need, live in JSON
 //! files that those apps read. This lets you replace one of those files from a
 //! browser: you build the JSON however you like (an API, a script, by hand),
 //! upload it here, and the site is using it seconds later. No rebuild, no
@@ -11,7 +11,7 @@
 //! This is the only thing in the stack that can WRITE site data. Keeping it
 //! separate means the public landing page — the thing scanners actually hit —
 //! has no write capability at all, not even a disabled one. If landing is ever
-//! compromised, it still cannot change what Ms Dee's site says.
+//! compromised, it still cannot change what Ms Pat's site says.
 //!
 //! HOW IT IS PROTECTED, AND WHAT THAT IS AND IS NOT WORTH
 //!   * A password, stored as an argon2 hash. The .env holds the hash, never
@@ -140,7 +140,7 @@ const TARGETS: &[Target] = &[
     Target {
         key: "booking",
         file: "booking.json",
-        label: "Tea with Ms Dee",
+        label: "Tea with Ms Pat",
         sub: "Booking",
         hint: "Location, service area, hours and rates. Read by the booking site and by the phone line when it answers.",
         accent: "#e8a35a",

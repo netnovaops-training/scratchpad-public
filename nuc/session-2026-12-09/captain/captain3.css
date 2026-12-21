@@ -1,0 +1,109 @@
+/* From Uiverse.io by MijailVillegas - https://uiverse.io/MijailVillegas/empty-otter-85
+   MIT License, Copyright (c) MijailVillegas (Mijail Friedrich Alexander Villegas Murillo)
+
+   captain3.css - Captain card v3 (2026-12-09). Loads after captain-card.css (replaces captain2.css).
+   Card = the Uiverse card (shape from --cp2-clip) + ONE still picture (.cp3-still: halo, edge, parts, damage, vines)
+   + a small live SVG for the flickering pieces (.cp3-flick) + two pre-blurred glow blobs pulsing opacity only.
+   html tuning: each shelf row (.cp-row) gets content-visibility: auto, so rows far off screen are not drawn at all;
+   the row keeps padding so the glow is not cut at its edge (rows, not cards: on a card it would clip the glow). */
+
+.cp-card { clip-path: var(--cp2-clip, polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%)); }
+.cp-card::after { clip-path: var(--cp2-clip-in, inset(1%)); }
+.cp-card::before { content: none; animation: none; }
+
+.cp-card-glow { position: relative; isolation: isolate; filter: none; animation: none; transition: transform 0.35s ease-out; }
+.cp-card-glow::before,
+.cp-card-glow::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6% 2%;
+  border-radius: 12%;
+  filter: blur(20px);
+  will-change: opacity;
+  animation: cp2-pulse 8s ease-in-out var(--cp3-sync, 0s) infinite alternate;
+}
+.cp-card-glow::before { background: var(--cp-g1); translate: 16% 10%; opacity: 0.75; }
+.cp-card-glow::after { background: var(--cp-g2); translate: -16% -10%; animation-delay: calc(var(--cp3-sync, 0s) - 4s); opacity: 0.6; }
+/* 12-09 Jason: "only one on the screen at a time play animation and rest pause": with captain3.js running
+   (html.cp3-js), every card but the active one holds its glow and infected band still. --cp3-sync = clock phase. */
+.cp3-js .cp-card-link:not(.cp3-active) .cp-card-glow::before,
+.cp3-js .cp-card-link:not(.cp3-active) .cp-card-glow::after,
+.cp3-js .cp-card-link:not(.cp3-active) .cp-card-body::before { animation-play-state: paused; }
+@keyframes cp2-pulse { from { opacity: 0.25; } to { opacity: 0.85; } }
+.cp-card-link.cp2-tilting .cp-card-glow { transition: transform 0.08s linear; will-change: transform; }
+
+/* the still picture: card box plus PAD (14 of 100 units) on every side, see captain-gen.js */
+.cp3-still { position: absolute; z-index: 94; pointer-events: none; max-width: none;
+  left: -14%; top: -7.865%; width: 128%; height: 115.73%; }
+.cp3-flick { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 95; }
+.cp3-flick path.off { opacity: 0.15; }
+
+/* crooked: the monitor and its layers turn, the glow wrapper does not (v2 finding: 60 -> 41-47 fps otherwise) */
+.cp-card, .cp3-still, .cp3-flick { rotate: var(--cp2-tilt, 0deg); transform-origin: center; }
+.cp3-still { transform-origin: 50% 50%; }
+
+.cp-card-link.cp-asleep .cp-card-glow::before, .cp-card-link.cp-asleep .cp-card-glow::after { animation-play-state: paused; }
+.cp-cracked::after { clip-path: var(--cp2-clip, inset(0)); }
+.cp-cracked.cp-cracked-2::after { clip-path: var(--cp2-clip-m, inset(0)); }
+
+.cp-row { content-visibility: auto; contain-intrinsic-size: auto 30em; padding: 3em 2em; display: flex; flex-wrap: wrap; gap: 5em 4em; justify-content: center; }
+
+/* 12-09 pixel default (Jason: "Let's make pixel default then"): square pixels when the small picture is scaled up.
+   The CSS glass cracks (captain-card.css, vector) are drawn into the pixel picture instead, so hide them here. */
+.cp3-pixel .cp3-still { image-rendering: pixelated; }
+.cp3-pixel.cp-cracked::after { content: none; }
+
+/* 12-09 Jason: "What about starting and rolls of lines across the screen".
+   Rolling lines: .cp3-roll (one span per card, inside .cp-card so the card's clip-path trims it): fixed scan lines
+   (::before) + a faint bright bar rolling top to bottom (::after, transform only = on the compositor, no repaint).
+   The bar runs once when captain3.js puts cp3-rolling on the card (one random card at a time: a bar on all 24 cards
+   all the time doubled phone idle CPU). Speed per card: --cp3-roll-t. Pixel cards: the bar moves in steps. */
+.cp3-roll { position: absolute; inset: 0; z-index: 93; pointer-events: none; overflow: hidden; }
+.cp3-roll::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px); }
+.cp3-roll::after { content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%;
+  background: linear-gradient(to bottom, transparent, hsl(195 100% 85% / 0.07) 40%, hsl(195 100% 92% / 0.16) 50%, hsl(195 100% 85% / 0.05) 56%, transparent);
+  visibility: hidden; }
+.cp3-rolling .cp3-roll::after { visibility: visible; animation: cp3-roll var(--cp3-roll-t, 1.8s) linear 1 both; }
+.cp3-pixel.cp3-rolling .cp3-roll::after { animation-timing-function: steps(24); }
+/* backlight (Jason: "a bar of light that's behind it"): a light bar BEHIND the monitor, rolling with the screen bar,
+   wider than the card so it spills past the edges; hard bands, no blur, so it reads as pixels. */
+.cp3-back { position: absolute; z-index: -1; left: -14%; right: -14%; top: -16%; height: 16%; pointer-events: none;
+  visibility: hidden;
+  background: linear-gradient(to bottom, transparent 0 15%, hsl(190 100% 65% / 0.3) 15% 35%, hsl(190 100% 75% / 0.65) 35% 65%,
+    hsl(190 100% 65% / 0.3) 65% 85%, transparent 85%); }
+.cp3-rolling .cp3-back { visibility: visible; animation: cp3-back var(--cp3-roll-t, 1.8s) linear 1 both; }
+.cp3-pixel.cp3-rolling .cp3-back { animation-timing-function: steps(24); }
+@keyframes cp3-back { from { transform: translateY(0); opacity: 0; } 8%, 92% { opacity: 1; } to { transform: translateY(825%); opacity: 0; } }
+/* 825% of 16% = past the bottom; fades in/out at the ends so a finished bar never sits visible above or below the card */
+@keyframes cp3-roll { from { transform: translateY(0); } to { transform: translateY(440%); } }   /* 440% of 30% = past the bottom */
+
+/* Power-on (captain3.js boot(): cp3-off until first on screen, then cp3-boot once): the monitor opens from a bright
+   horizontal line, overshoots a little, settles. scale + opacity only (the tilt uses transform, so no clash). */
+.cp3-off .cp-card-glow { opacity: 0; }
+.cp3-boot .cp-card-glow { animation: cp3-boot 0.75s cubic-bezier(.2, .7, .3, 1) var(--cp3-boot-d, 0s) both; }
+@keyframes cp3-boot {
+  0%   { scale: 0.85 0.006; opacity: 0; }
+  14%  { scale: 1.02 0.014; opacity: 1; }
+  50%  { scale: 1 1.05; }
+  70%  { scale: 1 0.98; }
+  100% { scale: 1 1; opacity: 1; }
+}
+.cp3-boot .cp-card { animation: cp3-flash 0.75s linear var(--cp3-boot-d, 0s) both; }
+@keyframes cp3-flash { 0%, 20% { opacity: 1; } 30% { opacity: 0.55; } 40%, 100% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-card-glow::before, .cp-card-glow::after { animation: none; }
+  .cp-card-glow { transition: none; }
+  .cp3-roll::after, .cp3-back { animation: none; display: none; }
+  .cp3-off .cp-card-glow { opacity: 1; }
+  .cp3-boot .cp-card-glow, .cp3-boot .cp-card { animation: none; }
+}
+
+/* 12-09 go-live: home.js "Motion off" button (html.still) = the same as reduced motion */
+html.still .cp-card-glow::before, html.still .cp-card-glow::after { animation: none; }
+html.still .cp-card-glow { transition: none; }
+html.still .cp3-roll::after, html.still .cp3-back { animation: none; display: none; }
+html.still .cp3-off .cp-card-glow { opacity: 1; }
+html.still .cp3-boot .cp-card-glow, html.still .cp3-boot .cp-card { animation: none; }

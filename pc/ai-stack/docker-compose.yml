@@ -380,14 +380,14 @@ services:
       - ENABLE_COMMUNITY_SHARING=false
 
   # ---------------------------------------------------------------------------
-  # 5. Voice - Kokoro by default; LuxTTS for Dee's cloned voice. See VOICE_ENGINE.
+  # 5. Voice - Kokoro by default; LuxTTS for Pat's cloned voice. See VOICE_ENGINE.
   #
   #    Serves three consumers from ONE copy of the weights:
   #      POST /synthesize-array  the phone line
   #      POST /v1/audio/speech   OpenAI-compatible, for Open WebUI and Hermes
   #      POST /preview           a playable WAV, so you can audition a voice
   #
-  #    Drop a clean 10-30s clip at voices/dee.wav and that becomes the voice.
+  #    Drop a clean 10-30s clip at voices/pat.wav and that becomes the voice.
   #    FIRST START IS SLOW - it downloads model weights. Watch the Logs tab.
   # ---------------------------------------------------------------------------
   voice:
@@ -412,7 +412,7 @@ services:
       - VOICE_IDLE_MINUTES=${VOICE_IDLE:-240}
       - VOICE_ENGINE=${VOICE_ENGINE:-luxtts}
       - VOICE_DEVICE=${VOICE_DEVICE:-cuda}
-      - VOICE_DEFAULT=${VOICE_DEFAULT:-dee}
+      - VOICE_DEFAULT=${VOICE_DEFAULT:-pat}
       - VOICES_DIR=/voices
       - VOICE_SPEEDS=${VOICE_SPEEDS:-}
       - VOICE_TUNE=${VOICE_TUNE:-}
@@ -901,7 +901,7 @@ services:
       - AUTO_JOB=${AUTO_JOB:-true}
       - TRANSCRIPT_DIR=/transcripts
       - HERMES_SPEAK=${HERMES_SPEAK:-false}
-      - TTS_DEFAULT_VOICE=${HERMES_VOICE:-${VOICE_DEFAULT:-dee}}
+      - TTS_DEFAULT_VOICE=${HERMES_VOICE:-${VOICE_DEFAULT:-pat}}
       - GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY:-}
       # --- plant lookup tools (2026-10-28): keys pulled from Proton Pass -----
       # No key in .env -- pass-cli reads the vault at runtime.
@@ -1040,7 +1040,7 @@ services:
       - AUTO_JOB=${AUTO_JOB:-true}
       - TRANSCRIPT_DIR=/transcripts
       - HERMES_SPEAK=${HERMES_SPEAK:-false}
-      - TTS_DEFAULT_VOICE=${HERMES_VOICE:-${VOICE_DEFAULT:-dee}}
+      - TTS_DEFAULT_VOICE=${HERMES_VOICE:-${VOICE_DEFAULT:-pat}}
       - GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY:-}
       # --- plant lookup tools (2026-10-28): keys pulled from Proton Pass -----
       - PROTON_PASS_KEY_PROVIDER=fs
@@ -1115,7 +1115,7 @@ services:
       - TTS_BASE_URL=http://voice:8091/v1
       # /history fetches a PNG from here. See the note in the hermes block.
       - METRICS_URL=http://metrics:8000
-      - TTS_DEFAULT_VOICE=${TELEGRAM_VOICE:-${VOICE_DEFAULT:-dee}}
+      - TTS_DEFAULT_VOICE=${TELEGRAM_VOICE:-${VOICE_DEFAULT:-pat}}
       - DEFAULT_JOB=${TELEGRAM_DEFAULT_JOB:-chat}
       # Pick the model per message automatically. On by default -- choosing
       # a route by hand was busywork. Set AUTO_JOB=false to go manual.

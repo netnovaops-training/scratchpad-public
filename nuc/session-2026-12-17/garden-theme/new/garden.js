@@ -1,0 +1,248 @@
+/* garden.js - the Garden theme's pictures for /home (2026-12-17). Loaded before home.js; home.js calls
+   window.HomeGarden.on(), .weather(), .cards() and .picker(). No inline script or style: CSP-safe (CSSOM only).
+   - Region from the browser's time zone, one direction per US zone, named after its biggest city (Jason 12-17):
+     east New York, north Chicago, south Phoenix (Mountain), west Los Angeles. Unknown zone = east.
+   - Header: a sky picked by the hour and the weather icon wx returns (it looks the city up from the visitor's address),
+     two trees and a flower bed for the region and season laid over it; 20 Dec - 1 Jan one of 6 Christmas scenes
+     with snow instead, for every region. The page background follows the header picture, washed pale.
+   - Cards: a light flower photo each, changing every 3 hours. East uses Robin's own garden photos first (taken in this
+     season, or undated outside winter), the drawn regional flowers fill the rest; other regions show their own drawn
+     flowers with about 1 in 4 of the real photos mixed in. No people, no trip landscapes.
+   - First visit (no theme saved in this browser): a two-picture choice at the bottom, Space or Garden. */
+(() => {
+  "use strict";
+  const BASE = "garden/";
+  const BLOCK = 3 * 3600 * 1000;
+  const g = { man: null, on: false, icon: null, built: "", scene: null };
+  // preview switches for screenshots only (?g-region=west&g-date=2027-04-20T08:00&g-wx=rain): pin place, time, weather
+  const Q = new URLSearchParams(location.search);
+  const NOW = () => { const d = Q.get("g-date"); const t = d ? new Date(d) : null; return t && !isNaN(t) ? t : new Date(); };
+  const BLOCKNOW = () => Math.floor(NOW().getTime() / BLOCK);
+
+  const ZONES = {
+    east: ["America/New_York", "America/Detroit", "America/Toronto", "America/Indiana/", "America/Kentucky/", "America/Louisville", "America/Fort_Wayne", "America/Montreal"],
+    north: ["America/Chicago", "America/Winnipeg", "America/Menominee", "America/North_Dakota/", "America/Indiana/Knox", "America/Indiana/Tell_City"],
+    south: ["America/Denver", "America/Phoenix", "America/Boise", "America/Edmonton", "America/Shiprock"],
+    west: ["America/Los_Angeles", "America/Vancouver", "America/Tijuana", "Pacific/Honolulu", "America/Anchorage"],
+  };
+  function region() {
+    if (ZONES[Q.get("g-region")]) return Q.get("g-region");
+    let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* old browser */ }
+    let best = "east", len = 0;   // longest prefix wins, so Indiana/Knox (Central) beats Indiana/ (Eastern)
+    for (const [r, list] of Object.entries(ZONES)) for (const z of list) if (tz.startsWith(z) && z.length > len) { best = r; len = z.length; }
+    return best;
+  }
+  const SEASONS = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
+  function season(d) { return SEASONS[d.getMonth()]; }
+  function seasonWeek(d) {   // meteorological seasons: Mar 1, Robin 1, Sep 1, Dec 1; 13 weeks each
+    const m = d.getMonth(), start = new Date(m < 2 ? d.getFullYear() - 1 : d.getFullYear(), m < 2 ? 11 : m - (m - 2) % 3, 1);
+    return Math.min(13, Math.floor((d - start) / 864e5 / 7) + 1);
+  }
+  function seasonLine(d) {
+    const w = seasonWeek(d), s = season(d), part = w <= 4 ? "Early" : w <= 9 ? "Mid" : "Late";
+    return `${part} ${s}, week ${w} of 13`;
+  }
+  // Jason 12-17: "some days just around Christmas do a winter wonderland background for everyone": 20 Dec - 1 Jan,
+  // every region (Phoenix and LA too), one of the 6 Christmas scenes with falling snow, header and page.
+  function christmas(d) { const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 1); }
+  function hash(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; }
+  function pick(list, seed) { return list && list.length ? list[hash(seed) % list.length] : null; }
+  function shuffled(list, seed) {
+    const a = list.slice(); let s = hash(seed) || 1;
+    for (let i = a.length - 1; i > 0; i--) { s = (s * 1664525 + 1013904223) >>> 0; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function skyName(icon, h) {
+    if (icon === "storm") return "storm";
+    if (icon === "snow") return "snow";
+    if (icon === "fog") return "fog";
+    if (icon === "rain") return "light-rain";
+    if (h < 5 || h >= 21) return "night-clear";
+    if (icon === "cloud") return h < 7 ? "dawn" : h >= 19 ? "dusk" : "overcast";
+    if (h < 7) return "dawn";
+    if (h >= 20) return "dusk";
+    if (h >= 19) return "sunset";
+    if (h >= 17) return "golden-hour";
+    if (icon === "cloud-sun") return ["partly-cloudy", "high-cirrus", "after-rain"][BLOCKNOW() % 3];
+    return h < 10 ? "morning-clear" : "midday-clear";
+  }
+  const TREES = {
+    east: { spring: ["dogwood-bloom", "redbud-bloom", "crabapple-bloom", "maple-spring", "birch"], summer: ["maple-summer", "birch"],
+            autumn: ["maple-autumn", "birch"], winter: ["pine-snow", "bare-winter"] },
+    south: { spring: ["palo-verde", "mesquite"], summer: ["mesquite", "palo-verde"], autumn: ["mesquite", "olive"], winter: ["mesquite", "olive"] },
+    west: { spring: ["jacaranda", "palm", "olive"], summer: ["jacaranda", "palm"], autumn: ["palm", "olive"], winter: ["palm", "olive"] },
+  };
+  TREES.north = TREES.east;
+  const BEDS = { spring: "spring-tulips", summer: "summer-perennials", autumn: "autumn-mums", winter: "winter-evergreen" };
+  function bedFor(r, s) { return r === "south" ? "desert-succulents" : r === "west" ? "coastal-mediterranean" : BEDS[s]; }
+  const have = (kind, name) => g.man && Array.isArray(g.man[kind]) && g.man[kind].includes(name);
+  // absolute: a url() inside a CSS variable resolves against the stylesheet (themes/), not this page
+  const url = (p) => `url("${new URL(BASE + p, document.baseURI).href}?v=${g.man ? g.man.v : 1}")`;
+
+  // whole pre-rendered scenes come in 5 moods per region and season (scene/<region>-<season>-<mood>.webp)
+  const MOOD = { dawn: "morning", "morning-clear": "morning", "midday-clear": "day", "partly-cloudy": "day",
+    "high-cirrus": "day", "after-rain": "day", "golden-hour": "evening", sunset: "evening", dusk: "night",
+    "night-clear": "night", overcast: "wet", "light-rain": "wet", storm: "wet", fog: "wet", snow: "wet" };
+  // Jason 12-17: a choice at the top, "Pre-rendered" (one drawn scene) or "Stitched" (sky + cut-out trees and bed)
+  const STYLE_KEY = "home-garden-style";
+  function styleNow() {
+    const q = Q.get("g-mode"); if (q === "scene" || q === "layers") return q;
+    let v = null; try { v = localStorage.getItem(STYLE_KEY); } catch (e) { /* private mode */ }
+    return v === "scene" || v === "layers" ? v : (g.man && g.man.mode) || "scene";
+  }
+  function styleBox() {
+    let box = document.getElementById("gstyle");
+    const themes = document.getElementById("themes");
+    if (!box && themes) {
+      box = document.createElement("fieldset"); box.id = "gstyle"; box.className = "gstyle";
+      const lg = document.createElement("legend"); lg.textContent = "Garden picture"; box.append(lg);
+      for (const [v, name] of [["scene", "Pre-rendered"], ["layers", "Stitched"]]) {
+        const lab = document.createElement("label"); lab.className = "gstyle-opt";
+        const im = new Image(160, 67); im.alt = ""; im.decoding = "async"; im.src = BASE + "style-" + v + ".webp";
+        im.addEventListener("error", () => im.remove(), { once: true });
+        const row = document.createElement("span");
+        const r = document.createElement("input"); r.type = "radio"; r.name = "gstyle"; r.value = v;
+        r.addEventListener("change", () => {
+          try { localStorage.setItem(STYLE_KEY, v); } catch (e) { /* private mode */ }
+          g.built = ""; scene();
+        });
+        row.append(r, name); lab.append(im, row); box.append(lab);
+      }
+      themes.after(box);
+    }
+    if (!box) return;
+    box.hidden = !g.on;
+    const cur = styleNow(); for (const r of box.querySelectorAll("input")) r.checked = r.value === cur;
+  }
+
+  function img(cls, src) {
+    const i = new Image(); i.className = cls; i.alt = ""; i.decoding = "async"; i.src = BASE + src + "?v=" + (g.man ? g.man.v : 1);
+    i.addEventListener("error", () => i.remove(), { once: true });
+    return i;
+  }
+  function bird(n) {
+    const s = document.createElement("span"); s.className = "gbird b" + n;
+    s.innerHTML = '<svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 8 Q6 1 11 7 Q16 1 21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    return s;
+  }
+  function scene() {
+    const top = document.querySelector(".top");
+    if (!top || !g.man) return;
+    const now = NOW(), h = now.getHours(), r = region(), s = season(now), blk = BLOCKNOW();
+    const xm = christmas(now) && g.man.xmas && g.man.xmas.length;
+    const sky = skyName(g.icon, h);
+    const key = [r, s, sky, xm ? "x" : "", blk, styleNow()].join("|");
+    if (key === g.built && g.scene && g.scene.isConnected) return;
+    g.built = key;
+    const box = document.createElement("div"); box.className = "gscene"; box.setAttribute("aria-hidden", "true");
+    box.classList.toggle("xmas", !!xm);
+    box.classList.toggle("night", h < 6 || h >= 20);
+    box.classList.toggle("wet", ["rain", "storm", "snow", "fog"].includes(g.icon));
+    const skyEl = document.createElement("div"); skyEl.className = "gsky";
+    // Jason 12-17: a second version where the model draws the whole scene (sky, trees and beds in one picture).
+    // "scene" mode uses scene/<region>-<season>-<sky>.webp when one exists; else the layered sky + cut-outs.
+    const mode = styleNow();
+    const whole = !xm && mode === "scene" && Array.isArray(g.man.scene) ? (() => {
+      const want = r + "-" + s + "-" + MOOD[sky];
+      return g.man.scene.includes(want) ? want : pick(g.man.scene.filter((n) => n.startsWith(r + "-" + s + "-")), "s" + blk);
+    })() : null;
+    box.classList.toggle("whole", !!whole);
+    const pic = xm ? url("xmas/" + pick(g.man.xmas, "x" + blk) + ".webp")
+      : whole ? url("scene/" + whole + ".webp") : url("sky/" + (have("sky", sky) ? sky : "morning-clear") + ".webp");
+    skyEl.style.backgroundImage = pic;
+    box.append(skyEl);
+    // Jason 12-17: the page background follows the header (same sky or Christmas scene, washed pale under the cards)
+    const root = document.documentElement;
+    root.style.setProperty("--gpage", pic);
+    root.classList.toggle("gsnowing", !!xm || g.icon === "snow");
+    if (xm || g.icon === "snow") { const sn = document.createElement("div"); sn.className = "gsnow"; box.append(sn); }
+    if (!xm && !whole) {
+      const trees = shuffled((TREES[r][s] || []).filter((t) => have("tree", t)), r + s + blk);
+      if (trees[0]) box.append(img("gtree l", "sprite/tree-" + trees[0] + ".webp"));
+      if (trees[1]) box.append(img("gtree r", "sprite/tree-" + trees[1] + ".webp"));
+      const bed = bedFor(r, s);
+      if (have("bed", bed)) { const b = document.createElement("div"); b.className = "gbed"; b.style.backgroundImage = url("sprite/bed-" + bed + ".webp"); box.append(b); }
+    }
+    const birds = document.createElement("div"); birds.className = "gbirds"; birds.append(bird(1), bird(2), bird(3));
+    box.append(birds);
+    if (g.scene) g.scene.replaceWith(box); else top.prepend(box);
+    g.scene = box;
+  }
+
+  function pool() {
+    const now = NOW(), r = region(), s = season(now), m = g.man;
+    const ai = ((m.flower[r] || {})[s] || []).map((f) => "flower/" + f);
+    if (!Array.isArray(m.robin)) return ai;
+    const real = m.robin.filter((j) => j.s === s || (!j.s && s !== "winter")).map((j) => "robin/" + j.f);
+    if (r === "east") return real.length >= 12 ? real : real.concat(ai);   // real first, the drawn ones fill in
+    // Jason 12-17: "possibly randomly in others": other regions get their own drawn flowers with about 1 in 4 real
+    const few = shuffled(real, "r" + BLOCKNOW()).slice(0, Math.ceil(ai.length / 3));
+    return ai.concat(few);
+  }
+  function cards() {
+    const list = document.querySelectorAll("main .card:not(.ghost), main .app");   // cards and app tiles
+    if (!g.on || !g.man) { list.forEach((c) => { c.classList.remove("gphoto"); c.style.removeProperty("--gphoto"); }); return; }
+    const p = shuffled(pool(), "c" + BLOCKNOW());
+    let i = 0;
+    list.forEach((c) => {
+      if (!p.length) return;
+      const f = p[i++ % p.length];
+      c.style.setProperty("--gphoto", url(f)); c.classList.add("gphoto");
+    });
+  }
+  function seasonText() {
+    let el = document.getElementById("season");
+    if (!el) {
+      const date = document.getElementById("date"); if (!date) return;
+      el = document.createElement("p"); el.id = "season"; el.className = "season"; date.after(el);
+    }
+    el.hidden = !g.on; el.textContent = seasonLine(NOW());
+  }
+
+  async function load() {
+    if (g.man) return true;
+    try {
+      const r = await fetch(BASE + "index.json", { cache: "no-cache", credentials: "same-origin" });
+      if (r.ok) g.man = await r.json();
+    } catch (e) { /* no pictures: the palette alone still works */ }
+    return !!g.man;
+  }
+  async function on(yes) {
+    g.on = !!yes;
+    seasonText();
+    styleBox();
+    if (!g.on) { cards(); document.documentElement.style.removeProperty("--gpage"); document.documentElement.classList.remove("gsnowing"); return; }
+    if (Q.get("g-wx")) g.icon = Q.get("g-wx");
+    if (await load() && g.on) { styleBox(); scene(); cards(); }
+  }
+  function weather(icon) { if (Q.get("g-wx")) icon = Q.get("g-wx");
+    if (typeof icon === "string" && icon !== g.icon) { g.icon = icon; if (g.on && g.man) scene(); } }
+  setInterval(() => { if (g.on && g.man && !document.hidden) { scene(); cards(); seasonText(); } }, 10 * 60 * 1000);
+
+  /* first visit: two pictures, pick one; the choice is saved the same way the Theme buttons save it */
+  function picker(opts) {
+    if (opts.saved) return;
+    const main = document.getElementById("main"); if (!main || document.getElementById("firstlook")) return;
+    const sec = document.createElement("section"); sec.className = "firstlook"; sec.id = "firstlook";
+    const fs = document.createElement("fieldset");
+    const lg = document.createElement("legend"); lg.textContent = "Choose how your page looks";
+    const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "You can change it any time with the Theme buttons at the top.";
+    fs.append(lg, hint);
+    const saved = document.createElement("p"); saved.className = "saved"; saved.setAttribute("role", "status");
+    for (const [t, name, alt] of [["deep-space", "Space", "Space: a dark night sky with a glowing ring and star-lit cards"],
+                                  ["garden", "Garden", "Garden: a sky with trees and a flower bed, light cards with flower photos"]]) {
+      const lab = document.createElement("label"); lab.className = "lookopt";
+      const im = new Image(640, 400); im.alt = alt; im.loading = "lazy"; im.decoding = "async";
+      im.src = BASE + "preview-" + (t === "garden" ? "garden" : "space") + ".webp";
+      const row = document.createElement("span");
+      const r = document.createElement("input"); r.type = "radio"; r.name = "firstlook"; r.value = t;
+      r.checked = document.documentElement.dataset.theme === t;
+      r.addEventListener("change", () => { opts.choose(t); saved.textContent = `Saved. Your page now uses ${name}.`; });
+      row.append(r, name); lab.append(im, row); fs.append(lab);
+    }
+    sec.append(fs, saved); main.append(sec);
+  }
+
+  window.HomeGarden = { on, weather, cards, picker, region, seasonLine, now: NOW };
+})();

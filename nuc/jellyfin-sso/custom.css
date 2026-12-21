@@ -1,0 +1,27 @@
+/* ULTRANOVA SSO-first login, 2026-11-24. Old Branding backed up: NUC ~/archive/2026-11-24/jellyfin-sso/branding.xml */
+/* Scoped to #loginPage so the rest of Jellyfin keeps its normal look. */
+#loginPage { background: #07050d; }
+#loginPage .un-sso-form { margin: 1.5em auto .5em; max-width: 22em; }
+#loginPage .un-sso {
+  display: block; width: 100%; padding: 1em 1.2em; border: 0; border-radius: 10px;
+  background: #b388ff; background: linear-gradient(135deg, #b388ff 0%, #ff8a3d 100%);
+  color: #07050d; font: inherit; font-size: 1.15em; font-weight: 700; letter-spacing: .02em;
+  cursor: pointer; box-shadow: 0 8px 28px rgba(179, 136, 255, .35);
+}
+#loginPage .un-sso:hover { filter: brightness(1.08); }
+#loginPage .un-sso:focus-visible { outline: 3px solid #ff8a3d; outline-offset: 3px; }
+#loginPage .un-note { text-align: center; color: #cfc6e6; font-size: .9em; margin: .25em 0 1em; }
+#loginPage details.un-pw { text-align: center; margin: .5em auto 1em; }
+#loginPage details.un-pw > summary {
+  display: inline; cursor: pointer; color: #b388ff; font-size: .9em; text-decoration: underline; list-style: none;
+}
+#loginPage details.un-pw > summary::-webkit-details-marker { display: none; }
+/* Browsers only: hide the password form and its buttons until "Use a password (TV apps)" is opened.
+   html.layout-tv (Jellyfin's TV layout) is never hidden. Browsers without :has() keep the form visible. */
+@supports selector(:has(a)) {
+  html:not(.layout-tv) #loginPage:not(:has(details.un-pw[open])) .manualLoginForm,
+  html:not(.layout-tv) #loginPage:not(:has(details.un-pw[open])) .visualLoginForm,
+  html:not(.layout-tv) #loginPage:not(:has(details.un-pw[open])) .btnManual,
+  html:not(.layout-tv) #loginPage:not(:has(details.un-pw[open])) .btnQuick,
+  html:not(.layout-tv) #loginPage:not(:has(details.un-pw[open])) .btnForgotPassword { display: none !important; }
+}

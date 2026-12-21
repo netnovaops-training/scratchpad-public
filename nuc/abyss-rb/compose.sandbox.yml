@@ -1,0 +1,61 @@
+# Abyss Stream SANDBOX (2026-11-24). Project name abyssrb-sb (never nuc-homelab). On the NUC:
+#   cd ~/sandbox/abyss-rb && docker compose -p abyssrb-sb -f compose.sandbox.yml --env-file sb.env up -d --build
+# sb.env (mode 600, made on the NUC with openssl rand, never printed) holds throwaway ABYSS_RB_SECRET and
+# ABYSS_PROXY_SECRET test values. Ports: only 127.0.0.1:8312 (sandbox Caddy, the way in) and 127.0.0.1:8311 (Abyss
+# direct, for checks).
+name: abyssrb-sb
+services:
+  abyss:
+    build: ./abyss
+    image: abyssrb-sb-abyss
+    restart: unless-stopped
+    ports: ["127.0.0.1:8311:8300"]
+    tmpfs: ["/data:uid=1000,gid=1000,mode=700", "/alerts:uid=1000,gid=1000,mode=700"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.32.10,10.251.32.1,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_RB_SECRET=${ABYSS_RB_SECRET}
+      - ABYSS_RB_NET=10.251.31.0/24
+      - ABYSS_RB_SERVICE=abyss-rb
+      # sandbox only: test_step5_pw.py (scratch library + Novashare page served by the test) and repeated browser
+      # test runs from one address (live keeps the default 120 per 10 minutes)
+      - ABYSS_LIBRARY=photos=/library/photos
+      - ABYSS_HANDOFF_ORIGIN=http://localhost:18306
+      - ABYSS_IP_LIMIT=2000
+    volumes: ["/home/user/sandbox/abyss-5-lib:/library:ro"]
+    networks:
+      front: {ipv4_address: 10.251.32.20}
+      abyss_rb: {ipv4_address: 10.251.31.250}
+  abyss-rb:
+    build: .
+    image: abyssrb-sb-member
+    restart: always
+    deploy: {replicas: 2}          # members; `--scale abyss-rb=N` overrides
+    read_only: true
+    tmpfs: ["/tmp:uid=1000,gid=1000,mode=1777,size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+    environment:
+      - ABYSS_RB_SECRET=${ABYSS_RB_SECRET}
+      - ABYSS_URL=http://abyss:8300
+      - RB_DEBUG=1          # sandbox only: child logs in the member's tmpfs (never set live)
+    networks: [abyss_rb]
+  caddy:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8312:80"]
+    volumes: ["./Caddyfile.sandbox:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+    networks:
+      front: {ipv4_address: 10.251.32.10}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.32.0/24}]}
+  abyss_rb:
+    internal: true
+    ipam: {config: [{subnet: 10.251.31.0/24, ip_range: 10.251.31.0/25}]}

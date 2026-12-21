@@ -1,0 +1,529 @@
+/* app.css - the one ticket app (preview, P2-UI-one-ticket-app-beta part 2/8, 2026-12-07; round 3 same day).
+   Round 3 (Jason's phone shots): one theme system for list and ticket. Pure = the codedesign.ai/support look (light grey
+   page, white cards, near-black text, grey body text, plain rows with a +), with soft shading between cards. Nova = the
+   same structure on plum night sky. The ticket is a normal page (no fixed sheet), so the document scrolls on phones.
+   Tokens and rules: report-props/mag/UNIFIED-DESIGN.md. */
+
+/* TUNE HERE (Jason): the knobs. Change a value, reload. */
+:root{
+  --bg:#f4f4f2; --card:#ffffff; --ink:#111214; --ink2:#5c6068; --line:#e6e6e2; --chip:#efeeea; --field:#ffffff;
+  --shadow:0 1px 2px #0000000f,0 8px 24px -12px #00000024;   /* shading between cards */
+  --gold:#c9a75e; --gold2:#e3cd92; --accent:#7d5f1f;           /* accent = icons + links on Pure */
+  --good:#1f7a45; --bad:#c42b3b; --left:#9a6b00; --mid:#b45f06;
+  --t-troubleshoot:#ff3b4e; --t-fix:#3d7bff; --t-security:#9b5cff; --t-speed:#ffc53d; --t-brainstorm:#8a90a6;
+  --ease:cubic-bezier(.22,.7,.15,1); --open-ms:220ms;          /* section slide */
+  --serif:Newsreader,Georgia,serif; --sans:Archivo,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --radius:16px;
+  --page-max:820px;        /* widest the list and a ticket get */
+  --card-h:230px;          /* photo card height */
+  --scrim:.9;              /* darkness of the fade behind card text */
+  --art-size:118px;        /* line art in the white cards */
+  --art-alpha:.1;
+  color-scheme:light;
+}
+:root.nova{
+  --bg:#120d22; --card:#1a1430; --ink:#ece8f2; --ink2:#b3adc4; --line:#2e2840; --chip:#ffffff12; --field:#120d22;
+  --shadow:inset 0 1px 0 #ffffff0f,0 10px 30px -14px #000000c0;
+  --accent:var(--gold2); --good:#4cc47f; --bad:#ff6b7a; --left:#e6b73a; --mid:#f39c4a;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+:root.nova body{background:radial-gradient(40% 30% at 14% 8%,#7b3fc840 0,#7b3fc800 70%),radial-gradient(40% 30% at 88% 26%,#3d3aa840 0,#3d3aa800 70%),
+  var(--stars,none) 0 0/720px 720px,linear-gradient(160deg,#120d22 0,#0b0914 60%,#100b1c 100%) fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.dim{color:var(--ink2)} .small{font-size:.86rem}
+.code{font-family:var(--mono);font-size:.84em;overflow-wrap:anywhere}
+
+/* ---------------------------------------------------------------- list */
+.app,.tk{width:100%;max-width:var(--page-max);margin:0 auto;padding:18px clamp(14px,4vw,28px) 24px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font:600 1.75rem/1.1 var(--sans);font-stretch:104%;margin:0;flex:1}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;flex:none}
+.ib:hover{border-color:var(--gold)}
+.ib[aria-pressed=true]{background:var(--gold);color:#17181c;border-color:var(--gold)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 16px;padding:0;list-style:none;color:var(--ink2);font-size:.9rem}
+.facts li{display:inline-flex;align-items:center;gap:6px}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.search label:focus-within{border-color:var(--gold);outline:2px solid var(--accent);outline-offset:2px}   /* 12-08 autopilot (part 7 a11y): WAS a 1px border colour change only, the input has outline:none, so keyboard focus was hard to see (WCAG 2.4.7); now the same 2px ring as :focus-visible */
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:11px 0;outline:none}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+:root.nova .btn.solid{background:var(--gold);border-color:var(--gold);color:#17181c}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn .n{min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#17181c;font-size:.75rem;display:grid;place-items:center;padding:0 5px}
+.link{border:0;background:none;padding:0;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600}
+/* 12-08: .seg (List/Cards switch) removed: cards only */
+.deck .more{display:flex;margin:16px auto 4px;gap:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:8px 0 4px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:12px 12px 10px;min-height:44px;color:var(--ink2);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--gold);font-weight:600}
+.tabs em{font-style:normal;font-size:.8rem;margin-left:5px;font-variant-numeric:tabular-nums}
+.count{color:var(--ink2);font-size:.85rem;margin:10px 0}
+ol.rows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.row{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);padding:14px 16px 16px;cursor:pointer}
+.row:hover{border-color:var(--gold)}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--ink2);font-size:.85rem;font-variant-numeric:tabular-nums}
+.meta .no{color:var(--ink);font-weight:600}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.meta .q{color:var(--left);font-weight:600}
+.meta .end{margin-left:auto}
+.row h3{font:500 1.08rem/1.35 var(--serif);margin:6px 0 10px;overflow-wrap:anywhere}
+.prog{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--ink2);font-variant-numeric:tabular-nums;margin-top:10px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:260px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:.82rem}
+.st.blocked{color:var(--bad)} .st.done{color:var(--good)} .st.going{color:var(--accent)}
+.empty{padding:28px 16px;color:var(--ink2);text-align:center}
+
+/* simple pills (the old progress page's): icon + number, colour only reinforces */
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pl{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:999px;background:var(--chip);font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl .i{width:15px;height:15px;color:var(--accent)}
+.pl .g{width:16px;height:16px}
+.pl.sp.good .i{color:var(--good)} .pl.sp.mid .i{color:var(--mid)} .pl.sp.bad .i{color:var(--bad)}
+.pl.tg{font-weight:500;color:var(--ink2);padding:0 10px}
+
+/* ---------------------------------------------------------------- sheets (filter, new ticket) */
+dialog{border:0;padding:0;color:inherit;background:transparent;max-width:none;max-height:none}
+dialog::backdrop{background:#05060a99}
+.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-height:86vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:8px 20px 28px;box-shadow:0 -10px 40px #0000003a}
+.sheet[open]{animation:up .24s var(--ease)}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+@media (min-width:700px){.sheet{inset:0;margin:auto;width:min(560px,92vw);height:fit-content;border-radius:20px}}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
+.sheet h2{font:600 1.2rem var(--sans);margin:0 0 14px;display:flex;align-items:center;justify-content:space-between}
+.sheet h3{font:600 .95rem var(--sans);margin:18px 0 8px;color:var(--ink2)}
+.sheet-act{display:flex;gap:8px;margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{display:grid;gap:6px;margin:12px 0}
+.field span{font-size:.88rem;color:var(--ink2)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:11px 12px}
+.field textarea{min-height:96px;resize:vertical}
+.pages{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pages li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:.9rem}
+.pages .bar{grid-column:1/-1;max-width:none}
+
+/* ---------------------------------------------------------------- the ticket page */
+.tk{padding-top:0}
+.bar-top{position:sticky;top:0;z-index:3;margin:0 calc(-1*clamp(14px,4vw,28px));padding:8px clamp(14px,4vw,28px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-top .in{display:flex;align-items:center;gap:10px}
+.bar-top .no{font-weight:600;font-variant-numeric:tabular-nums}
+.bar-top .sp{flex:1}
+.btn.ai{min-height:44px;padding:0 12px;font-size:.88rem;gap:6px}
+.btn.ai .i{width:16px;height:16px}
+@media (max-width:420px){.btn.ai span{display:none}.btn.ai{padding:0;width:44px;justify-content:center}}
+.tk>.in{display:grid;gap:12px;padding-top:14px}
+/* hero: a picture from the ticket's colour pool (the page's real screenshot wins once part 3 has one) */
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:clamp(210px,44vw,330px);padding:18px;border-radius:20px;overflow:hidden;
+  background:#0b0914 center/cover no-repeat;color:#fff;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0914f2 0,#0b0914d0 38%,#0b091400 78%),linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,transparent) 0,transparent 40%)}
+.hero>*{position:relative}
+.hero h1{font:500 clamp(1.45rem,4.6vw,2.2rem)/1.18 var(--serif);margin:0;max-width:32ch;text-wrap:balance;overflow-wrap:anywhere}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:#0b0914cc;border:1px solid #ffffff40;font-size:.82rem;font-weight:600}
+.pill.blocked{color:#ff8f9a} .pill.done{color:#7fe0a6} .pill.going{color:var(--gold2)}
+.under{display:grid;gap:12px;padding:4px 2px 2px}
+.big-prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.big-prog .bar{max-width:none;height:10px;border-radius:5px}
+.big-prog .bar i{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.big-prog b{font-variant-numeric:tabular-nums;font-size:.92rem}
+.big-prog small{color:var(--ink2);grid-column:1/-1;overflow-wrap:anywhere}
+
+/* section card: [+] title ... note. Tap the row: the + turns to a minus and the body slides open. */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.sec>h2{margin:0;font:inherit}
+.sh{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:12px 16px;border:0;background:none;cursor:pointer;text-align:left;border-radius:var(--radius)}
+.sh .t{font-weight:600;font-size:1.02rem}
+.sh>.i{color:var(--accent)}
+.sh em{margin-left:auto;font-style:normal;font-size:.86rem;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.pm{position:relative;flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);transition:background-color var(--open-ms),border-color var(--open-ms)}
+.pm::before,.pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.75px;border-radius:1px;background:var(--ink);transform:translate(-50%,-50%);transition:transform var(--open-ms) var(--ease)}
+.pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.sec.open .pm{background:var(--ink);border-color:var(--ink)}
+.sec.open .pm::before,.sec.open .pm::after{background:var(--card)}
+.sec.open .pm::after{transform:translate(-50%,-50%) rotate(0deg)}
+.sh:hover .pm{border-color:var(--gold)}
+.sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--open-ms) var(--ease)}
+.sec.open>.sb{grid-template-rows:1fr}
+.sbi{min-height:0;overflow:hidden;padding:0 16px}
+.sbi::after{content:"";display:block;height:16px}   /* bottom space slides with the body (WAS padding that jumped) */
+/* peek: long blocks show about 5 lines with a fade, then a small centered handle (inside the card, never over text) */
+.peek{position:relative;overflow:hidden;transition:max-height .28s var(--ease)}
+.peek:not(.full):not(.short)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(180deg,transparent,var(--card));pointer-events:none}
+.peekb{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink2);font-size:.84rem;font-weight:600;cursor:pointer}
+.peekb:hover{border-color:var(--gold);color:var(--ink)}
+.peekb .i{width:16px;height:16px;transition:transform .28s var(--ease)}
+.peekb[aria-expanded=true] .i{transform:rotate(180deg)}
+.sample{font-size:.8rem;color:var(--ink2);margin:8px 2px 0}
+.story{font:400 1.06rem/1.65 var(--serif);margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.mini{font:600 .86rem var(--sans);color:var(--ink2);margin:14px 0 6px}
+
+/* summary + log */
+.sumu{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sumu li{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;align-items:start}
+.sumu li .i{width:20px;height:20px;color:var(--accent);margin-top:2px;grid-row:span 2}
+.sumu li b{font-size:.8rem;font-weight:600;color:var(--ink2)}
+.sumu li span{font:400 1.03rem/1.5 var(--serif);overflow-wrap:anywhere}
+/* round 6b: "In depth" = the 12-06 local-model Brief under the summary */
+.depth{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.depth h4{margin:0 0 8px;font-size:.85rem;font-weight:600;color:var(--ink2)}
+.depth dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}
+.depth dt{font-size:.8rem;font-weight:600;color:var(--ink2);padding-top:2px}
+.depth dd{margin:0;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.depth ol{margin:0;padding-left:1.2em}
+@media (max-width:420px){.depth dl{grid-template-columns:1fr}.depth dt{padding-top:6px}}
+ol.log{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.92rem}
+ol.log li{display:grid;grid-template-columns:5.6rem minmax(0,1fr);column-gap:10px;border-left:2px solid var(--line);padding-left:10px}
+ol.log .when{color:var(--ink2);font-variant-numeric:tabular-nums;grid-row:span 2}
+ol.log b{font-size:.8rem;font-weight:600;color:var(--ink2)}
+ol.log span{overflow-wrap:anywhere}
+
+/* six badges: 2 good, 2 bad that the ticket solved, up to 2 still wrong */
+.six{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.six li{position:relative;border-radius:12px;padding:12px 12px 13px 42px;min-height:72px;background:color-mix(in srgb,var(--k) 9%,var(--card))}
+.six li .i{position:absolute;left:12px;top:13px;width:20px;height:20px;color:var(--k)}
+.six li b{display:block;font-size:.78rem;font-weight:600;color:var(--k);margin-bottom:2px}
+.six li span{font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.six .good{--k:var(--good)} .six .bad{--k:var(--bad)} .six .left{--k:var(--left)}
+
+/* facts + plan: label / value rows */
+dl.kv{display:grid;grid-template-columns:minmax(5.5rem,9rem) minmax(0,1fr);gap:9px 14px;margin:0;font-size:.94rem}
+dl.kv dt{color:var(--ink2)} dl.kv dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+@media (max-width:380px){dl.kv{grid-template-columns:minmax(0,1fr);gap:2px}dl.kv dd{margin-bottom:8px}}
+
+/* page speed: dot bars (scores at their value, times further right when faster) */
+.spd{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.spd li{display:grid;grid-template-columns:minmax(6.5rem,8.5rem) minmax(0,1fr) 3.6rem;align-items:center;gap:4px 12px;font-size:.9rem}
+.spd .l{color:var(--ink2)}
+.spd b{text-align:right;font-variant-numeric:tabular-nums}
+.spd .up,.spd .dn{grid-column:2/-1;font-size:.8rem;text-align:right} .spd .up{color:var(--good)} .spd .dn{color:var(--bad)}
+.trk{position:relative;height:4px;border-radius:2px;background:var(--line);margin:0 7px}
+.trk i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:var(--k);box-shadow:0 0 0 3px var(--card)}
+.trk i.was{background:var(--card);border:2px solid var(--ink2)}
+.trk.good{--k:var(--good)} .trk.mid{--k:var(--mid)} .trk.bad{--k:var(--bad)}
+.slow{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.9rem}
+.slow li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.slow b{font-weight:600;color:var(--bad);white-space:nowrap}
+@media (max-width:380px){.spd li{grid-template-columns:minmax(0,1fr) 3.6rem}.spd .trk{grid-column:1/-1;grid-row:2}}
+
+/* work so far */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-bottom:16px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .i{color:var(--accent)}
+.tile b{display:block;font:600 1.3rem/1.2 var(--sans);font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}
+.tile span{font-size:.8rem;color:var(--ink2)}
+.langbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.langbar i{display:block;height:100%}
+.legend{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2px}
+.legend .p{color:var(--good)} .legend .m{color:var(--bad)}
+
+/* what it touches */
+.touch{display:grid;gap:12px}
+.touch>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:start}
+.touch .i{color:var(--accent);margin-top:5px}
+.touch small{display:block;color:var(--ink2);font-size:.8rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;max-width:100%;padding:3px 10px;border-radius:999px;background:var(--chip);font-size:.86rem;overflow-wrap:anywhere}
+.tag.code{font-family:var(--mono);font-size:.8rem}
+
+/* questions + answer pills (good, bad, either way, NIST + clean code, risky, clown + topic marks) */
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.qs li{border-left:3px solid var(--left);padding:2px 0 2px 14px;min-width:0}
+.qs li.done{border-color:var(--good)}
+.qs p{margin:0 0 10px;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.qs li.done p{color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qs li.done .dim::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:8px}
+.answer{display:flex;gap:8px;align-items:flex-end}
+.answer textarea{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;resize:vertical}
+.answer.note{margin-top:18px}
+.opts{display:grid;gap:8px;margin:0 0 10px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:transparent;cursor:pointer}
+.opt:hover{border-color:var(--gold)} .opt.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.opt .opt-text{font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+.mks{display:flex;flex-direction:column;gap:4px}
+.mk{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap;
+  color:color-mix(in srgb,var(--k) 62%,#000);background:color-mix(in srgb,var(--k) 13%,transparent);border:1px solid color-mix(in srgb,var(--k) 50%,transparent)}
+:root.nova .mk{color:color-mix(in srgb,var(--k) 70%,#fff)}
+.mk .i{width:16px;height:16px}
+.mk.none{--k:var(--ink2)}
+
+/* photo cards, stacked down (list Cards view, linked tickets, tag pages) */
+.deck{list-style:none}
+.stack{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.stack li{display:flex;min-width:0}
+.card{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--card-h);border:0;border-radius:var(--radius);overflow:hidden;
+  background:#0b0914 center/cover no-repeat;color:#fff;text-align:left;padding:0;cursor:pointer;box-shadow:var(--shadow),inset 0 -3px 0 var(--c,var(--gold))}
+.card::before{content:"";position:absolute;inset:0;opacity:var(--scrim);background:linear-gradient(0deg,#0b0914 0,#0b0914 36%,#0b0914bb 60%,#0b091400 90%)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c,transparent) 38%,transparent) 0,transparent 45%);mix-blend-mode:screen;pointer-events:none}
+.card>*{position:relative;z-index:1}
+.card .badge{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:6px;background:#0b0914d9;border:1px solid #b8954d;border-radius:9px;padding:5px 9px;font-size:.8rem;font-weight:600}
+.card .badge i{width:7px;height:7px;border-radius:50%;background:var(--c,#fff)}
+.card .bd{padding:16px}
+.card .k{display:block;font-size:.8rem;color:#d8d4e2;font-variant-numeric:tabular-nums}
+.card h4{font:500 1.06rem/1.3 var(--serif);margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .why{font-size:.82rem;color:#d8d4e2;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .big{display:block;font:650 1.4rem var(--sans);margin:2px 0;font-variant-numeric:tabular-nums}
+.card .go{display:block;margin-top:10px;color:var(--gold2);font-weight:600;font-size:.88rem}
+.card:hover{outline:2px solid var(--gold);outline-offset:-2px}
+.sec .stack{--card-h:200px}
+
+/* the ticket file for AI */
+pre.aitext{margin:8px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg);font:.8rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:.92rem;z-index:20;max-width:90vw;box-shadow:var(--shadow)}
+
+/* line art in the white cards (12-07; WAS a black skyline banner at the page bottom: "looked like an ad").
+   Faint, bottom-right, behind the text; Pure only, Nova keeps its stars. */
+.sec,.row{position:relative;overflow:hidden;isolation:isolate}
+.art{position:absolute;right:-6px;bottom:-8px;width:var(--art-size);height:var(--art-size);z-index:-1;pointer-events:none;
+  fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:var(--art-alpha)}
+:root.nova .art{display:none}
+.sh:focus-visible{outline-offset:-3px}   /* the card clips now; keep the ring inside */
+.app,.tk{flex:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.top .ib,.search,.tabs,.bar-top,.peekb{display:none}.peek{max-height:none!important}.sb{grid-template-rows:1fr!important}}
+/* Round 4 (12-07): facts log header (days open), keyword chips (tap = search the list), note box under the log. */
+.sec p.span{margin:0 0 10px;font-size:.95rem}
+.kws{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip.kw{min-height:44px;padding:0 12px;font-size:.84rem;background:var(--chip)}
+.chip.kw:hover{border-color:var(--gold)}
+[data-sec=log] .answer.note{margin-top:14px}
+/* Round 5 (12-07): Ticket | Screenshots tabs, speed line + bars, security spiders, findings, screenshots, references.
+   Graph colours (TUNE HERE): one per Lighthouse score; the legend carries the words so colour is never the only cue. */
+:root{--g1:#2f6fdf;--g2:#1f8a5b;--g3:#b0700a;--g4:#a0399f;--open-line:#8a8f99;--now-line:var(--accent)}
+:root.nova{--g1:#7fa8ff;--g2:#5fd39a;--g3:#f0b450;--g4:#e08ae0;--open-line:#8f88a6;--now-line:var(--gold2)}
+.ttabs{display:flex;gap:6px;margin:14px 0 12px;border-bottom:1px solid var(--line)}
+.ttabs [role=tab]{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;
+  background:none;color:var(--ink2);font:600 .92rem var(--sans);cursor:pointer;margin-bottom:-1px}
+.ttabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.ttabs [role=tab] em{font-style:normal;font-size:.75rem;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--chip);display:grid;place-items:center}
+.ttabs .i{width:17px;height:17px}
+.gfig{margin:0 0 16px}
+.gline{width:100%;height:auto;display:block;overflow:visible}
+.gline .gl{stroke:var(--line);stroke-width:1} .gline .mk{stroke:var(--ink2);stroke-dasharray:3 3;stroke-width:1}
+.gline .ax{font:500 9px var(--sans);fill:var(--ink2)}
+.glegend{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem}
+.glegend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.gbars{display:grid;gap:8px;margin:0 0 16px;font-size:.86rem}
+.gbh,.gbr{display:grid;grid-template-columns:7.4rem 1fr 1fr;gap:10px;align-items:center}
+.gbh{color:var(--ink2);font-size:.78rem}
+.gb{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.gb i{display:block;height:10px;border-radius:5px;background:var(--now-line);flex:0 1 auto;max-width:70%}
+.gb i.was{background:transparent;border:1.5px solid var(--open-line)}
+.gb b{font-variant-numeric:tabular-nums;font-weight:600} .gb em{font-style:normal;font-size:.78rem} .gb .up{color:var(--good)} .gb .dn{color:var(--bad)}
+.radars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.radar svg{width:100%;height:auto;display:block;overflow:visible}
+.radar figcaption{text-align:center;font-weight:600;font-size:.88rem;margin-top:2px}
+.radar .ring{fill:none;stroke:var(--line);stroke-width:1} .radar .spoke{stroke:var(--line);stroke-width:1}
+.radar .shape{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.radar .shape.now{stroke:var(--now-line);fill:color-mix(in srgb,var(--now-line) 12%,transparent)}
+.radar .shape.open{stroke:var(--open-line);stroke-dasharray:5 4}
+.radar .rl{font:500 10px var(--sans);fill:var(--ink2)} .radar .rv{font-weight:700;fill:var(--ink)}
+.glkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.84rem;color:var(--ink2);margin:6px 0 10px}
+.glkey .k{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--now-line)} .glkey .k.open{border-top:2.5px dashed var(--open-line);margin-left:8px}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.finds li{display:grid;gap:2px;border-left:3px solid var(--bad);padding-left:10px;min-width:0;overflow-wrap:anywhere}
+.finds li.fixed{border-color:var(--good)}
+.finds .sv{justify-self:start;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--chip)}
+.finds .sv.critical,.finds .sv.high{color:var(--bad)} .finds .sv.medium{color:var(--mid)} .finds .sv.low,.finds .sv.info{color:var(--ink2)}
+.finds .ft{font-weight:600;font-size:.9rem} .finds a,.refs a{color:var(--accent)}
+.shots{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.shot{display:grid;gap:4px;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.shot img{width:100%;height:auto;aspect-ratio:1/2;object-fit:cover;object-position:top;display:block;background:var(--chip)}
+.shot span{padding:2px 8px 8px;font-size:.8rem;color:var(--ink2)} .shot b{color:var(--ink)}
+.shotd{max-width:min(96vw,900px);padding:12px;border:0;border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.shotd::backdrop{background:#000000b0} .shotd img{width:100%;height:auto;display:block;border-radius:8px}
+.shotd p{margin:8px 44px 0 0;font-size:.9rem} .shotd .ib{position:absolute;top:14px;right:14px}
+.refs{margin:0 0 10px;padding-left:18px;display:grid;gap:6px;overflow-wrap:anywhere}
+/* round 8: device chips under the tabs (one row, scrolls sideways on a phone); Resolved links heading */
+.devs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 2px;flex-wrap:nowrap}
+.devs::-webkit-scrollbar{display:none}
+.devs .chip{white-space:nowrap;flex:none}
+.devs em{font-style:normal;font-size:.8rem;margin-left:5px;font-variant-numeric:tabular-nums;opacity:.75}
+.res-h{margin:14px 0 6px;font-size:.95rem}
+/* round 8b/8c (12-08): every device chip is solid, tuned per theme. Pure (light): deep colours, white text.
+   Nova (dark): bright colours, dark text. All devices: black on Pure, Nova gold on Nova. Contrast >= 4.5:1 each.
+   The chosen chip gets a ring + bold, not a colour change. */
+.devs .chip[class*=dev-]{background:var(--dc);border-color:var(--dc);color:var(--dt,#fff)}
+.devs .dev-any{--dc:#111214}.devs .dev-pi{--dc:#c2410c}.devs .dev-nuc{--dc:#6d28d9}.devs .dev-pc{--dc:#1d4ed8}
+.devs .dev-nas{--dc:#047857}.devs .dev-all{--dc:#be185d}.devs .dev-other{--dc:#4b5563}
+:root.nova .devs .chip[class*=dev-]{--dt:#17181c}
+:root.nova .devs .dev-any{--dc:var(--gold)}:root.nova .devs .dev-pi{--dc:#fb923c}:root.nova .devs .dev-nuc{--dc:#a78bfa}
+:root.nova .devs .dev-pc{--dc:#60a5fa}:root.nova .devs .dev-nas{--dc:#34d399}:root.nova .devs .dev-all{--dc:#f472b6}
+:root.nova .devs .dev-other{--dc:#9ca3af}
+:root{--ring:#111214}:root.nova{--ring:#9d7bff}   /* 12-08 Jason: ring outside every chip, black on Pure, purple on Nova */
+.devs{padding:8px 6px 8px;gap:12px}
+.devs .chip[class*=dev-]{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ring)}
+.devs .chip[class*=dev-][aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ring);font-weight:700}
+.devs .chip[class*=dev-] em{opacity:.9}
+/* part 5/8: result decals on Completed cards (icon per badge, colour = state; light tint so it reads on photos) */
+.card .deco{display:flex;gap:6px;margin:6px 0 2px}
+.card .deco i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffffffe6}
+.card .deco .i{width:17px;height:17px}
+.card .deco .good{color:#1f7a45}.card .deco .bad{color:#c42b3b}.card .deco .left{color:#8a5f00}
+/* 12-08 trophies: metal tiers by score (same in Pure and Nova; dark text >= 4.5:1 on every fill, white on red) */
+.six li.tr{--k:var(--tk);background:var(--tb);color:var(--tk)}
+.six li.tr b,.six li.tr .i,.six li.tr span{color:var(--tk)}
+.tr-gold{--tb:linear-gradient(135deg,#fff1b8,#f2c94c 55%,#d4a017);--tk:#3a2a00;--tf:#f2c94c}
+.tr-silver{--tb:linear-gradient(135deg,#ffffff,#d5dbe3 55%,#a9b4c2);--tk:#1e2630;--tf:#d5dbe3}
+.tr-bronze{--tb:linear-gradient(135deg,#ffe0c2,#e0a46e 55%,#c98a52);--tk:#2a1200;--tf:#e0a46e}
+.tr-yellow{--tb:#fff3a6;--tk:#3d3500;--tf:#fff3a6}
+.tr-red{--tb:#c42b3b;--tk:#ffffff;--tf:#c42b3b}
+.six .cup{display:flex;width:fit-content;align-items:center;gap:4px;font-style:normal;font-size:.78rem;font-weight:700;margin:0 0 4px;padding:2px 8px 2px 6px;border-radius:999px;background:#ffffffb3;color:var(--tk)}
+.tr-red .cup{background:#00000033}
+.six .cup .i{position:static;width:14px;height:14px}
+/* 12-08 AI judge: "AI judged" in the pill + the judge's reason under the badge text (same tier colour, no opacity: contrast) */
+.six li .aj{display:block;font-size:.74rem;font-weight:600;margin:-1px 0 4px 2px}
+.six li span.why{display:block;margin-top:6px;font-size:.8rem;font-style:italic;line-height:1.3}
+.card .deco i[class*=tr-]{background:var(--tf);color:var(--tk)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 12-08 small results badge at the top of a ticket: average trophy + one icon per result + "Show all" button */
+.rmore{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.rmore .i{width:16px;height:16px;transition:transform .2s}
+.rmore[aria-expanded=true] .i{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.rmore .i{transition:none}}
+/* 12-08 results trophy at the top of a ticket (bigger, "show it off"): tier-coloured card, score, one line, icons, drop-down */
+.rsum{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:var(--tb,var(--card));color:var(--tk,var(--ink))}
+.rsum .rhead{display:flex;align-items:center;gap:12px}
+.rsum .rhead>.i{width:40px;height:40px;flex:none}
+.rsum .rscore{margin:0;font-size:1.5rem;font-weight:700;line-height:1.1}
+.rsum .rscore b{font-weight:800}
+.rsum .rline{margin:2px 0 0;font-size:.92rem;line-height:1.35}
+.rsum .rrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rsum .deco{display:flex;gap:4px;margin:0}
+.rsum .deco i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#ffffffd9;color:#111214}
+.rsum .deco i[class*=tr-]{background:var(--tf);color:var(--tk);box-shadow:inset 0 0 0 1px #00000026}
+.rsum .deco .i{width:16px;height:16px}
+.rsum .deco .good{color:#1f7a45} .rsum .deco .bad{color:#c42b3b} .rsum .deco .left{color:#8a5f00}
+.rsum .rmore{color:inherit}
+.rsum .rwhy summary{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;cursor:pointer;list-style:none}
+.rsum .rwhy summary::-webkit-details-marker{display:none}
+.rsum .rwhy summary .i{width:16px;height:16px;transition:transform .2s}
+.rsum .rwhy[open] summary .i{transform:rotate(180deg)}
+.rsum .rwhy p{margin:4px 0 8px;font-size:.92rem;line-height:1.45}
+.rsum .rtiers,.rsum .rhow{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.rsum .rtiers li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--tf);color:var(--tk);font-size:.9rem}
+.rsum .rtiers li .i{width:16px;height:16px;flex:none}
+.rsum .rtiers li b{min-width:4.2em}
+.rsum .rtiers li.me{box-shadow:inset 0 0 0 2px var(--tk)}
+.rsum .rtiers li em{margin-left:auto;white-space:nowrap;font-style:normal;font-weight:700;font-size:.8rem}
+.rsum .rhow li{font-size:.92rem}
+@media (prefers-reduced-motion:reduce){.rsum .rwhy summary .i{transition:none}}
+/* 12-08 Jason: "can the trophies shimmer and the part stand out". The trophy pill is bigger, solid white with a ring in
+   the tier's ink and a small lift; gold / silver / bronze (the metals) get a light sweep every few seconds, on the pill
+   and on the top trophy card. Pass and Failing do not shimmer. The sweep is a transform on a pseudo-element (no layout
+   work) and stops for people who ask for reduced motion. */
+.six .cup{position:relative;overflow:hidden;gap:6px;font-size:.92rem;font-weight:800;padding:5px 12px 5px 9px;margin:2px 0 6px;
+  background:#ffffff;box-shadow:inset 0 0 0 1.5px var(--tk),0 2px 6px #0000002e}
+.six .cup .i{width:17px;height:17px}
+.tr-red .cup{background:#ffffff;color:#9e1f2c;box-shadow:inset 0 0 0 1.5px #9e1f2c,0 2px 6px #0000002e}
+.tr-red .cup .i{color:#9e1f2c}
+.tr-gold .cup::after,.tr-silver .cup::after,.tr-bronze .cup::after,
+.rsum.tr-gold::after,.rsum.tr-silver::after,.rsum.tr-bronze::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,#ffffffcc 50%,transparent 65%);transform:translateX(-120%);animation:shimmer 3.6s ease-in-out infinite}
+.rsum.tr-gold::after,.rsum.tr-silver::after,.rsum.tr-bronze::after{background:linear-gradient(105deg,transparent 40%,#ffffff73 50%,transparent 60%);animation-delay:.6s}
+.rsum{position:relative;overflow:hidden}
+.tr-silver .cup::after{animation-delay:.3s} .tr-bronze .cup::after{animation-delay:.6s}
+@keyframes shimmer{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.tr-gold .cup::after,.tr-silver .cup::after,.tr-bronze .cup::after,
+  .rsum.tr-gold::after,.rsum.tr-silver::after,.rsum.tr-bronze::after{animation:none;display:none}}
+/* 12-08 part 6/8 Ask Hermes: question box + Q&A list, newest first */
+.askhelp{margin:0 0 10px}
+.askbox textarea{min-height:64px}
+.askmsg{margin:8px 0 0;min-height:1.2em;font-size:.9rem;color:var(--ink2)}
+.qa{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.qa li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.qa .qq{display:flex;gap:10px;align-items:baseline;margin:0;font-size:.82rem;color:var(--ink2)}
+.qa .qq b{color:var(--ink);font-weight:700}
+.qa .qt{margin:4px 0 10px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.qa .qans{border-left:3px solid var(--accent,#7c5cff);padding:2px 0 2px 12px}
+.qa .qans b{display:block;font-size:.82rem;margin-bottom:2px}
+.qa .qans p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.qa .qans.wait{margin:0;color:var(--ink2);font-style:italic}
+
+
+/* 12-08 trophy numbers, Re-judge / Restore and the arrow against the earlier AI score (Jason: "a # for each trophy
+   ... restored ... an arrow either way"). Arrow colour is never the only signal: it carries ↑/↓ and "from NN". */
+.six .bn{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--ink2);margin-right:2px}
+.six .arr{display:inline-block;margin-left:6px;font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.six .arr.up{color:var(--good)} .six .arr.down{color:var(--bad)} .six .arr.same{color:var(--ink2)}
+.six .btools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;flex-basis:100%}
+.six .bt{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.six .bt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.six .bt:disabled{opacity:.6;cursor:progress}
+.six .judging{display:inline-flex;align-items:center;min-height:44px;color:var(--ink2);font-size:.9rem}
+/* 12-08 r7 checks: the badge number on a metal trophy card takes the card's ink (was --ink2: 2:1 on silver) */
+.six li.tr .bn{color:var(--tk)}
+
+/* part 4/5 (12-08) share sheet */
+.slist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.slist li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:44px}
+#s-new .btn{width:100%;justify-content:center}
+@media (max-width:420px){.bar-top .in{gap:6px}.bar-top .btn,.bar-top .ib{flex:none}}   /* 12-08: the 4th top button (Share) squeezed them to 41 px at 360 */
+
+/* 12-08 code faults: a corner no scan covered */
+.radar .rv.nc{fill:var(--ink2);font-style:italic}
+.radar .ncdot{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:2 2}
+
+/* ---- 12-08 print mode (html.print, print.js): Letter pages made by the Pi's Chromium (Gotenberg). Jason: "not have
+   the information cut off and allow the page of an 8x11 to be formatted neatly". 0.5in margins on every page, the
+   page colour matches the app, nothing wider than the 7.5in column, rows / cards / figures never split. */
+@page{size:Letter;margin:.5in;background:#120d22}
+html.print,html.print body{background:#120d22!important;min-height:0}
+html.print:not(.nova),html.print:not(.nova) body{background:#f4f4f2!important}
+html.print .app,html.print .bar-top,html.print .ttabs,html.print .toast,html.print #toast,html.print dialog,
+html.print .peekb,html.print .rmore,html.print .btools{display:none!important}
+html.print .tk{max-width:none;padding:0;margin:0}
+html.print .tk>.in{padding-top:0}
+html.print *{overflow-wrap:anywhere;min-width:0}
+html.print pre,html.print code,html.print kbd,html.print samp{white-space:pre-wrap!important;word-break:break-word}
+html.print img,html.print svg,html.print table,html.print figure,html.print video,html.print canvas{max-width:100%!important}
+html.print img{height:auto}
+html.print .peek{max-height:none!important;-webkit-mask:none!important;mask:none!important;overflow:visible!important}
+html.print .peek::after{display:none!important}
+html.print .sec .sb{grid-template-rows:1fr!important}
+html.print .sb>*{overflow:visible!important}
+html.print li,html.print figure,html.print .kv>*,html.print .big-prog,html.print .hero,html.print .card,
+html.print .gfig,html.print .radar,html.print tr{break-inside:avoid}
+html.print .sec h2,html.print h3,html.print .print-h{break-after:avoid}
+html.print .print-h{font:600 1.1rem var(--sans);margin:18px 0 10px}
+html.print .pdf-foot{margin:24px 0 0;font-size:.8rem;color:var(--ink2);text-align:center}
+html.print *{animation:none!important;transition:none!important}
+
+/* 12-08 topic colours (Jason: "Can these have colors for each theme"). One colour per ticket topic (P2-SEC-...);
+   it tints the top buttons and the section headers. Tags and the number chips get their own colour. Text is mixed
+   with --ink so it stays readable on both looks (light Pure, dark Nova); fills are thin tints. */
+:root{--tp-sec:#9b5cff;--tp-ui:#3d7bff;--tp-ops:#f08a2c;--tp-bak:#1fa99a;--tp-doc:#d4a11e;--tp-net:#e8456b;--tp-api:#2f9e5b;--tp-db:#22a6d8}
+#tk{--topic:var(--accent)}
+#tk[data-topic=sec]{--topic:var(--tp-sec)} #tk[data-topic=ui]{--topic:var(--tp-ui)} #tk[data-topic=ops]{--topic:var(--tp-ops)}
+#tk[data-topic=bak]{--topic:var(--tp-bak)} #tk[data-topic=doc]{--topic:var(--tp-doc)} #tk[data-topic=net]{--topic:var(--tp-net)}
+#tk[data-topic=api]{--topic:var(--tp-api)} #tk[data-topic=db]{--topic:var(--tp-db)}
+#tk .bar-top .btn,#tk .bar-top .ib{border-color:color-mix(in oklab,var(--topic) 50%,var(--line));background:color-mix(in oklab,var(--topic) 9%,var(--card))}
+#tk .bar-top .btn .i,#tk .bar-top .ib .i{color:color-mix(in oklab,var(--topic) 80%,var(--ink))}
+#tk .sec{box-shadow:inset 4px 0 0 var(--topic),var(--shadow)}
+#tk .sec .sh>.i{color:color-mix(in oklab,var(--topic) 80%,var(--ink))}
+/* number chips: security purple, priority orange, area blue (page speed keeps its good/mid/bad colour) */
+.pl.c-sec{--tc:var(--tp-sec)} .pl.c-pri{--tc:var(--tp-ops)} .pl.c-area{--tc:var(--tp-db)}
+.pl.c-sec,.pl.c-pri,.pl.c-area{background:color-mix(in oklab,var(--tc) 16%,var(--chip))}
+.pl.c-sec .i,.pl.c-pri .i,.pl.c-area .g,.pl.c-area .i{color:color-mix(in oklab,var(--tc) 85%,var(--ink))}
+/* tags: colour by topic (data-c) */
+.pl.tg[data-c=sec]{--tc:var(--tp-sec)} .pl.tg[data-c=ui]{--tc:var(--tp-ui)} .pl.tg[data-c=ops]{--tc:var(--tp-ops)} .pl.tg[data-c=bak]{--tc:var(--tp-bak)}
+.pl.tg[data-c=doc]{--tc:var(--tp-doc)} .pl.tg[data-c=net]{--tc:var(--tp-net)} .pl.tg[data-c=api]{--tc:var(--tp-api)} .pl.tg[data-c=db]{--tc:var(--tp-db)}
+.pl.tg[data-c]{color:color-mix(in oklab,var(--tc) 55%,var(--ink));background:color-mix(in oklab,var(--tc) 15%,var(--chip));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tc) 35%,transparent)}
+html.print #tk .sec{box-shadow:inset 4px 0 0 var(--topic)}

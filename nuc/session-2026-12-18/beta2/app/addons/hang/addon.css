@@ -1,0 +1,17 @@
+/* addons/hang/addon.css - 12-19 hang add-on (a file: the site CSP blocks inline <style>) */
+.addon-hang { position: absolute; inset: 0; pointer-events: none }
+.hang-branch { position: absolute; translate: -50% 0; transform-origin: 50% 0; will-change: rotate;
+  animation: hang-sway var(--t, 8s) ease-in-out var(--d, 0s) infinite alternate; --sw: 1deg }
+.hang-branch.flip > .hang-wood { scale: -1 1 }
+.hang-wood, .hang-shade { position: absolute; inset: 0; width: 100%; height: 100% }
+/* 12-19 its shade on the scene: a dark blurred copy, a little lower and wider, strength by daylight (--shade from addon.js) */
+.hang-shade { filter: brightness(0) blur(18px); opacity: var(--shade, .1); translate: 2% 9%; scale: 1.1; transition: opacity 2s }
+.hang-branch.flip > .hang-shade { scale: -1.1 1.1 }
+.hang-flare { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.hang-item { position: absolute; height: auto; translate: -50% 0; transform-origin: 50% 0; will-change: rotate;
+  animation: hang-sway var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate }
+@keyframes hang-sway { from { rotate: calc(var(--sw, 3deg) * -1) } to { rotate: var(--sw, 3deg) } }
+/* 12-19 far canopy items: distance haze; centred on their spot so they sit inside the crown */
+.hang-far { position: absolute; inset: 0; filter: brightness(.82) saturate(.7) contrast(.9) }
+.hang-far > .hang-item { translate: -50% -45% }
+@media (prefers-reduced-motion: reduce) { .hang-branch, .hang-item { animation: none } }

@@ -1,0 +1,79 @@
+/* themes/living.css - /home "Living" (12-18). Jason 12-17: "this theme replaces the older ones"; the page is the scene
+   at whatever time of day it is, the cards stay "neater and more thought out".
+   Fills the theme slots (see deep-space.css) with the pond palette from the Living Scenes preview, then lays the page
+   out over the scene: the scene is a fixed backdrop (cover-fit, living-home.js sets --ar), the greeting sits low in
+   the first screen on a soft scrim, and the cards ride on one dark "deep water" deck that scrolls up over it.
+   Loaded after home.css so these rules win at equal specificity. */
+[data-theme="living"] {
+  color-scheme: dark;
+  --bg: #0b1614; --bg-2: #0f1d1b; --surface: #13221f; --surface-2: #1a2e2a; --line: #2c443f;
+  --ink: #f3eedf; --ink-2: #ccd0bb; --ink-3: #a9b391;
+  --accent: #d9c27a; --flare: #f3eedf; --ring-a: #7fa86f; --ring-b: #6f9fa0; --unknown: #a9b391;
+  --hero: none; --particle: transparent;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+/* ---------- the scene: fixed, cover-fit, fades in once the first frame is ready ---------- */
+.scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg-2); pointer-events: none;
+  opacity: 0; transition: opacity 1.6s ease-out; }
+.scene-on .scene { opacity: 1; }
+.scene .stage { position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100vw, calc(100lvh * var(--ar, 1.846))); }
+/* scrim: a touch at the top for the date, a deeper fall at the bottom where the greeting sits */
+.scene::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgb(11 22 20 / .38) 0, rgb(11 22 20 / 0) 18%, rgb(11 22 20 / 0) 46%,
+    rgb(11 22 20 / .55) 74%, var(--bg) 100%); }
+@media (prefers-reduced-motion: reduce) { .scene { transition-duration: .01s; } }
+/* 12-18 Jason: "for mobile we need to zoom out, it's way too close", then "zoom out the background so I can see
+   it". Portrait: the whole picture, edge to edge (width = the screen, height from the scene's shape --ar, set on
+   <html> by living-home.js); the greeting starts just above its bottom edge, where the scrim fades it out. */
+@media (orientation: portrait) {
+  .scene { bottom: auto; height: calc(100vw / var(--ar, 1.846)); }
+  .scene .stage { width: 100vw; }
+  .scene::after { background: linear-gradient(180deg, rgb(11 22 20 / .3) 0, rgb(11 22 20 / 0) 22%, rgb(11 22 20 / 0) 86%, var(--bg) 100%); }
+  [data-theme="living"] .top.top { min-height: calc(100vw / var(--ar, 1.846) + 11rem); }   /* .top.top beats the base rule below */
+}
+
+/* ---------- the greeting: low in the first screen, over the water ---------- */
+[data-theme="living"] body { background: transparent; }
+[data-theme="living"] .top { min-height: min(72svh, 680px); display: flex; align-items: flex-end;
+  padding-block: max(28px, env(safe-area-inset-top)) 32px; background: none; border: 0; overflow: visible; }
+[data-theme="living"] .hello { text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 0 28px rgb(0 0 0 / .4); }
+[data-theme="living"] .hello h1 { font: 500 clamp(2.25rem, 1.5rem + 3vw, 4rem)/1.04 var(--serif); letter-spacing: -.015em; }
+[data-theme="living"] .date { color: var(--ink); opacity: .86; letter-spacing: .01em; }
+[data-theme="living"] .bar { margin-top: .9rem; }
+[data-theme="living"] .bar:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+
+/* ---------- the deck: every section on one surface, so the cards read as a set, not floating tiles ---------- */
+.deck { background: color-mix(in oklab, var(--bg) 92%, transparent); border-top: 1px solid var(--line);
+  border-radius: 28px 28px 0 0; box-shadow: 0 -24px 48px -24px rgb(0 0 0 / .5); }
+@supports (backdrop-filter: blur(1px)) {
+  .deck { background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(18px) saturate(1.1); }
+}
+[data-theme="living"] main { padding-block: 40px 48px; gap: 48px; }
+
+/* quiet section heads: serif, one size step down, the summary beside it in the muted ink */
+[data-theme="living"] .sec-h { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+[data-theme="living"] .sec-h h2 { font: 500 1.375rem/1.2 var(--serif); }
+[data-theme="living"] .sec-h p { color: var(--ink-3); font-size: .9375rem; }
+
+/* cards: one flat surface, one radius, the coloured top edge kept as the only accent (what the card is about) */
+[data-theme="living"] .card { background: var(--surface); border-color: color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: 16px; box-shadow: none; }
+[data-theme="living"] .card[data-skin="warm"],
+[data-theme="living"] .card[data-skin="sky"] { background: var(--surface); }
+[data-theme="living"] .card-h h3 { font: 600 1.125rem/1.25 var(--serif); }
+[data-theme="living"] .card-h .glyph { border-radius: 10px; }   /* 16 outer - ~6 inset */
+@media (hover: hover) {
+  [data-theme="living"] a.card, [data-theme="living"] .app { transition: background-color .15s ease-out, border-color .15s ease-out; }
+  [data-theme="living"] a.card:hover { background: var(--surface-2); }
+}
+[data-theme="living"] footer { color: var(--ink-3); }
+
+/* app tiles: the space theme's breathing star glow and floating tiles do not belong by a pond; a plain rounded
+   glyph like the cards' (12 inside a 16 tile) */
+[data-theme="living"] .app { background: var(--surface); border-radius: 16px; box-shadow: none; }
+[data-theme="living"] .app .glyph { border-radius: 12px; box-shadow: none; background: color-mix(in oklab, var(--c) 14%, transparent); }
+[data-theme="living"] .app .glyph::before { display: none; }
+[data-theme="living"] .apps > li { animation: none; }
+@media (hover: hover) { [data-theme="living"] a.app:hover { background: var(--surface-2); } }

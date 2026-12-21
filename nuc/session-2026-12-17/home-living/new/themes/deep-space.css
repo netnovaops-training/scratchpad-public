@@ -1,0 +1,26 @@
+/* themes/deep-space.css - /home theme "Deep Space" (template v1, 2026-12-09, part 3/7).
+   Every theme file fills the same slots, nothing else:
+     palette   --bg --bg-2 --surface --surface-2 --line --ink --ink-2 --ink-3 --accent --flare --ring-a --ring-b --unknown
+               (dark block, then the same names in the light block; ink-3 on surface must stay >= 4.5:1)
+     --hero    the header background (any background layers; the last should be the bg-2 -> bg gradient)
+     --particle the colour of the header's moving bits (shooting stars here; part 5 themes may restyle .shoot)
+   Selectors use [data-theme="deep-space"] so the picker's preview dot (an element with the same attribute) gets the same
+   tokens. Motion, layout and cards live in home.css and are the same for every theme. The home theme (spec 11-28): black, accretion orange and yellow, a purple edge. */
+:root, [data-theme="deep-space"] {
+  color-scheme: dark;
+  --bg: #050306; --bg-2: #0c0710; --surface: #130c16; --surface-2: #1c1220; --line: #33213a;
+  --ink: #fbf1e6; --ink-2: #cdbcc8; --ink-3: #a896a8;
+  --accent: #ffa44f; --flare: #ffd66b; --ring-a: #ff8a3d; --ring-b: #a06cf0; --unknown: #a896a8;
+  --hero: radial-gradient(70rem 26rem at 88% -6%, color-mix(in oklab, var(--ring-a) 13%, transparent), transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg));
+  --particle: #ffe2b8;
+}
+@media (prefers-color-scheme: light-off) {
+  :root, [data-theme="deep-space"] {
+    color-scheme: light;
+    --bg: #f8f2ec; --bg-2: #f0e6dc; --surface: #ffffff; --surface-2: #fbf7f2; --line: #e6d6c8;
+    --ink: #1d1018; --ink-2: #4e3a46; --ink-3: #66525e;
+    --accent: #a2470a; --flare: #6a3fcf; --ring-a: #ff8a3d; --ring-b: #9b6cf0; --unknown: #66525e;
+    --hero: linear-gradient(180deg, var(--bg-2), var(--bg));
+    --particle: #b4500e;
+  }
+}

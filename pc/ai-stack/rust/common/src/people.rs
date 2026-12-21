@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// Every app whose door this file can be checked against. A page not on this
-/// list (the admin panel itself, /auth, /dee, /legacy) is not part of the
+/// list (the admin panel itself, /auth, /pat, /legacy) is not part of the
 /// per-app toggle at all -- being on the sign-in list is still the only gate
 /// there, same as before this existed.
 ///

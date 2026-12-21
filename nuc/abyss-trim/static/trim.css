@@ -1,0 +1,31 @@
+/* Abyss trimmer dialog (trim.js, 2026-11-24, T0999). Uses the abyss.css tokens. */
+dialog.trim{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:16px;padding:16px}
+dialog.trim::backdrop{background:rgba(7,5,13,.8)}
+.trim h2{margin:0 0 4px;font:700 1.2rem/1.2 inherit}
+.trim-name{margin:0 0 12px;overflow-wrap:anywhere}
+.trim-vid{display:block;width:100%;max-height:50dvh;background:#000;border-radius:12px}
+.trim-vid.trim-audio{height:56px;max-height:none}
+.trim-tl{position:relative;height:44px;margin:16px 14px 8px;background:var(--card2);border:1px solid var(--line);border-radius:8px;
+  touch-action:none;cursor:pointer}
+.trim-sel{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 35%,transparent);border-radius:6px}
+.trim-ph{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ring);pointer-events:none}
+.trim-h{position:absolute;top:-6px;bottom:-6px;width:28px;margin-left:-14px;border-radius:8px;background:var(--accent);
+  touch-action:none;cursor:ew-resize}
+.trim-h::after{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--on-accent)}
+.trim-h:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.trim-row{display:grid;grid-template-columns:3.5em auto minmax(5em,1fr) auto auto;gap:8px;align-items:center;margin:8px 0 0}
+.trim-row label{font-weight:600}
+.trim-row input{min-width:0;min-height:44px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+  font:600 1rem/1.2 ui-monospace,monospace;padding:0 10px;text-align:center}
+.trim .ghost.trim-n{margin:0;padding:0 10px;font-variant-numeric:tabular-nums}
+.trim-len{margin:12px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.trim-play{width:100%}
+.trim-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:12px 0 0}
+.trim-acts button{margin:0;min-height:44px}
+.trim button:disabled,.trim input:disabled{opacity:.45;cursor:not-allowed}
+.thumb .trimb{position:absolute;left:4px;bottom:4px;min-height:28px;border:0;border-radius:999px;background:rgba(7,5,13,.85);
+  color:var(--ink);font:700 .75rem/1 inherit;padding:0 10px;cursor:pointer;width:auto;height:auto;top:auto;right:auto}
+.trim-opt{display:flex;gap:8px;align-items:center;margin:12px 0 0;color:var(--dim)}
+@media (max-width:420px){.trim-row{grid-template-columns:3em auto minmax(4em,1fr) auto;}.trim-row .trim-n:last-child{grid-column:2 / -1}}
+@media (prefers-reduced-motion:reduce){dialog.trim{scroll-behavior:auto}}

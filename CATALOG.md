@@ -6,9 +6,9 @@
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **657 scripts** in 9 chapters
-- **368** on the PC, **232** on the NUC, **29** on the Pi, **28** on the NAS
-- **296** have their own doc, **361** have only their header
+- **658 scripts** in 9 chapters
+- **369** on the PC, **232** on the NUC, **29** on the Pi, **28** on the NAS
+- **296** have their own doc, **362** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -22,7 +22,7 @@ How to read an entry: the first line is the script's own header line (the same l
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 32 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 95 scripts
-- [10 Workshop](#10-workshop): 119 scripts
+- [10 Workshop](#10-workshop): 120 scripts
 
 ---
 
@@ -4405,6 +4405,14 @@ a Google AI Mode chat link -> ONE long PDF page (no page breaks), on the PC.
 - **Run:** `python [path] https://share.google/aimode/XXXX`
 - **Where:** PC · **File:** `tools/aimode_pdf.py`
 - **Last changed:** 2026-11-20 · **Documented:** no
+
+### `apply_home_labels_pc.ps1`
+
+apply the draft home.* labels (ai-stack\docker-compose.labels.yml) to the
+
+- **Run:** `powershell -File [path]`
+- **Where:** PC · **File:** `tools/apply_home_labels_pc.ps1`
+- **Last changed:** 2026-12-19 · **Documented:** no
 
 ### `push-feed-changed.sh`
 

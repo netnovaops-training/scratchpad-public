@@ -1,0 +1,81 @@
+/* Abyss albums (2026-11-24). Same HORIZON tokens as abyss.css. One signature element: each link is drawn as a small
+   event-horizon ring (orange glow = it still opens; a dim hollow ring = revoked, burned or expired). The album's
+   contents are a numbered contact sheet, because show order is a real sequence. Everything else stays quiet. */
+body.album main{max-width:44rem}
+.top{display:flex;gap:16px;align-items:center;margin:0 0 6px}
+.top .hole{margin:0;flex:0 0 72px}
+.top h1{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go.small{width:auto;min-height:46px;padding:0 20px;margin-top:10px}
+.ghost.danger{border-color:var(--bad);color:var(--bad)}
+.back{border:0;background:none;color:var(--accent);font:600 .95rem/1 inherit;padding:10px 0;cursor:pointer;margin:0 0 8px}
+.label.sub{margin-top:14px}
+details.card summary{cursor:pointer;font-weight:700;min-height:28px;list-style-position:inside}
+details.card[open] summary{margin-bottom:12px}
+details.card .go{margin-top:14px}
+input[type=datetime-local]{display:block;width:100%;margin:6px 0 0;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);font:600 1rem/1.2 inherit;padding:12px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+
+/* the lock state and the shared-files tray */
+.lockbar{border-left:3px solid var(--ring);padding:4px 0 4px 14px;margin:0 0 18px}
+.lockbar p{margin:0}
+.lockbar.open{border-left-color:var(--accent)}
+.tray{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card2);
+  border:1px solid var(--ring);border-radius:14px;padding:10px 14px;margin:0 0 16px}
+.tray p{margin:0}
+.tray .ghost{margin:0}
+
+/* album list: a plain list, newest first */
+ul.albums{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:2px}
+ul.albums li button{display:flex;width:100%;gap:14px;align-items:baseline;justify-content:space-between;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:14px 2px;cursor:pointer}
+ul.albums li button:hover b{color:var(--accent)}
+ul.albums b{font-size:1.15rem;font-weight:700;overflow-wrap:anywhere}
+ul.albums small{display:inline;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.albums .locked b{color:var(--dim);font-weight:600}
+
+.code{font:700 1.25rem/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ring);overflow-wrap:anywhere;
+  background:#000;border-radius:12px;padding:12px 14px;margin:10px 0}
+
+/* one album */
+.namebar{display:flex;gap:8px;align-items:center}
+.namebar input{flex:1;min-width:0;font-size:1.4rem;font-weight:700;background:transparent;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;padding:8px 0}
+.namebar input:focus-visible{border-bottom-color:var(--accent)}
+.namebar .ghost{margin:0}
+
+/* the contact sheet: numbered tiles in show order */
+ol.sheet{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;
+  counter-reset:shot}
+ol.sheet:empty{display:none}
+.shot{counter-increment:shot;position:relative;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:3/4;
+  display:flex;flex-direction:column}
+.shot .pic{flex:1;display:grid;place-items:center;color:var(--dim);font:600 .85rem/1.2 inherit;position:relative}
+.shot .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .pic::before{content:counter(shot);position:absolute;left:6px;top:4px;z-index:1;font:700 .8rem/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--ring);text-shadow:0 0 4px #000}
+.shot .ctl{display:flex;justify-content:space-between;background:var(--card2)}
+.shot .ctl button{flex:1;min-height:40px;border:0;background:none;color:var(--ink);font:700 1rem/1 inherit;cursor:pointer}
+.shot .ctl button:disabled{opacity:.25;cursor:default}
+.shot .ctl button.x{color:var(--bad)}
+
+/* links: the event-horizon ring per link */
+ul.grants{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0}
+ul.grants li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ring{width:18px;height:18px;border-radius:50%;background:#000;box-shadow:0 0 0 2px var(--ring),0 0 10px 2px rgba(255,138,61,.55)}
+.ring.viewing{box-shadow:0 0 0 2px var(--accent),0 0 10px 2px rgba(179,136,255,.6)}
+.ring.dead{background:transparent;box-shadow:0 0 0 2px var(--line)}
+ul.grants b{display:block;overflow-wrap:anywhere}
+ul.grants small{font-variant-numeric:tabular-nums}
+ul.grants li.ended b{color:var(--dim)}
+ul.grants .ghost{margin:0;min-height:40px}
+@media (max-width:30rem){ol.sheet{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.ring{box-shadow:0 0 0 2px var(--ring)}}
+.seg+label,.seg+.label,.seg+label.hidden+label{margin-top:16px}
+/* Managed shares (/shares, 2026-11-24): number boxes, the version picker and the Guest / loan badges. */
+input[type=number],select{display:block;width:100%;margin:6px 0 0;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);font:inherit;padding:12px 14px;min-height:44px}
+.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--accent);
+  color:var(--accent);font-size:.78em;font-weight:700;letter-spacing:.04em;vertical-align:middle}

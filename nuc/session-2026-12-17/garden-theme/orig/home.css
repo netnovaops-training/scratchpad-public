@@ -1,0 +1,623 @@
+/* /home v2 (2026-11-24, sandbox). One file, no build step, no CDN: fonts are vendored in fonts/ (OFL).
+   Themes (beta 12-09): palettes in themes/<name>.css; the person picks one with the pills in the header.
+   Was: the base comes from the person (data-theme on <html>: horizon = Jason, grove = family,
+   harbor = guests); light or dark follows the device. Each card adds its own accent (--c) and a skin
+   from what it shows (data-skin). Verified with Playwright at 390x844 and 1440x900, light and dark. */
+
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap;
+  src: url("fonts/atkinson-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap;
+  src: url("fonts/atkinson-700.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap;
+  src: url("fonts/chakra-500.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap;
+  src: url("fonts/chakra-600.woff2") format("woff2"); }
+
+/* ---------- tokens: the base only (beta, 12-09). Palettes are in themes/<name>.css, one file per theme. ----------
+   Status colours and the shadow are the same for every theme; a theme may still override them. */
+:root {
+  color-scheme: dark;
+  --ok: #5fd3a6; --warn: #f2b441; --bad: #ff6b85;
+  --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 12px 28px -14px rgb(0 0 0 / .8);
+  --hero: linear-gradient(180deg, var(--bg-2), var(--bg)); --particle: #dfe7ff;
+}
+@media (prefers-color-scheme: light-off) {
+  :root {
+    color-scheme: light;
+    --ok: #18794f; --warn: #8a5600; --bad: #c0243e;
+    --shadow: 0 1px 2px rgb(40 20 80 / .06), 0 10px 24px -16px rgb(40 20 80 / .35);
+  }
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+@media (min-width: 2200px) { html { font-size: 118.75%; } }
+body {
+  margin: 0; color: var(--ink); background: var(--bg);
+  font: 400 1rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+  min-height: 100vh; min-height: 100dvh;
+}
+::selection { background: color-mix(in oklab, var(--accent) 40%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+a { color: inherit; }
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -100px; z-index: 10; padding: .6rem 1rem; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); text-decoration: none; }
+.skip:focus { top: 12px; }
+.num { font-family: "Chakra Petch", "Atkinson Hyperlegible", sans-serif; font-variant-numeric: tabular-nums; }
+svg.i { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.wrap { width: 100%; max-width: 1520px; margin: 0 auto;
+  padding-inline: max(clamp(16px, 3.5vw, 48px), env(safe-area-inset-left)) max(clamp(16px, 3.5vw, 48px), env(safe-area-inset-right)); }
+
+/* ---------- the top: greeting under the event horizon (the one memorable thing) ---------- */
+.top { position: relative; overflow: hidden; isolation: isolate; --city-h: clamp(54px, 8vw, 92px);
+  padding-block: max(28px, env(safe-area-inset-top)) calc(var(--city-h) + 22px);
+  background: var(--hero); border-bottom: 1px solid var(--line); }
+.horizon { position: absolute; z-index: -1; pointer-events: none;
+  width: min(92vw, 760px); aspect-ratio: 1; right: max(-26vw, -300px); top: -46%;
+  border-radius: 50%; background: var(--bg);
+  /* the hole: a dark disc. The disk: a thin bright rim, hotter on one side, plus a soft spill below it */
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--ring-a) 80%, transparent),
+    0 0 0 5px color-mix(in oklab, var(--ring-a) 14%, transparent),
+    0 18px 70px 0 color-mix(in oklab, var(--ring-a) 30%, transparent),
+    0 -10px 120px 10px color-mix(in oklab, var(--ring-b) 22%, transparent);
+  transform: rotate(var(--tilt, -8deg)); }
+.horizon::before { content: ""; position: absolute; inset: -9%; border-radius: 50%;
+  background: conic-gradient(from var(--sweep, 200deg), transparent 0 18%,
+    color-mix(in oklab, var(--ring-a) 70%, transparent) 30%, transparent 46%,
+    color-mix(in oklab, var(--ring-b) 55%, transparent) 70%, transparent 86%);
+  mask: radial-gradient(closest-side, transparent 88%, #000 90%, #000 93%, transparent 100%);
+  filter: blur(1.5px); opacity: .9; }
+.horizon::after { content: ""; position: absolute; left: -40%; right: -40%; top: 47%; height: 7%;
+  border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--ring-a) 55%, transparent), transparent);
+  filter: blur(6px); transform: rotate(-4deg); }
+[data-alert="1"] .horizon { --ring-a: var(--warn); }
+[data-alert="2"] .horizon { --ring-a: var(--bad); }
+@media (prefers-color-scheme: light-off) {
+  .horizon { background: var(--bg-2); opacity: .75; }
+}
+@media (max-width: 640px) { .horizon { width: 120vw; right: -62vw; top: -38%; } }
+
+.hello { max-width: 44rem; display: grid; gap: .4rem; }
+.date { color: var(--ink-2); font-size: 1rem; }
+.hello h1 { font: 600 clamp(2rem, 1.4rem + 2.6vw, 3.5rem)/1.05 "Chakra Petch", sans-serif;
+  letter-spacing: -.01em; text-wrap: balance; }
+.state { display: flex; gap: .6rem; align-items: center; font-size: 1.125rem; color: var(--ink); margin-top: .5rem; }
+.state .dot { width: .75rem; height: .75rem; }
+.bar { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; margin-top: 1.25rem; color: var(--ink-2); font-size: .9375rem; }
+.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .45rem .9rem;
+  border-radius: 999px; border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent);
+  cursor: pointer; }
+.btn:hover { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); }
+.btn svg.i { width: 1rem; height: 1rem; }
+/* space layout (2026-11-24): the "Space view" link is a .btn; [hidden] must win over its inline-flex */
+a.btn { color: inherit; text-decoration: none; }
+.btn[hidden] { display: none; }
+
+/* ---------- shooting stars (2026-11-24, kept from the first theme, theme_space.html in the old Rust landing app) ----------
+   Jason, 11-24: "I want to keep the shooting stars from the first theme." Same look as there: a short #dfe7ff streak,
+   1.6 px, round ends, tilted about 26 degrees, crossing 190 x 92 px and visible only for the last ~12% of a long loop,
+   so it reads as chance. Three of them on unequal loops (24 s, 31 s, 43 s) instead of one, never in step.
+   Pure CSS: transform + opacity only, so the compositor can move them off the main thread. Inside the header's isolated layer at z-index -1, after the lens canvases, so they pass behind the text and
+   the city. Off: reduced motion (not drawn at all), light scheme (a pale streak on a pale sky is noise), and paused
+   while the tab is hidden (home.js sets .stars-off on <html>). */
+.sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.shoot { position: absolute; width: 36px; height: 1.6px; border-radius: 1px; background: var(--particle); opacity: 0;
+  transform: translate(0, 0) rotate(26deg); }
+.s1 { left: 13%; top: 7%; }
+.s2 { left: 46%; top: 3%; }
+.s3 { left: 4%;  top: 30%; }
+@keyframes shoot {
+  0%, 88% { opacity: 0; transform: translate(0, 0) rotate(26deg); }
+  90%     { opacity: 1; }
+  100%    { opacity: 0; transform: translate(190px, 92px) rotate(26deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s1 { animation: shoot 24s linear infinite; animation-delay: -18s; }
+  .s2 { animation: shoot 31s linear infinite; animation-delay: -6s; }
+  .s3 { animation: shoot 43s linear infinite; animation-delay: -29s; }
+  .stars-off .shoot { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) { .sky { display: none; } }
+@media (prefers-color-scheme: light-off) { .sky { display: none; } }
+@media (forced-colors: active) { .sky { display: none; } }
+
+/* ---------- status dots: shape AND colour AND words (never colour alone) ---------- */
+.dot { position: relative; display: inline-block; width: .625rem; height: .625rem; flex: none; border-radius: 50%;
+  background: var(--unknown); }
+.dot[data-s="ok"] { background: var(--ok); }
+.dot[data-s="warn"] { background: transparent; border: 2px solid var(--warn); }
+.dot[data-s="bad"] { background: var(--bad); border-radius: 2px; transform: rotate(45deg); }
+.dot[data-s="unknown"], .dot[data-s="soon"] { background: transparent; border: 2px dashed var(--unknown); }
+
+/* ---------- sections ---------- */
+main { padding-block: 28px 56px; display: grid; gap: 44px; }
+.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 16px; }
+.sec-h h2 { font: 600 1.5rem/1.2 "Chakra Petch", sans-serif; }
+.sec-h p { color: var(--ink-2); }
+
+/* ---------- the bento: cards sized by what they hold ---------- */
+.bento { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  grid-auto-flow: row dense; }
+@media (min-width: 720px) {
+  .bento .card[data-size="wide"] { grid-column: span 2; }
+  .bento .card[data-size="tall"] { grid-row: span 2; }
+}
+.card { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: .9rem; min-width: 0;
+  padding: 20px; border-radius: 18px; border: 1px solid var(--line);
+  background: radial-gradient(120% 85% at 0% 0%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 64%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in oklab, var(--ring-b) 13%, transparent), transparent 68%), var(--surface);
+  box-shadow: var(--shadow); isolation: isolate; }   /* 12-09: theme tint (was the card's own colour) */
+.card::before { /* a 1px lit edge in the card's own colour: what it is about, at a glance */
+  content: ""; position: absolute; inset: 0 18px auto; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c) 75%, transparent), transparent); }
+.card-h { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.card-h .glyph { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
+  color: color-mix(in oklab, var(--c) 82%, var(--ink)); background: color-mix(in oklab, var(--c) 16%, transparent); }
+.card-h h3 { font: 600 1.1875rem/1.2 "Chakra Petch", sans-serif; overflow-wrap: anywhere; }
+.card-h .pill { margin-left: auto; }
+.card .line { color: var(--ink-2); }
+.card a.more { align-self: flex-start; margin-top: auto; color: var(--ink); text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--c) 70%, transparent); text-decoration-thickness: 2px;
+  min-height: 24px; display: inline-flex; align-items: center; }
+.card a.more:hover { text-decoration-color: var(--c); }
+.pill { display: inline-flex; align-items: center; gap: .45rem; padding: .2rem .65rem; border-radius: 999px;
+  font-size: .875rem; color: var(--ink-2); background: color-mix(in oklab, var(--surface-2) 80%, transparent);
+  border: 1px solid var(--line); white-space: nowrap; }
+.stamp { color: var(--ink-3); font-size: .875rem; margin-top: auto; }
+
+/* numbers row (Abyss, Novashare, day stats, hardware) */
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 12px; margin: 0; }
+.figs div { padding: 10px 12px; border-radius: 12px; background: color-mix(in oklab, var(--surface-2) 75%, transparent);
+  border: 1px solid color-mix(in oklab, var(--line) 70%, transparent); min-width: 0; }
+.figs dt { color: var(--ink-2); font-size: .875rem; }
+.figs dd { margin: 0; font: 600 1.625rem/1.2 "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums; }
+.figs dd small { font: 400 .875rem "Atkinson Hyperlegible", sans-serif; color: var(--ink-2); margin-left: 2px; }
+.figs .note { font: 400 .8125rem/1.35 "Atkinson Hyperlegible", sans-serif; color: var(--ink-3); display: block; }
+
+/* Fans & temps (2026-11-24): every fan, temperature and drive on one bar. Bar colour = the generator's status
+   (hw_watch.py's alert rules); the number and the status word say the same in text, so colour is never the only
+   signal. Full width from 720 px, rows flow into as many 17rem columns as fit; one column on a phone. */
+@media (min-width: 720px) { .bento .card[data-kind="fans"] { grid-column: 1 / -1; } }
+.hw { columns: 17rem; column-gap: 32px; }
+.hw-g { margin-bottom: 14px; }
+.hw-g h4 { margin: 0 0 4px; font: 500 .9375rem/1.3 "Chakra Petch", sans-serif; color: var(--ink-2); break-after: avoid; }
+.hw-rows { list-style: none; margin: 0; padding: 0; }
+.hw-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 6.75rem; gap: 3px 10px; align-items: baseline;
+  padding: 6px 0; break-inside: avoid; }
+.hw-l { overflow-wrap: anywhere; }
+.hw-v { font: 600 1rem "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hw-w { display: inline-flex; align-items: center; gap: .45rem; font-size: .8125rem; color: var(--ink-2); }
+.hw-r .track { grid-column: 1 / -1; }
+.hw-r[data-s="off"] .hw-l, .hw-r[data-s="off"] .hw-v { color: var(--ink-3); }
+.hw-r[data-s="bad"] .hw-w { color: var(--ink); font-weight: 700; }
+.hw-d { grid-column: 1 / -1; font-size: .8125rem; line-height: 1.35; color: var(--ink-2); }
+.dot[data-s="off"] { background: var(--unknown); border-radius: 2px; height: .25rem; }   /* a flat dash: nothing there */
+
+/* day: the weather, big */
+.card[data-kind="day"] { --c: #ffb36b; }
+.wx { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; }
+.wx .now { font: 600 clamp(3.25rem, 2.6rem + 2.4vw, 4.5rem)/1 "Chakra Petch", sans-serif; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; }
+.wx .word { font-size: 1.125rem; }
+.wx .feels { color: var(--ink-2); }
+.wx svg.big { width: 3rem; height: 3rem; color: color-mix(in oklab, var(--c) 80%, var(--ink)); }
+.hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
+.hours li { display: grid; justify-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px;
+  background: color-mix(in oklab, var(--surface-2) 70%, transparent); font-size: .875rem; color: var(--ink-2); }
+.hours li b { font: 600 1.0625rem "Chakra Petch", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hours svg.i { color: color-mix(in oklab, var(--c) 70%, var(--ink)); }
+
+/* to-do: the work order */
+.todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.todo a { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 10px 8px; border-radius: 12px;
+  text-decoration: none; min-height: 44px; }
+.todo a:hover { background: color-mix(in oklab, var(--c) 10%, transparent); }
+.todo .tn { font: 500 .875rem/1.6 "Chakra Petch", sans-serif; color: color-mix(in oklab, var(--c) 70%, var(--ink));
+  font-variant-numeric: tabular-nums; }
+.todo .tt { overflow-wrap: anywhere; }
+.todo .tn small { display: block; font: 400 .75rem/1.3 "Atkinson Hyperlegible", sans-serif; color: var(--ink-3); }
+
+/* machines: real numbers on real bars */
+.meters { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.meters li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; }
+.meters .v { font: 600 1rem "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums; }
+.meters .track { grid-column: 1 / -1; }
+.meters li[data-s="warn"] .v::after { content: " high"; font: 400 .8125rem "Atkinson Hyperlegible", sans-serif; color: var(--ink-2); }
+.meters li[data-s="bad"] .v::after { content: " too high"; font: 400 .8125rem "Atkinson Hyperlegible", sans-serif; color: var(--ink-2); }
+
+/* placeholders: honest about not existing yet */
+.soon { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.soon span { aspect-ratio: 1; border-radius: 12px; border: 1.5px dashed color-mix(in oklab, var(--c) 45%, var(--line));
+  background: color-mix(in oklab, var(--c) 6%, transparent); }
+
+/* skins: from what the card shows */
+.card[data-skin="void"] { background: radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--c) 16%, transparent), transparent 60%), var(--bg); }
+.card[data-skin="health"][data-s="ok"] { --c: var(--ok); }
+.card[data-skin="health"][data-s="warn"] { --c: var(--warn); }
+.card[data-skin="health"][data-s="bad"] { --c: var(--bad); border-color: color-mix(in oklab, var(--bad) 55%, var(--line)); }
+.card[data-skin="warm"] { background: linear-gradient(160deg, color-mix(in oklab, var(--c) 14%, var(--surface)), var(--surface) 70%); }
+.card[data-skin="sky"] { background:
+  radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--sky, var(--c)) 18%, transparent), transparent 60%), var(--surface); }
+
+/* loading and trouble */
+.card.ghost { min-height: 11rem; background: var(--surface); }
+.card.ghost::after { content: ""; position: absolute; inset: 20px; border-radius: 10px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ink) 5%, transparent), transparent); }
+.trouble { padding: 14px 16px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--warn) 50%, var(--line));
+  background: color-mix(in oklab, var(--warn) 8%, var(--surface)); }
+
+/* ---------- apps: a calm launcher, grouped by shelf ---------- */
+.shelf + .shelf { margin-top: 26px; }
+.shelf h3 { font: 500 1.0625rem/1.3 "Chakra Petch", sans-serif; color: var(--ink-2); margin-bottom: 10px; }
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.app { --c: var(--accent); display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: start;
+  height: 100%; padding: 14px; border-radius: 16px; text-decoration: none; border: 1px solid var(--line);
+  background: linear-gradient(150deg, color-mix(in oklab, var(--accent) 17%, var(--surface)),
+    color-mix(in oklab, var(--ring-b) 10%, var(--surface)));   /* 12-09: theme tint */
+  position: relative; isolation: isolate;
+  transition: border-color .18s ease-out, background-color .18s ease-out, transform .18s ease-out; }
+.app:hover { border-color: color-mix(in oklab, var(--c) 55%, var(--line));
+  background: color-mix(in oklab, var(--c) 7%, var(--surface)); }
+.app .glyph { grid-row: 1 / span 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 13px;
+  color: color-mix(in oklab, var(--c) 85%, var(--ink)); background: color-mix(in oklab, var(--c) 15%, transparent);
+  border: 1px solid color-mix(in oklab, var(--c) 28%, transparent); }
+.app b { font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.app > span { min-width: 0; }
+.app .l { overflow-wrap: anywhere; }
+.app .l { color: var(--ink-2); font-size: .9375rem; line-height: 1.4; }
+.app .s { display: flex; align-items: flex-start; gap: .5rem; margin-top: 6px; font-size: .875rem; color: var(--ink-2); }
+.app .s .dot { margin-top: .3em; }
+.app[data-s="bad"] { border-color: color-mix(in oklab, var(--bad) 60%, var(--line)); }
+.app[data-s="bad"] .s { color: var(--ink); }
+.app[data-skin="cinema"] { background: linear-gradient(150deg, color-mix(in oklab, var(--c) 10%, #050407), color-mix(in oklab, var(--surface) 70%, #050407)); }
+@media (prefers-color-scheme: light-off) {
+  .app[data-skin="cinema"] { background: linear-gradient(150deg, color-mix(in oklab, var(--c) 9%, var(--surface)), var(--surface)); }
+  .card[data-skin="void"] { background: radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--c) 14%, transparent), transparent 60%), var(--surface); }
+  .card::before { opacity: .7; }
+}
+
+footer { padding-block: 0 40px; color: var(--ink-3); font-size: .875rem; }
+
+/* ---------- motion: one moment (the horizon settles in), and only when welcome ---------- */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 200deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .horizon::before { animation: sweep 1.6s cubic-bezier(.16, 1, .3, 1) both; }
+  .horizon { animation: settle 1.6s cubic-bezier(.16, 1, .3, 1) both; }
+  .app:active { transform: scale(.985); }
+}
+@keyframes sweep { from { --sweep: 80deg; opacity: 0; } to { --sweep: 200deg; opacity: .9; } }
+@keyframes settle { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
+@media (forced-colors: active) {
+  .dot { forced-color-adjust: none; }
+  .card, .app { border: 1px solid CanvasText; }
+}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* phones: apps become a two-up launcher (name + live status); the one-line description waits for wider screens */
+@media (max-width: 520px) {
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .app { grid-template-columns: 1fr; gap: 6px; padding: 12px; }
+  .app .glyph { grid-row: auto; width: 2.5rem; height: 2.5rem; }
+  .app .l { display: none; }
+  .app .s { margin-top: 0; font-size: .8125rem; }
+  .card { padding: 16px; }
+  .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+}
+
+/* light mode: bright accents (yellow, peach) are too pale as ink on white, so text and glyphs lean on the ink.
+   Checked by sandbox/a11y.py: the to-do numbers were 2.9:1 before this, 4.5:1 or more after. */
+@media (prefers-color-scheme: light-off) {
+  .todo .tn { color: color-mix(in oklab, var(--c) 32%, var(--ink)); }
+  .card-h .glyph, .app .glyph, .hours svg.i, .wx svg.big { color: color-mix(in oklab, var(--c) 55%, var(--ink)); }
+}
+
+/* =====================================================================================================
+   v2.1 (2026-11-24, Jason's phone review). Same tokens as above; nothing new in the palette.
+   ===================================================================================================== */
+
+/* ---------- power bars: 12 lit cells that charge to the value, then breathe ----------
+   The cells are a mask on the track, so the band (normal range) and the fill are cut the same way. The fill is a
+   transform (scaleX), so charging and breathing never touch layout. Colour = status; the text says it too. */
+.track.pw { position: relative; display: block; height: 8px; border-radius: 2px; overflow: hidden;
+  background: color-mix(in oklab, var(--line) 75%, transparent);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(8.3333% - 2px), transparent calc(8.3333% - 2px) 8.3333%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(8.3333% - 2px), transparent calc(8.3333% - 2px) 8.3333%); }
+.track.pw[data-s="ok"] { --bar: var(--ok); }
+.track.pw[data-s="warn"] { --bar: var(--warn); }
+.track.pw[data-s="bad"] { --bar: var(--bad); }
+.track.pw[data-s="off"], .track.pw[data-s="unknown"], .track.pw[data-s="soon"] { --bar: transparent; }
+.track.pw .band { position: absolute; inset: 0 auto 0 var(--lo, 0%); width: calc(var(--hi, 100%) - var(--lo, 0%));
+  background: color-mix(in oklab, var(--ink-3) 26%, transparent); }
+.track.pw .fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--f, 0));
+  background: linear-gradient(90deg, color-mix(in oklab, var(--bar, var(--ok)) 55%, transparent), var(--bar, var(--ok)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28); }
+.meters li.bw .track.pw .fill { --bar: color-mix(in oklab, var(--accent) 80%, var(--ok)); }   /* traffic: no alarm colour */
+@media (prefers-reduced-motion: no-preference) {
+  /* real elements only: opacity and transform on the fill itself run on the compositor (pseudo-element animations
+     cost a style pass every frame; measured 2026-11-24: 19% of a core with them, see check21.py) */
+  /* only sections on screen animate (home.js sets data-awake); each section charges the first time it is seen */
+  [data-awake="1"] .track.pw .fill { animation: breathe 3.6s ease-in-out calc(var(--i, 0) * -.4s) infinite; }
+  [data-awake="1"]:not(.charged) .track.pw .fill { animation: charge 1.1s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 45ms) both,
+                                                             breathe 3.6s ease-in-out calc(var(--i, 0) * -.4s) infinite; }
+}
+@keyframes charge { from { transform: scaleX(0); } }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@media (forced-colors: active) { .track.pw { border: 1px solid CanvasText; } .track.pw .fill { background: CanvasText; } }
+
+/* ---------- a failing fan: a meteor crashing into its row (and the status word says it) ---------- */
+.hw-r.crash { position: relative; }
+.meteor { position: absolute; right: 0; bottom: -6px; width: 48px; height: 30px; pointer-events: none; }
+.meteor .streak { position: absolute; right: 4px; bottom: 9px; width: 40px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--bad) 60%, var(--ink)) 70%, var(--ink));
+  transform-origin: right center; transform: rotate(-38deg); opacity: 0; }
+.meteor .hit { position: absolute; right: -2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 22%, var(--bad) 42%, transparent 70%); opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-awake="1"] .meteor .streak { animation: fall 2.8s cubic-bezier(.5, 0, .9, .6) infinite; }
+  [data-awake="1"] .meteor .hit { animation: impact 2.8s ease-out infinite; }
+}
+@keyframes fall { 0% { transform: rotate(-38deg) translateX(-60px); opacity: 0; } 8% { opacity: 1; }
+  34% { transform: rotate(-38deg) translateX(0); opacity: 1; } 40%, 100% { transform: rotate(-38deg) translateX(0) scaleX(0); opacity: 0; } }
+@keyframes impact { 0%, 32% { transform: scale(.2); opacity: 0; } 38% { transform: scale(1.7); opacity: 1; }
+  70%, 100% { transform: scale(1); opacity: .8; } }
+
+/* ---------- latency: one slim row ---------- */
+.lat { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.lat li { display: flex; align-items: baseline; gap: .55rem; }
+.lat-v { font: 600 1.125rem "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums; }
+.lat-w { display: inline-flex; align-items: center; gap: .4rem; font-size: .875rem; color: var(--ink-2); }
+.lat li[data-s="bad"] .lat-w { color: var(--ink); font-weight: 700; }
+
+/* ---------- metrics: their own section at the bottom ---------- */
+.metrics .sec-h p { font-size: .9375rem; }
+@media (min-width: 720px) { .metrics .bento .card[data-kind="latency"] { grid-column: 1 / -1; } }
+
+/* ---------- calendar ---------- */
+.cal-body { display: grid; gap: .75rem; }
+.cal-form { display: grid; gap: .5rem; }
+.cal-form label { font-weight: 700; }
+.cal-form input { width: 100%; min-height: 44px; padding: .55rem .75rem; border-radius: 10px; font: inherit; color: var(--ink);
+  background: var(--surface-2); border: 1px solid color-mix(in oklab, var(--ink-3) 70%, var(--line)); }
+.cal-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cal-form input[aria-invalid="true"] { border-color: var(--bad); }
+.cal-form .btn { justify-self: start; min-height: 44px; }
+.hint { color: var(--ink-2); font-size: .875rem; line-height: 1.45; }
+.cal-err { color: var(--ink); font-size: .9375rem; padding: .5rem .75rem; border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--bad) 60%, var(--line)); background: color-mix(in oklab, var(--bad) 10%, var(--surface)); }
+.cal-day h4 { margin: 0 0 4px; font: 500 .9375rem/1.3 "Chakra Petch", sans-serif; color: var(--ink-2); }
+.cal-ev { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cal-ev li { display: grid; grid-template-columns: 5.25rem 1fr; gap: 0 10px; padding: 6px 0;
+  border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+.cal-ev .when { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cal-ev .what { overflow-wrap: anywhere; }
+.cal-ev .where { grid-column: 2; color: var(--ink-3); font-size: .875rem; }
+.cal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-3); font-size: .875rem; }
+.linkish { background: none; border: 0; padding: 10px 4px; min-height: 44px; color: var(--ink-2); text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; }
+.linkish:hover { color: var(--ink); }
+
+/* ---------- the event horizon, bending light (canvas) ---------- */
+/* Only the part of the sky around the hole is a live canvas (a third of the pixels on a desktop: measured 2026-11-24,
+   see sandbox/cpuprobe.py); the rest of the header gets still stars from CSS. The canvas's own stars fade in from its
+   left edge (in home.js, per star: a CSS mask here cost a render surface every frame). */
+.lens { position: absolute; top: 0; right: 0; width: min(100%, 36rem); height: 100%; z-index: -1; pointer-events: none; }
+@media (max-width: 640px) { .lens { width: 100%; } }
+.lensing .top { background:
+  radial-gradient(1px 1px at 23px 31px, color-mix(in oklab, var(--ink) 55%, transparent) 50%, transparent 100%) 0 0 / 97px 89px,
+  radial-gradient(1px 1px at 61px 12px, color-mix(in oklab, var(--ink) 35%, transparent) 50%, transparent 100%) 0 0 / 131px 113px,
+  radial-gradient(1.5px 1.5px at 7px 70px, color-mix(in oklab, var(--ring-b) 60%, transparent) 50%, transparent 100%) 0 0 / 173px 151px,
+  var(--hero); }
+@media (prefers-color-scheme: light-off) { .lensing .top { background: var(--hero); } }
+.lensing .horizon { display: none; }       /* the CSS ring stays as the no-script / no-canvas picture */
+
+/* ---------- the city (from the old wall), under the horizon: a canvas drawn by home.js (see cityFrame) ---------- */
+.city { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--city-h); z-index: -1; pointer-events: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--ring-a) 55%, transparent);
+  background: linear-gradient(to top, color-mix(in oklab, var(--ring-b) 12%, transparent), transparent 75%); }
+@media (forced-colors: active) { .city, .lens { display: none; } }
+
+/* the DJ link: shown only while the stream is live */
+.dj { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: .45rem .9rem; border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--line)); color: var(--ink); text-decoration: none;
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+.dj:hover { border-color: var(--accent); }
+.dj[hidden] { display: none; }
+
+/* =====================================================================================================
+   v2.2 (2026-11-24). Same tokens; no new motion (the spines are still).
+   ===================================================================================================== */
+
+/* day: whose weather this is */
+.card[data-kind="day"] .where { color: var(--ink-2); font-size: .9375rem; margin-top: -.5rem; }
+
+/* notes: the person's open notes, then what they filled in */
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.note-t { display: grid; gap: 2px; padding: 10px 8px; border-radius: 12px; text-decoration: none; min-height: 44px; }
+a.note-t:hover { background: color-mix(in oklab, var(--c) 10%, transparent); }
+.note-t .nt { overflow-wrap: anywhere; font-weight: 700; }
+.note-t .nd { color: var(--ink-2); font-size: .875rem; }
+.profile { margin: 0; display: grid; gap: 8px; }
+.profile div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 10px; }
+.profile dt { color: var(--ink-2); }
+.profile dd { margin: 0; overflow-wrap: anywhere; }
+
+/* shelf: a row of spines (decoration), then the titles */
+.spines { display: flex; align-items: flex-end; gap: 5px; height: 64px; padding: 0 4px;
+  border-bottom: 3px solid color-mix(in oklab, var(--c) 45%, var(--line)); }
+.spines span { flex: 1 1 0; max-width: 26px; height: var(--h, 80%); border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--c) 70%, var(--surface)), color-mix(in oklab, var(--c) 40%, var(--surface)));
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--ink) 18%, transparent); }
+.spines span[data-k="1"] { background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 60%, var(--surface)), color-mix(in oklab, var(--accent) 30%, var(--surface))); }
+.spines span[data-k="2"] { background: linear-gradient(90deg, color-mix(in oklab, var(--flare) 55%, var(--surface)), color-mix(in oklab, var(--flare) 28%, var(--surface))); }
+.books { list-style: none; margin: 0; padding: 0; display: grid; }
+.books li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 7px 0;
+  border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+.books li:first-child { border-top: 0; }
+.books .bt { overflow-wrap: anywhere; }
+.books .bd { color: var(--ink-2); font-size: .875rem; white-space: nowrap; }
+
+/* app tiles: one context line from the app (T1005 part 1) */
+.app .ctx { grid-column: 2; margin-top: 4px; padding-left: .55rem; font-size: .875rem; color: var(--ink);
+  border-left: 2px solid color-mix(in oklab, var(--c) 70%, transparent); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .app .ctx { grid-column: 1; } }
+
+/* footer credit (DB-IP Lite is CC BY 4.0) */
+footer .credit { margin-top: .4rem; color: var(--ink-2); }
+footer a { text-underline-offset: 3px; }
+footer .signout { margin-block: 1rem .25rem; }
+@media (forced-colors: active) { .spines { display: none; } }
+
+/* 12-08 app art: the RealVisXL picture fills the glyph box (same size, so nothing shifts when it loads) */
+.app .glyph.art { padding: 0; overflow: hidden; background: #1b2236; border-color: color-mix(in oklab, var(--c) 35%, transparent); }
+.app .glyph.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 12-08 mood words: a small pill after the status, coloured like the mood picture (text mixed with ink: readable) */
+.app .s .mood { --m: var(--ink-2); flex: none; padding: 0 .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  line-height: 1.5rem; color: color-mix(in oklab, var(--m) 60%, var(--ink)); background: color-mix(in oklab, var(--m) 16%, transparent); }
+.app .s .mood[data-m=calm] { --m: #3d8bff; } .app .s .mood[data-m=action] { --m: #22b8e0; }
+.app .s .mood[data-m=drama] { --m: #e8455b; } .app .s .mood[data-m=celebration] { --m: #d4a11e; }
+.app .s .mood[data-m=busy] { --m: #f08a2c; } .app .s .mood[data-m=frantic] { --m: #ff3b4e; }
+.app .s { flex-wrap: wrap; row-gap: 4px; } .app .s > span:not(.mood):not(.dot) { white-space: nowrap; }   /* 12-08: phone: the mood pill drops below, the status stays on one line */
+
+/* ---------- stars (12-09, v2 redesign part 1/7): round star cores, a breathing halo, the constellation, the eclipse ---------- */
+.app .glyph { position: relative; border-radius: 50%; width: 3.25rem; height: 3.25rem; isolation: isolate;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--c) 35%, transparent), 0 0 18px color-mix(in oklab, var(--c) 30%, transparent); }
+.app .glyph.art img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.app .glyph::before { content: ""; position: absolute; inset: -38%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 45%, transparent), transparent);
+  opacity: .55; transform: scale(.9); }
+.app.big .glyph { width: 4.5rem; height: 4.5rem; }
+.app.big .glyph::before { inset: -45%; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-awake="1"] .app .glyph::before { animation: starbreathe var(--bd, 6s) ease-in-out var(--bp, 0s) infinite; }
+  [data-awake="1"] .apps > li { animation: starfloat calc(var(--bd, 6s) * 1.3) ease-in-out var(--bp, 0s) infinite; }
+  html.still .app .glyph::before, html.still .apps > li { animation: none !important; }
+}
+@keyframes starbreathe { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: .85; transform: scale(1.06); } }
+
+/* wide screens: upright cards (star on top, text under it), slightly staggered, joined by faint lines per row */
+@media (min-width: 900px) {
+  .shelf { position: relative; }
+  .apps { position: relative; z-index: 1; row-gap: 22px; }
+  .app { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding: 18px 14px 16px;
+    align-content: start; background: color-mix(in oklab, var(--surface) 72%, transparent); }
+  .app > * { grid-column: 1; }          /* first check: older rules pinned .ctx to column 2 and squeezed the text */
+  .app .glyph { grid-row: auto; margin-bottom: 6px; }
+  .app .s { justify-content: center; flex-wrap: wrap; }
+  .app .ctx { grid-column: 1; padding: 6px 0 0; border-left: 0; border-top: 1px solid color-mix(in oklab, var(--c) 55%, transparent); }
+  .apps > li:nth-child(3n+2) { margin-top: 18px; }
+  .apps > li:nth-child(3n) { margin-top: 8px; }
+  .shelf svg.constel { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+  .shelf svg.constel path { fill: none; stroke: color-mix(in oklab, var(--ink) 22%, transparent); stroke-width: 1; stroke-dasharray: 2 5; }
+}
+@media (max-width: 520px) { .app .glyph { width: 2.75rem; height: 2.75rem; } .app.big .glyph { width: 3.5rem; height: 3.5rem; } }
+
+/* the eclipse layer (home.js starfield.play); built only on click, removed after */
+.eclipse { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+.eclipse i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; }
+.eclipse .ec-star { background: radial-gradient(closest-side, #fff8e6, color-mix(in oklab, var(--c, var(--flare)) 80%, #fff) 45%, transparent 72%); }
+.eclipse .ec-disk { background: radial-gradient(closest-side, #020104 92%, transparent); }
+.eclipse .ec-corona { box-shadow: 0 0 0 2px color-mix(in oklab, var(--c, var(--flare)) 70%, #fff), 0 0 28px 10px color-mix(in oklab, var(--c, var(--flare)) 60%, transparent); }
+.eclipse .ec-veil { left: 0; top: 0; width: 100vw; height: 100vh; margin: 0; border-radius: 0;
+  background: radial-gradient(circle at var(--x) var(--y), #0b0814, #020104 60%); }
+@media (forced-colors: active) { .app .glyph { box-shadow: none; } .app .glyph::before { display: none; } }
+
+/* 12-09: cards drift a few px (home.js "Motion off" button = html.still stops it) */
+@keyframes starfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.sec-h .motion { margin-left: auto; align-self: center; font: inherit; font-size: .875rem; color: var(--ink-2); cursor: pointer;
+  padding: .45rem .85rem; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.sec-h .motion:hover:not(:disabled) { color: var(--ink); border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); }
+.sec-h .motion:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sec-h .motion:disabled { cursor: default; opacity: .7; }
+
+/* ---------- theme picker (beta, 12-09): small pills, each dot a live preview of its theme ---------- */
+.themes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; padding: 0; border: 0; }
+.themes legend { float: left; margin-right: .25rem; color: var(--ink-2); font-size: .9375rem; }
+.tpill { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .85rem .35rem .45rem;
+  border-radius: 999px; border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent);
+  color: var(--ink); font: inherit; font-size: .875rem; cursor: pointer; }
+.tpill:hover { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); }
+.tpill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tpill[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.tpill .sw { width: 1.75rem; height: 1.75rem; border-radius: 50%; flex: none; position: relative;
+  background: radial-gradient(circle at 50% 50%, var(--bg) 0 34%, transparent 36%),
+    conic-gradient(from 200deg, var(--ring-a), var(--ring-b), var(--accent), var(--ring-a));
+  box-shadow: 0 0 0 1px var(--line); }
+.tpill .sw::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 70% 28%, var(--particle) 0 1.5px, transparent 2px); }
+.live-link { color: var(--ink-2); font-size: .9375rem; }
+
+/* ---------- rocks in the cards (12-09): asteroids + ringed planets, behind the text, clipped to the card ---------- */
+.deco { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.deco svg { position: absolute; right: -5%; top: -12%; width: clamp(90px, 30%, 160px); height: auto; opacity: .7; }   /* top-right: the empty corner */
+.app .deco svg { width: 96px; right: -16px; top: -18px; opacity: .62; }
+.deco .crack { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.deco .glow { filter: drop-shadow(0 0 2px var(--g)) drop-shadow(0 0 5px var(--g)); }
+.deco .ring { fill: none; stroke-width: 2.4; }
+@media (prefers-color-scheme: light-off) {
+  .deco svg { opacity: .5; }
+  .app .deco svg { opacity: .42; }
+  .deco .glow { filter: drop-shadow(0 0 1.5px var(--g)); }
+}
+@media (max-width: 640px) { .deco svg { width: clamp(70px, 30%, 120px); } }
+
+/* ---------- 12-09: the AI art behind each app tile (faded), and the asteroid belt over the cards ---------- */
+.app[data-art] .deco::before { content: ""; position: absolute; inset: 0; background: var(--art) center 30% / cover no-repeat;
+  opacity: .16; filter: saturate(1.15);
+  -webkit-mask-image: radial-gradient(130% 95% at 50% 25%, #000 25%, transparent 80%);
+          mask-image: radial-gradient(130% 95% at 50% 25%, #000 25%, transparent 80%); }
+@media (prefers-color-scheme: light-off) { .app[data-art] .deco::before { opacity: .12; } }
+#apps-sec { position: relative; }
+.belt { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }   /* the visible screen, while the apps are on it; soft fade at its top and bottom edges */
+.belt .drift { position: absolute; left: 0; top: var(--y); width: var(--s); visibility: hidden; }
+.belt .drift svg, .belt .drift img { display: block; width: 100%; height: auto; opacity: var(--o, .75); image-rendering: pixelated; }   /* img: baked pixel sprites (junk/), scaled up square; --o: planets far away are fainter */   /* review 12-09: text stays readable as they pass */
+@keyframes spin { to { transform: rotate(var(--spin)); } }
+@keyframes drift { from { transform: translate(-12vw, 0) rotate(0deg); }
+                   to   { transform: translate(108vw, var(--dy)) rotate(var(--rot)); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-awake="1"] .belt .drift, [data-awake="1"].belt .drift, #apps-sec[data-awake="1"] .belt .drift {
+    visibility: visible; animation: drift var(--dur) linear var(--del) infinite; }
+  #apps-sec[data-awake="1"] .belt .world img { animation: spin var(--sdur) linear var(--sdel) infinite; }   /* planets: slow own spin */
+}
+html.still .belt { display: none; }
+/* 12-09 later: pixel space junk (home.js pixelRock / satellite / specks). Square pixels at every size. */
+.belt .drift.sat svg, .belt .drift.sat img { opacity: .7; }   /* lower than rocks: it is bigger and can cross card text */
+.belt .specks { position: absolute; left: 0; top: 0; width: var(--px); height: var(--px); visibility: hidden; }
+.belt .specks + .specks { opacity: .85; }
+@keyframes specks { from { transform: translateX(0); } to { transform: translateX(-100vw); } }
+@media (prefers-reduced-motion: no-preference) {
+  #apps-sec[data-awake="1"] .belt .specks { visibility: visible; animation: specks 140s linear infinite; }
+  #apps-sec[data-awake="1"] .belt .specks + .specks { animation-duration: 75s; }
+}
+/* comets: a head and a fading tail; most of each cycle they are off screen, so one crosses now and then */
+.belt .comet { position: absolute; left: -12%; top: var(--y); width: var(--len); height: 2px; border-radius: 2px;
+  transform-origin: right center; visibility: hidden;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--particle) 55%, transparent) 65%, #fff); }
+.belt .comet::after { content: ""; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 8px 3px color-mix(in oklab, var(--particle) 80%, transparent); }
+@keyframes comet { 0% { transform: rotate(var(--ang)) translateX(0); opacity: 0; } 2% { opacity: 1; }
+  16% { transform: rotate(var(--ang)) translateX(135vw); opacity: 1; } 17%, 100% { transform: rotate(var(--ang)) translateX(135vw); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  #apps-sec[data-awake="1"] .belt .comet { visibility: visible; animation: comet var(--cdur) linear var(--cdel) infinite; }
+}
+/* UX check 12-09: header controls reach a 44px tap height (were 40 and 23) */
+.top .btn { min-height: 2.75rem; }
+.live-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; }
+/* review 12-09: on a phone the four theme pills fit one row (name stays, dot shrinks, tap height stays 44px) */
+@media (max-width: 480px) {
+  .themes { gap: .3rem; flex-wrap: nowrap; }
+  .themes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still read aloud */
+  .tpill { padding: .25rem .5rem .25rem .3rem; gap: .3rem; font-size: .75rem; white-space: nowrap; }
+  .tpill .sw { width: 1.125rem; height: 1.125rem; }
+}

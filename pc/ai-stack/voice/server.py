@@ -13,7 +13,7 @@ Three engines, chosen with VOICE_ENGINE:
               wrong tool here and, worse, a setting that silently ignored every
               recording you made. Selecting it now fails with an explanation.
   luxtts      ~1GB VRAM, Apache-2.0, clones from a 10-30s clip, ~150x realtime.
-              This is how you get Dee's actual voice on the phone. Emits 48kHz.
+              This is how you get Pat's actual voice on the phone. Emits 48kHz.
   chatterbox  ~1.5GB, clones, supports [laugh]/[sigh] tags.
 
 If a cloning engine fails to load, it falls back to Chatterbox rather than
@@ -43,7 +43,7 @@ log = logging.getLogger("voice")
 VOICES_DIR = Path(os.environ.get("VOICES_DIR", "/voices"))
 ENGINE = os.environ.get("VOICE_ENGINE", "luxtts").lower()
 DEVICE = os.environ.get("VOICE_DEVICE", "cuda")
-DEFAULT_VOICE = os.environ.get("VOICE_DEFAULT", "dee")
+DEFAULT_VOICE = os.environ.get("VOICE_DEFAULT", "pat")
 
 # Per-voice pace, e.g. VOICE_SPEEDS="Randy=0.9,Randy-tuned=0.9". 1.0 = as
 # synthesized; below slows without touching pitch (ffmpeg atempo). A voice
@@ -332,7 +332,7 @@ def get_engine():
         if ENGINE == "kokoro":
             # Kokoro was REMOVED from this image deliberately. It has 50 preset
             # voices and cannot clone -- and cloning is the entire point here,
-            # since the stack speaks as Jason, Dee and Randy.
+            # since the stack speaks as Jason, Pat and Randy.
             #
             # Failing with a sentence beats an ImportError from a package that
             # isn't installed, which would send you looking for a broken build

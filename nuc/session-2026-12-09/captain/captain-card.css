@@ -1,0 +1,287 @@
+/* From Uiverse.io by MijailVillegas - https://uiverse.io/MijailVillegas/empty-otter-85
+   MIT License, Copyright (c) MijailVillegas (Mijail Friedrich Alexander Villegas Murillo)
+
+   captain-card.css - STARTER for P2-UI-captain-theme-home-light-look-futuristic (2026-12-09, Jason: "Kinda cyber
+   punk", "Ticket + starter file", middle = "App picture + status"). NOT wired into /home: Jason adapts it on
+   /home-beta himself. Look and animations are the Uiverse card's, unchanged; only these were changed:
+   - every class renamed with a cp- prefix (the original .container / .title / .card-* would hit home.css);
+   - .cp-card gets position: relative + isolation, so the ::before / ::after layers sit on the card, not the page
+     (the original relied on no positioned ancestor);
+   - the 4 social icons are gone: the middle holds the app's cadet picture (.cp-art) and its status line (.cp-status);
+   - the whole card is the link (a.cp-card-link), with a visible focus ring;
+   - prefers-reduced-motion: no rotation, no glitch, no shadow blink (static glow kept).
+   Not tested in a browser yet: preview with captain-card.html next to this file. */
+
+.cp-wrap {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-style: italic;
+  font-weight: bold;
+  display: flex;
+  margin: auto;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1em;
+}
+
+.cp-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 4px;
+}
+
+.cp-card-link:focus-visible {
+  outline: 3px solid hsl(192, 100%, 70%);
+  outline-offset: 6px;
+}
+
+/* 12-09 Jason: "The glow is different on the mood". The two glow colours come from data-mood on .cp-card-link
+   (calm = the Uiverse cyan/purple). The keyframes mix them with transparent where the original used alpha. */
+.cp-card-link { --cp-g1: #4090b5; --cp-g2: #9e30a9; position: relative; }
+.cp-card-link[data-mood="action"] { --cp-g1: #2f7dff; --cp-g2: #22e3ff; }
+.cp-card-link[data-mood="drama"] { --cp-g1: #c0182f; --cp-g2: #ff6a2b; }
+.cp-card-link[data-mood="celebration"] { --cp-g1: #ffc23d; --cp-g2: #ff4fd8; }
+.cp-card-link[data-mood="busy"] { --cp-g1: #e6a817; --cp-g2: #1fb5a3; }
+.cp-card-link[data-mood="frantic"] { --cp-g1: #ff2244; --cp-g2: #ffcc00; }
+
+.cp-card-glow {
+  filter: drop-shadow(46px 36px 24px var(--cp-g1)) drop-shadow(-55px -40px 25px var(--cp-g2));
+  animation: cp-blinkShadowsFilter 8s ease-in infinite;
+}
+
+.cp-card {
+  position: relative;   /* added: anchors ::before / ::after to the card */
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+  padding: 1em;
+  grid-template-rows: 0.1fr 0.7fr 0.25fr;
+  background-color: hsl(296, 59%, 10%);
+  width: 10em;
+  aspect-ratio: 9/16;
+  -webkit-clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+  clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+}
+
+.cp-card::before {
+  content: "";
+  position: absolute;
+  width: 250%;
+  aspect-ratio: 1/1;
+  transform-origin: center;
+  background: linear-gradient(to bottom, transparent, transparent, #66e0ff, #66e0ff, #e366ff, #e366ff, transparent, transparent), linear-gradient(to left, transparent, transparent, #66e0ff, #66e0ff, #e366ff, #e366ff, transparent, transparent);
+  animation: cp-rotate 5s infinite linear;
+}
+
+.cp-card::after {
+  content: "";
+  position: absolute;
+  top: 1%;
+  left: 1%;
+  width: 98%;
+  height: 98%;
+  background: repeating-linear-gradient(to bottom, transparent 0%, rgba(64, 144, 181, 0.6) 1px, rgb(0, 0, 0) 3px, rgba(64, 144, 181, 0.3019607843) 5px, #153544 4px, transparent 0.5%), repeating-linear-gradient(to left, hsl(295, 60%, 12%) 100%, hsla(295, 60%, 12%, 0.99) 100%);
+  box-shadow: inset 0px 0px 30px 40px hsl(296, 59%, 10%);
+  -webkit-clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+  clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+  /* animation: cp-backglitch 94ms linear infinite;  12-09 Jason "Drop it": ~12% phone CPU for a 0.2% lightness change */
+}
+
+.cp-card-title {
+  z-index: 80;
+  -webkit-clip-path: polygon(90% 0, 100% 100%, 0% 100%, 0% 0%);
+  clip-path: polygon(90% 0, 100% 100%, 0% 100%, 0% 0%);
+  background: linear-gradient(90deg, rgba(255, 254, 250, 0) 0%, rgba(102, 224, 255, 0.3) 27%, rgba(102, 224, 255, 0.3) 63%, rgba(255, 255, 255, 0) 100%), linear-gradient(0deg, rgba(102, 224, 255, 0.3) 0%, rgba(255, 255, 255, 0) 10%, rgba(255, 255, 255, 0) 96%, rgba(102, 224, 255, 0.3) 100%);
+  width: 98%;
+  font-size: 1.2em;
+}
+
+.cp-title {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: right;
+  padding-right: 0.9em;   /* added: the slanted title strip (90% clip) cut off the last letters */
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  color: hsl(192, 100%, 88%);
+  font-size: 1em;
+  transition: all ease-in-out 2s linear;
+}
+
+/* the middle: was 4 social icons (.svg-card), now the app's picture + status, same frame look */
+.cp-card-body {
+  padding-block: 1.5em;
+  padding-inline: 1em;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  justify-content: space-around;
+  align-items: center;
+  align-content: center;
+}
+
+.cp-art {
+  width: 4.5em;
+  aspect-ratio: 1/1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(90deg, transparent 0%, rgba(102, 224, 255, 0.2) 27%, rgba(102, 224, 255, 0.2) 63%, transparent 100%);
+  transition: 0.5s;
+}
+
+.cp-art img {
+  width: 80%;
+  height: auto;
+  border-radius: 50%;
+}
+
+.cp-status {
+  color: hsl(192, 100%, 88%);
+  font-size: 0.75em;
+  font-style: normal;
+}
+
+.cp-card-link:hover .cp-art,
+.cp-card-link:focus-visible .cp-art {
+  filter: brightness(1.2);
+}
+
+.cp-card-footer {
+  padding-inline: 1em;
+  z-index: 80;
+}
+
+.cp-card-footer .cp-title {
+  font-size: 0.8em;
+  text-align: center;
+}
+
+@keyframes cp-backglitch {
+  0% { box-shadow: inset 0px 20px 30px 40px hsl(296, 59%, 10%); }
+  50% { box-shadow: inset 0px -20px 30px 40px hsl(296, 59%, 10.2%); }
+  to { box-shadow: inset 0px 20px 30px 40px hsl(296, 59%, 10%); }
+}
+
+@keyframes cp-rotate {
+  0% { transform: rotate(0deg) translate(-50%, 20%); }
+  50% { transform: rotate(180deg) translate(40%, 10%); }
+  to { transform: rotate(360deg) translate(-50%, 20%); }
+}
+
+@keyframes cp-blinkShadowsFilter {   /* same steps as the Uiverse card, colours from the mood */
+  0% { filter: drop-shadow(46px 36px 28px color-mix(in srgb, var(--cp-g1) 34%, transparent)) drop-shadow(-55px -40px 28px var(--cp-g2)); }
+  25% { filter: drop-shadow(46px -36px 24px color-mix(in srgb, var(--cp-g1) 90%, transparent)) drop-shadow(-55px 40px 24px var(--cp-g2)); }
+  50% { filter: drop-shadow(46px 36px 30px color-mix(in srgb, var(--cp-g1) 90%, transparent)) drop-shadow(-55px 40px 30px color-mix(in srgb, var(--cp-g2) 29%, transparent)); }
+  75% { filter: drop-shadow(20px -18px 25px color-mix(in srgb, var(--cp-g1) 90%, transparent)) drop-shadow(-20px 20px 25px color-mix(in srgb, var(--cp-g2) 29%, transparent)); }
+  to { filter: drop-shadow(46px 36px 28px color-mix(in srgb, var(--cp-g1) 34%, transparent)) drop-shadow(-55px -40px 28px var(--cp-g2)); }
+}
+
+
+/* added: /home rule, nothing moves under reduced motion (the static glow and edge stay) */
+@media (prefers-reduced-motion: reduce) {
+  .cp-card-glow, .cp-card::before, .cp-card::after { animation: none; }
+  .cp-art { transition: none; }
+}
+
+/* ---------- 12-09 Jason: "Can they scroll and glitch like as if they have a virus" ----------
+   Opt-in: add class cp-infected to .cp-card-link (e.g. when the app is down or the mood is frantic, or on every card).
+   - scroll: a noise band rolls down the card all the time (.cp-card-body::before), and the middle slips like a TV
+     losing vertical hold once per cycle (cp-roll);
+   - glitch: title and picture tear into sliced, sideways-shifted strips with a red/cyan split (cp-tear, cp-split).
+   Bursts are short (about 0.4 s) and come once per 4.5 s cycle: under the WCAG 2.3.1 limit of 3 flashes a second.
+   Cards fall out of step through --bp (home.js appTile already sets it per tile; the preview sets it by hand).
+   Reduced motion: none of this runs (block at the end). */
+.cp-infected .cp-card-body { position: relative; }
+/* 12-09 later: the CSS tear / colour split / slip below were replaced by captain-card.js (Jason sent a PixiJS RGB-split
+   + glitch-slice effect: "Same look, no library", "Whole card"). Keyframes cp-roll / cp-tear / cp-split are kept
+   unused for reference. The scrolling band stays (Jason: "scroll and glitch"). */
+.cp-infected .cp-card-body::before {
+  content: "";
+  position: absolute;
+  inset-inline: -1em;
+  top: 0;
+  height: 18%;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(227, 102, 255, 0.35) 0 1px, transparent 1px 3px),
+              linear-gradient(to bottom, transparent, rgba(102, 224, 255, 0.25), transparent);
+  mix-blend-mode: screen;
+  animation: cp-band 2.6s linear infinite;
+}
+
+@keyframes cp-band {   /* the scrolling noise band, top to bottom */
+  from { transform: translateY(-120%); }
+  to { transform: translateY(620%); }
+}
+@keyframes cp-roll {   /* vertical-hold slip: still most of the time, then a jump, a bounce, back */
+  0%, 78% { transform: none; }
+  80% { transform: translateY(-14%); }
+  82% { transform: translateY(9%) skewX(-4deg); }
+  84% { transform: translateY(-3%); }
+  86%, 100% { transform: none; }
+}
+@keyframes cp-tear {   /* sliced strips shift sideways during the burst */
+  0%, 79% { clip-path: none; transform: none; }
+  80% { clip-path: inset(10% 0 58% 0); transform: translateX(-8px); }
+  81.5% { clip-path: inset(62% 0 8% 0); transform: translateX(10px); }
+  83% { clip-path: inset(30% 0 40% 0); transform: translateX(-5px); }
+  84.5% { clip-path: inset(0 0 75% 0); transform: translateX(6px); }
+  86%, 100% { clip-path: none; transform: none; }
+}
+@keyframes cp-split {   /* red/cyan colour split on the text */
+  0%, 79% { text-shadow: none; }
+  80% { text-shadow: -3px 0 rgba(255, 40, 90, 0.85), 3px 0 rgba(102, 224, 255, 0.85); }
+  83% { text-shadow: 2px 0 rgba(255, 40, 90, 0.85), -2px 0 rgba(102, 224, 255, 0.85); }
+  86%, 100% { text-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-infected .cp-card-body::before { display: none; }
+}
+
+/* ---------- 12-09 Jason: "they all have a slight different hue and some have cracks on the screen as if they were broken" ----------
+   Hue: --cp-hue (a few degrees, e.g. -20deg..20deg; home.js can take it from the title hash like --bd) turns the
+   frame only (edge, scan lines, title strip), never the app picture.
+   Cracks: class cp-cracked (or cp-cracked cp-cracked-2 for the second pattern) lays cracked glass over the screen,
+   clipped to the card shape, no clicks caught. Static, so it stays under reduced motion too. */
+.cp-card::before, .cp-card::after, .cp-card-title { filter: hue-rotate(var(--cp-hue, 0deg)); }
+
+.cp-cracked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  -webkit-clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+  clip-path: polygon(0 0, 85% 0, 100% 14%, 100% 60%, 92% 65%, 93% 77%, 99% 80%, 99% 90%, 89% 100%, 0 100%);
+  background: no-repeat var(--cp-crack-x, 50%) var(--cp-crack-y, 40%) / var(--cp-crack-s, 70%) auto url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 160'%3E%3Cg fill='none' stroke='%23e8f6ff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke-opacity='.6' stroke-width='.7'%3E%3Cpath d='M62 38 L48 22 L41 4'/%3E%3Cpath d='M62 38 L80 30 L90 33'/%3E%3Cpath d='M62 38 L70 60 L66 84 L74 112'/%3E%3Cpath d='M62 38 L38 50 L18 47 L0 58'/%3E%3Cpath d='M62 38 L52 70 L40 92 L44 128 L36 160'/%3E%3C/g%3E%3Cg stroke-opacity='.35' stroke-width='.4'%3E%3Cpath d='M48 22 L58 14'/%3E%3Cpath d='M70 60 L84 66'/%3E%3Cpath d='M38 50 L32 66 L20 74'/%3E%3Cpath d='M52 70 L64 78'/%3E%3Cpath d='M40 92 L26 100'/%3E%3Ccircle cx='62' cy='38' r='3'/%3E%3Ccircle cx='62' cy='38' r='7' stroke-dasharray='3 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+/* second pattern: mirrored. The clip shape is mirrored too, so after the flip it matches the card again
+   (12-09 first try also moved it down 18%: the cracks then spilled below the card). */
+.cp-cracked.cp-cracked-2::after {
+  transform: scaleX(-1);
+  -webkit-clip-path: polygon(100% 0, 15% 0, 0 14%, 0 60%, 8% 65%, 7% 77%, 1% 80%, 1% 90%, 11% 100%, 100% 100%);
+  clip-path: polygon(100% 0, 15% 0, 0 14%, 0 60%, 8% 65%, 7% 77%, 1% 80%, 1% 90%, 11% 100%, 100% 100%);
+}
+
+/* 12-09 Jason: "not the whole image and it's random". Cracks are now a patch (--cp-crack-s of the card width, at
+   --cp-crack-x / --cp-crack-y); captain-card.js picks which cards crack and where, from the title (same every load).
+   The glitch: captain-card.js puts filter url(#cp-glitch) on one random .cp-card at random times (class
+   cp-glitching), changing the slice seed and RGB offsets each frame. */
+.cp-card.cp-glitching { filter: url(#cp-glitch); }
+
+/* 12-09 design review: CPU. 24 cards on a phone (Chromium, 4x CPU slow-down, 412 px wide) kept the main thread 45%
+   busy at idle: glow filter + spinning edge + 94 ms shadow flicker on every card, mostly off screen. captain-card.js
+   marks cards more than 100 px off screen cp-asleep and their animations pause: 22% busy, on-screen look unchanged. */
+.cp-card-link.cp-asleep .cp-card-glow,
+.cp-card-link.cp-asleep .cp-card::before,
+.cp-card-link.cp-asleep .cp-card::after,
+.cp-card-link.cp-asleep .cp-card-body::before { animation-play-state: paused; }

@@ -1,0 +1,14 @@
+# NOT used by anything here. Add ONLY when Jason says go, on the machine that will run weather-validation:
+#   docker compose -f compose.yml -f compose.restart.snippet.yml up -d
+# (the restart policy lives only in this file; compose.yml and wv.sh never set one).
+services:
+  reference-db:
+    restart: unless-stopped
+  forecast-db:
+    restart: unless-stopped
+  reference-loader:
+    restart: unless-stopped
+  forecast-logger:
+    restart: unless-stopped
+  nightly:
+    restart: unless-stopped

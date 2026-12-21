@@ -1,0 +1,33 @@
+# beets config for the music sort (2026-12-08). COPY only: originals are never moved or changed.
+directory: /music/Library
+library: /config/library.db
+plugins: musicbrainz fetchart embedart duplicates info inline
+import:
+  copy: yes
+  move: no
+  write: yes            # tags are written to the NEW copy only (copy happens first)
+  quiet: yes            # no prompts; only confident matches are imported
+  quiet_fallback: skip  # unsure albums are skipped and listed in the log -> Library-needs-a-look later
+  incremental: yes      # re-runs skip folders already done
+  duplicate_action: keep  # duplicates are handled in a later, separate step
+  log: /config/import.log
+# YouTube folders: Jason 12-08 "YouTube is DRM, do not add it". Library*: the output itself.
+ignore: [".*", "*~", "@eaDir", "#recycle", "*.tsi", "Thumbs.db", "[Yy]ou[Tt]ube*", "Traktor", "Music Vids", "Library", "Library-needs-a-look"]
+# pilot fixes 2026-12-08: $multidisc is not a beets field (was always true -> 01-02 on every song);
+# year = original release year (Plastic Beach showed its 2025 reissue).
+item_fields:
+  multidisc: 1 if disctotal > 1 else 0
+  oyear: original_year or year
+paths:
+  default: $albumartist/$album%if{$oyear, ($oyear)}%aunique{}/%if{$multidisc,$disc-}$track $title
+  singleton: Singles/$artist/$title
+  comp: Compilations/$album%if{$oyear, ($oyear)}%aunique{}/%if{$multidisc,$disc-}$track $title
+fetchart:
+  auto: yes
+  maxwidth: 1200
+  sources: [filesystem, coverart, itunes, amazon, albumart]
+embedart:
+  auto: yes
+  maxwidth: 1200   # pilot: 11 FLACs failed 'block is too long' with full-size covers
+musicbrainz:
+  user_agent_contact: none

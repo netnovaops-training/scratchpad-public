@@ -1,0 +1,56 @@
+/* captain-home.css - Captain monitors on /home (2026-12-09, Jason: "Make it live", light and dark).
+   Loads after home.css and the Captain card CSS. Everything is under html.captain: remove that class from
+   index.html and the star tiles come back untouched. The tile is still a.app (home.js appTile + captainWrap);
+   these rules switch the star-tile look off and lay the monitors out. */
+
+/* layout: monitors in centred rows; 2 per row on a 390 px phone */
+html.captain .apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4em 3.2em; padding: 2.2em .5em 3.2em; }
+html.captain .apps > li { animation: none !important; margin: 0 !important; }
+
+/* the star tile look, off (home.css .app box, the halo star, the faded art and the asteroid box) */
+html.captain .app, html.captain .app:hover, html.captain .app[data-skin], html.captain .app[data-s="bad"] {
+  display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
+html.captain .app:active { transform: none; }
+html.captain .app .glyph::before, html.captain .app .deco { display: none; }
+html.captain .app .glyph, html.captain .app.big .glyph { width: 4.5em; height: auto; margin: 0; padding: 0; border: 0;
+  border-radius: 0; box-shadow: none; grid-row: auto; color: hsl(192, 100%, 80%); }
+html.captain .app .glyph.art { background: linear-gradient(90deg, transparent 0%, rgba(102, 224, 255, 0.2) 27%, rgba(102, 224, 255, 0.2) 63%, transparent 100%); }
+html.captain .app .glyph.art img { width: 80%; height: auto; border-radius: 50%; }
+
+/* inside the monitor the screen is always dark, in light mode too: the theme's ink tokens are set to light ink here */
+html.captain .cp-card { --ink: hsl(192, 100%, 92%); --ink-2: hsl(200, 45%, 78%); --ink-3: hsl(205, 25%, 60%); color: var(--ink);
+  font-weight: 600; }
+html.captain .cp-card-title .cp-title { font-family: inherit; font-style: italic; font-weight: 700; font-size: 1em; }
+html.captain .app .s { justify-content: center; margin-top: 0; font-size: .75em; color: var(--ink-2); }
+html.captain .app .s .mood { color: var(--ink); }
+html.captain .cp-card-footer { display: grid; gap: .3em; padding-inline: .8em; }
+html.captain .cp-card-footer .l { font-size: .72em; line-height: 1.3; color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+html.captain .cp-card-footer .ctx { font-size: .7em; color: var(--ink); padding: .3em 0 0; border: 0;
+  border-top: 1px solid hsl(192 100% 70% / .35); margin: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* the 9:16 screen holds title, picture, status, mood, line and the app's own line: less air around the picture */
+html.captain .cp-card-body { padding-block: .7em; gap: .5em; }
+/* a dark edge on the screen text, so damage drawn over it (cracks, rust) never hides it */
+html.captain .cp-card { text-shadow: 0 0 2px #05030a, 0 0 4px #05030a; }
+html.captain .cp-card-link:focus-visible { outline-offset: 10px; }
+
+/* "Your page" stays the biggest */
+html.captain .app.big .cp-card { width: 11.5em; }
+
+@media (max-width: 520px) {
+  html.captain .apps { gap: 3.2em 1.4em; padding-inline: 0; }
+  html.captain .cp-card, html.captain .app.big .cp-card { width: 9.4em; }
+  html.captain .cp-card-footer .l { display: none; }
+}
+
+/* light mode: the monitors stay dark screens; the glow needs more colour to show on a light page */
+@media (prefers-color-scheme: light) {
+  html.captain .cp-card-glow::before { opacity: .9; }
+  html.captain .cp-card-glow::after { opacity: .8; }
+}
+
+/* home.js "Motion off" (html.still): the infected noise band stops too */
+html.still .cp-infected .cp-card-body::before { display: none; }
+
+@media (forced-colors: active) { html.captain .cp-card { border: 1px solid CanvasText; } }

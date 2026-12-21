@@ -61,7 +61,7 @@ function Head { param($m) Write-Host ""; Write-Host "== $m" -ForegroundColor Cya
 function Say  { param($m) Write-Host "         $m" -ForegroundColor DarkGray }
 
 $compose = @("compose", "-f", "docker-compose.yml", "-f", "docker-compose.web.yml")
-# ONE hostname. The sites moved under paths -- /dee, /mama, /casey, /legacy -- so
+# ONE hostname. The sites moved under paths -- /pat, /mama, /casey, /legacy -- so
 # teewithmsdee.example.org and peeweelegacy.ddns.net are no longer served and no
 # longer checked. Leaving them here would fail the DNS step and stop the run for
 # names nothing depends on.
@@ -310,7 +310,7 @@ $apps = @(
     @{ n = "legacy";  p = 8012; what = "photos (/legacy)";      tool = "wget"   },
     @{ n = "casey";     p = 8000; what = "career portal (/casey)";  tool = "python" },
     @{ n = "mom";     p = 8001; what = "Tech Help (/mama)";     tool = "python" },
-    @{ n = "teabook"; p = 8002; what = "Tea Miss Dee";          tool = "python" },
+    @{ n = "teabook"; p = 8002; what = "Tea Miss Pat";          tool = "python" },
     @{ n = "kitchen"; p = 8003; what = "recipes (/kitchen)";    tool = "python" },
     # Mealie is a third-party image with neither wget nor curl, but it is
     # python-based, so the python probe works. It has NO /healthz -- that

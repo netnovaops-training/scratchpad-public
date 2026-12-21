@@ -1,12 +1,12 @@
 # =============================================================================
-#  Tea Miss Dee — what can be booked, and when.
+#  Tea Miss Pat — what can be booked, and when.
 #
 #  Copy to  config/services.yaml  and edit. Changes take effect on the next
-#  request; no restart needed. Dee can edit this file herself in Notepad.
+#  request; no restart needed. Pat can edit this file herself in Notepad.
 #
 #  Every time here is LOCAL time in the `timezone` below.
 #
-#  THIS IS A COMPANIONSHIP SERVICE. The thing being booked is Dee's time and
+#  THIS IS A COMPANIONSHIP SERVICE. The thing being booked is Pat's time and
 #  her company. Errands and appointments happen DURING a visit -- they're
 #  noted on the booking, not booked separately. That's why the list below is
 #  visit lengths rather than tasks.
@@ -17,9 +17,9 @@
 timezone: America/Los_Angeles          # Nevada
 
 business:
-  name: Tea Miss Dee
+  name: Tea Miss Pat
   # Read back to callers on confirmation. Short -- it gets spoken aloud.
-  confirmation_phrase: "You're all set. Miss Dee is looking forward to it."
+  confirmation_phrase: "You're all set. Miss Pat is looking forward to it."
 
 # When she works. Omit a day entirely to close it.
 hours:
@@ -94,7 +94,7 @@ services:
       - who_is_it_for
       - what_theyd_enjoy
 
-  # An appointment they need to be at, with Dee alongside for the whole thing --
+  # An appointment they need to be at, with Pat alongside for the whole thing --
   # the waiting room included, which is usually the part people dread.
   - id: visit_appointment
     name: Appointment company

@@ -773,7 +773,7 @@ pub(crate) fn issue_session(state: &AppState, email: &str, next: &str) -> Respon
 
 /// Which of common::people::ALL_APPS a forwarded request URI belongs to, or
 /// None for anything not on the per-app toggle (the admin panel, /auth
-/// itself, /dee, /legacy -- being on the sign-in list is still the only gate
+/// itself, /pat, /legacy -- being on the sign-in list is still the only gate
 /// there).
 ///
 /// DERIVED FROM ALL_APPS, NOT HAND-WRITTEN. This used to be a chain of
@@ -1779,7 +1779,7 @@ mod tests {
     fn pages_outside_the_toggle_are_not_restricted_here() {
         assert_eq!(app_for_uri("/admin/people"), None);
         assert_eq!(app_for_uri("/auth/"), None);
-        assert_eq!(app_for_uri("/dee/whatever"), None);
+        assert_eq!(app_for_uri("/pat/whatever"), None);
         assert_eq!(app_for_uri("/legacy/old-site"), None);
         assert_eq!(app_for_uri("/"), None);
     }

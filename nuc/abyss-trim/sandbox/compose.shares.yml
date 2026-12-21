@@ -1,0 +1,34 @@
+# Abyss managed shares sandbox (2026-11-24). Project abyssshares-sb (never nuc-homelab). Made and torn down by
+# shares-sb.sh. sb.env (mode 600, openssl rand, never printed): ABYSS_PROXY_SECRET. No keyring origin here (the
+# page falls back to the recovery code). Port (loopback only, reached from the PC with ssh -L): 18347.
+name: abyssshares-sb
+services:
+  abyss:
+    build: ./abyss
+    image: abyssshares-sb-abyss
+    tmpfs: ["/alerts:uid=1000,gid=1000,mode=700"]
+    volumes: ["./run/data:/data"]
+    environment:
+      - ABYSS_ADMIN_EMAILS=pw@example.test
+      - ABYSS_ALLOWED_PEERS=10.251.47.10,127.0.0.1
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+      - ABYSS_IP_LIMIT=5000
+      - ABYSS_GUEST_IP_LIMIT=200
+      - ABYSS_PER_HOUR=500
+      - ABYSS_PUBLIC_URL=http://127.0.0.1:18347
+      - ABYSS_SWEEP_SECONDS=5
+      - ABYSS_ALERT_FILE=/alerts/abyss.alert
+      - ABYSS_HANDOFF_ORIGIN=
+    networks:
+      front: {ipv4_address: 10.251.47.20}
+  caddy:
+    image: caddy:2.11.4-alpine
+    ports: ["127.0.0.1:18347:80"]
+    volumes: ["./Caddyfile.sandbox:/etc/caddy/Caddyfile:ro"]
+    environment:
+      - ABYSS_PROXY_SECRET=${ABYSS_PROXY_SECRET}
+    networks:
+      front: {ipv4_address: 10.251.47.10}
+networks:
+  front:
+    ipam: {config: [{subnet: 10.251.47.0/24}]}

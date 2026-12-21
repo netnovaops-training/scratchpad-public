@@ -1,0 +1,32 @@
+# Used ONLY by `./wv.sh test` (project wv-test): distinct container names so it can run beside a real install,
+# plus a throwaway stand-in for the garden database so the export's read-only path can be tested with the real
+# garden schema. Never used for real runs.
+services:
+  reference-db:
+    container_name: wv-test-reference-db
+  forecast-db:
+    container_name: wv-test-forecast-db
+  reference-loader:
+    container_name: wv-test-reference-loader
+  forecast-logger:
+    container_name: wv-test-forecast-logger
+  nightly:
+    container_name: wv-test-nightly
+  garden-test-db:
+    container_name: wv-test-garden-db
+    image: mariadb:11
+    networks: [db]
+    mem_limit: 384m
+    environment:
+      MARIADB_DATABASE: juns_garden_db
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/garden_root
+    secrets: [garden_root]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+secrets:
+  garden_root: {file: "${SECRETS_DIR}/garden_root.txt"}

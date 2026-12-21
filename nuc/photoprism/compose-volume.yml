@@ -1,0 +1,6 @@
+  nas_pictures:   # 2026-11-24 PhotoPrism originals: NAS share "Pictures", mounted READ-ONLY (ro + 0444/0555)
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.68/Pictures"
+      o: "username=homelab,password=${NAS_HOMELAB_PASSWORD},vers=3.0,uid=1000,gid=1000,ro,file_mode=0444,dir_mode=0555,noserverino"

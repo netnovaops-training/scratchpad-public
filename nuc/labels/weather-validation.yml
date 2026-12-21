@@ -1,0 +1,35 @@
+# docker-compose.labels.yml - home.* labels (P2-OPS-give-container-home-labels-list-services, plan step 4).
+# Written by hand 2026-12-13 (autopilot) from this compose file, its comments and Caddyfile.nuc.
+# Not applied: add it with -f after the base file(s) at a quiet time (labels change = recreate).
+# Apply: cd ~/weather-validation-src/weather-validation && docker compose -f compose.yml -f compose.restart.snippet.yml -f docker-compose.labels.yml up -d
+services:
+  reference-db:
+    labels:
+      home.route: "internal"
+      home.backup: "ref_data"
+      home.docs: "docs/services/weather-validation.md"
+      home.purpose: "Weather validation: reference weather database (MariaDB)"
+  forecast-db:
+    labels:
+      home.route: "internal"
+      home.backup: "fc_data"
+      home.docs: "docs/services/weather-validation.md"
+      home.purpose: "Weather validation: logged forecasts database (MariaDB)"
+  reference-loader:
+    labels:
+      home.route: "internal"
+      home.backup: "none"
+      home.docs: "docs/services/weather-validation.md"
+      home.purpose: "Weather validation: loads reference observations"
+  forecast-logger:
+    labels:
+      home.route: "internal"
+      home.backup: "none"
+      home.docs: "docs/services/weather-validation.md"
+      home.purpose: "Weather validation: records each forecast as issued"
+  nightly:
+    labels:
+      home.route: "internal"
+      home.backup: "export folder (EXPORT_DIR)"
+      home.docs: "docs/services/weather-validation.md"
+      home.purpose: "Weather validation: nightly forecast-vs-actual comparison and export"

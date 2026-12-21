@@ -1,0 +1,63 @@
+# beets config for the music sort (2026-12-08). COPY only: originals are never moved or changed.
+directory: /music/Library
+library: /config/library.db
+plugins: musicbrainz fetchart embedart duplicates info inline
+import:
+  copy: yes
+  move: no
+  write: yes            # tags are written to the NEW copy only (copy happens first)
+  quiet: yes            # no prompts; only confident matches are imported
+  quiet_fallback: skip  # unsure albums are skipped and listed in the log -> Library-needs-a-look later
+  incremental: yes      # re-runs skip folders already done
+  duplicate_action: keep  # duplicates are handled in a later, separate step
+  log: /config/import.log
+# YouTube folders: Jason 12-08 "YouTube is DRM, do not add it". Library*: the output itself.
+ignore: [".*", "*~", "@eaDir", "#recycle", "*.tsi", "Thumbs.db", "[Yy]ou[Tt]ube*", "Traktor", "Music Vids", "Library", "Library-needs-a-look"]
+# pilot fixes 2026-12-08: $multidisc is not a beets field (was always true -> 01-02 on every song);
+# year = original release year (Plastic Beach showed its 2025 reissue).
+item_fields:
+  multidisc: 1 if disctotal > 1 else 0
+  oyear: original_year or year
+  # 2026-12-09 one-case names (Jason): Synology Drive syncs Music to a Windows PC, which treats Van/van as one
+  # name and renames clashes to *_Conflict. canon.json (reconcile.py canon) holds one spelling per lower-cased value.
+  cartist: |
+    import builtins, json
+    m = getattr(builtins, "_canon", None)
+    if m is None:
+        m = json.load(open("/config/canon.json")); builtins._canon = m
+    v = artist or ""
+    return m["artist"].get(v.lower(), v)
+  calbumartist: |
+    import builtins, json
+    m = getattr(builtins, "_canon", None)
+    if m is None:
+        m = json.load(open("/config/canon.json")); builtins._canon = m
+    v = albumartist or ""
+    return m["albumartist"].get(v.lower(), v)
+  calbum: |
+    import builtins, json
+    m = getattr(builtins, "_canon", None)
+    if m is None:
+        m = json.load(open("/config/canon.json")); builtins._canon = m
+    v = album or ""
+    return m["album"].get(v.lower(), v)
+  ctitle: |
+    import builtins, json
+    m = getattr(builtins, "_canon", None)
+    if m is None:
+        m = json.load(open("/config/canon.json")); builtins._canon = m
+    v = title or ""
+    return m["title"].get(v.lower(), v)
+paths:
+  default: $calbumartist/$calbum%if{$oyear, ($oyear)}%aunique{}/%if{$multidisc,$disc-}$track $ctitle
+  singleton: Singles/$cartist/$ctitle
+  comp: Compilations/$calbum%if{$oyear, ($oyear)}%aunique{}/%if{$multidisc,$disc-}$track $ctitle
+fetchart:
+  auto: yes
+  maxwidth: 1200
+  sources: [filesystem, coverart, itunes, amazon, albumart]
+embedart:
+  auto: yes
+  maxwidth: 1200   # pilot: 11 FLACs failed 'block is too long' with full-size covers
+musicbrainz:
+  user_agent_contact: none

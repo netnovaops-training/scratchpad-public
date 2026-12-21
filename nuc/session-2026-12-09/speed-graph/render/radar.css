@@ -1,0 +1,10 @@
+/* spider graph labels + before/after table (2026-12-09) */
+.radar .rn{font:500 8px var(--sans);fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.radar .rd{font-weight:600;fill:var(--ink2)}
+.radar .rdot.now{fill:var(--now-line);stroke:var(--card);stroke-width:1.5} .radar .rdot.open{fill:var(--card);stroke:var(--open-line);stroke-width:1.5}
+.radar .rhit{fill:transparent;cursor:crosshair}
+.radar .rsub{display:block;font-weight:400;margin:2px 0 6px}
+.rtab{width:100%;border-collapse:collapse;font-size:.82rem;font-weight:400;text-align:left;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:3px 6px;border-bottom:1px solid var(--line)} .rtab thead th{color:var(--ink2);font-weight:600}
+.rtab tbody th{font-weight:500} .rtab td.up::before{content:"\25B2 ";font-size:.7em} .rtab td.dn::before{content:"\25BC ";font-size:.7em}
+.rtab td{white-space:nowrap}

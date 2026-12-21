@@ -26,7 +26,7 @@ from publish_report import pdf  # noqa: E402  the Pi Gotenberg call (ssh tunnel,
 
 NUC = "server@100.64.0.10"
 C = "confidential"
-NAMES = r"robin|davetta|dee|msdee|casey|kona|rusty|kara|maui|alex|supernova|ultranova|mom|grandma|jay|sonshine|USER"
+NAMES = r"robin|davetta|pat|msdee|casey|kona|rusty|kara|maui|alex|supernova|ultranova|mom|grandma|jay|sonshine|USER"
 RULES = [
     (r"https?://(?!github\.com/netnovaops-training/garden-for-all)\S+", f"[{C} link]"),
     (r"[\w.+-]+@[\w-]+(\.[\w-]+)+", C),

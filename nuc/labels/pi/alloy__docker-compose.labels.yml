@@ -1,0 +1,13 @@
+# docker-compose.labels.yml - home.* labels for the Pi 5 (P2-OPS-give-container-home-labels-list-services).
+# Written by hand 2026-12-13 by the autopilot (17 containers, too few for a generator): routes read from the
+# NUC Caddyfile.nuc reverse_proxy 100.64.0.11:<port> lines and `tailscale serve status`, purposes from the
+# compose comments, backups = writable named volumes (nas_* volumes are NAS shares, backed up on the NAS).
+# Not loaded yet: applying recreates the containers (labels only). Apply with
+#   cd ~/alloy && docker compose -f compose.yml -f docker-compose.labels.yml up -d
+services:
+  alloy:
+    labels:
+      home.route: internal (no port; ships logs to the NUC Loki)
+      home.backup: none
+      home.docs: docs/services/alloy-pi.md
+      home.purpose: 'Grafana Alloy: Pi logs to the NUC Loki'

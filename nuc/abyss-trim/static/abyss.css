@@ -1,0 +1,204 @@
+/* Abyss: Novashare's HORIZON palette (intake/themes.py): black sky, purple accent, orange event-horizon ring.
+   All styles live here: the CSP is style-src 'self', so no <style> blocks and no style="" attributes. */
+:root{--bg:#07050d;--card:#151024;--card2:#1d1631;--ink:#efe9ff;--dim:#ab9fcc;--accent:#b388ff;--on-accent:#07050d;
+  --ring:#ff8a3d;--line:#2c2142;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:32rem;margin:0 auto;padding:40px 16px 60px}
+.hole{width:72px;height:72px;margin:0 0 18px;position:relative}
+.hole::before{content:"";position:absolute;left:-14px;right:-14px;top:28px;height:16px;border-radius:50%;
+  border:3px solid var(--accent);transform:rotate(-16deg);opacity:.85}
+.hole::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#000;
+  box-shadow:0 0 0 3px var(--ring),0 0 22px 4px rgba(255,138,61,.55),0 0 46px 10px rgba(179,136,255,.25)}
+.eyebrow{font:700 .74rem/1 inherit;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-weight:700;font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.lede,.dim{color:var(--dim)}
+.lede{margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px}
+label,.label{display:block;font-weight:700;margin:0 0 8px}
+small{display:block;color:var(--dim);font-weight:400;font-size:.9rem}
+input[type=text],input[type=password]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  color:var(--ink);font:600 1.05rem/1.2 inherit;padding:14px}
+.drop{display:grid;place-items:center;min-height:140px;border:1.5px dashed var(--accent);border-radius:14px;text-align:center;
+  color:var(--dim);cursor:pointer;padding:14px;position:relative;overflow:hidden}
+.drop b{color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop.has{border-style:solid}
+/* audit 2026-11-24 UI: the file input is invisible, so the drop zone shows its keyboard focus */
+.drop:focus-within{outline:2px solid var(--ring);outline-offset:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  font:600 .98rem/1 inherit;cursor:pointer;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.row{display:flex;align-items:center;gap:14px}
+.row .t{flex:1}
+.go{width:100%;min-height:54px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);
+  font:700 1.05rem/1 inherit;cursor:pointer;margin-top:8px;box-shadow:0 0 0 2px rgba(255,138,61,.0)}
+.go:hover{box-shadow:0 0 0 2px var(--ring)}
+.go:disabled{opacity:.45;cursor:default;box-shadow:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.bar{height:3px;border-radius:3px;background:var(--line);margin:14px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ring);box-shadow:0 0 10px rgba(255,138,61,.7);transition:width .2s}
+.msg{margin:12px 0 0;color:var(--dim);font-size:.95rem;min-height:1.3em}
+.msg.err{color:var(--bad)}
+.link{display:flex;gap:8px;margin:10px 0 6px}
+.link input{flex:1;min-width:0;font:600 .85rem/1 ui-monospace,Menlo,Consolas,monospace;padding:12px}
+.copy{border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font:700 .95rem/1 inherit;padding:0 16px;cursor:pointer}
+ul.how{margin:6px 0 0;padding:0;list-style:none;color:var(--dim);font-size:.95rem;display:grid;gap:7px}
+ul.how li{display:flex;gap:10px}
+ul.notes{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.notes li{border-top:1px solid var(--line);padding-top:10px}
+ul.how li::before{content:"";flex:0 0 7px;height:7px;margin-top:.55em;border-radius:50%;background:var(--ring);box-shadow:0 0 8px rgba(255,138,61,.8)}
+.hidden{display:none!important}
+/* page nav (2026-11-24): New, Albums, Shares on the three admin pages, so /shares is one tap from anywhere; the bare
+   root still goes to /album/ (Caddy). 44 px targets; the current page is filled (aria-current, not colour alone:
+   the fill is a shape change too). */
+.anav{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 0 22px;padding:4px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card)}
+.anav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--dim);
+  text-decoration:none;font:600 .95rem/1 inherit}
+.anav a:hover{color:var(--ink)}
+.anav a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
+@media (forced-colors:active){.anav a[aria-current=page]{border:2px solid CanvasText}}
+
+/* viewer */
+body.viewer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:5;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage .src{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#stage canvas.media{max-width:100vw;max-height:100vh;-webkit-user-drag:none;pointer-events:none}
+#stage video{max-width:100vw;max-height:100vh}
+#stage audio{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:min(90vw,26rem)}
+.sound{width:180px;height:180px;border-radius:50%;background:#000;box-shadow:0 0 0 3px var(--ring),0 0 40px 6px rgba(255,138,61,.45);
+  animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1);opacity:1}}
+#veil{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6;background:#000}
+#mark{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:7}
+#beam{position:fixed;left:0;top:0;height:3px;width:100vw;background:var(--ring);box-shadow:0 0 10px 2px rgba(255,138,61,.7);z-index:8}
+#secs{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:8;color:var(--ink);font:700 .95rem/1 inherit;
+  background:rgba(21,16,36,.85);border-radius:999px;padding:10px 14px;pointer-events:none}
+#close{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:8;border:0;border-radius:999px;
+  background:rgba(21,16,36,.85);color:var(--ink);font:700 .95rem/1 inherit;padding:12px 16px;cursor:pointer}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:8;width:48px;height:64px;border:0;border-radius:14px;
+  background:rgba(21,16,36,.7);color:var(--ink);font:700 2rem/1 inherit;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+#prev{left:8px}
+#next{right:8px}
+#count{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;color:var(--ink);
+  font:700 .95rem/1 inherit;background:rgba(21,16,36,.85);border-radius:999px;padding:10px 14px;pointer-events:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0 0}
+.thumbs:empty{display:none}
+.thumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--dim);font:600 .8rem/1.2 inherit;text-align:center;padding:4px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(7,5,13,.85);
+  color:var(--ink);font:700 1rem/1 inherit;cursor:pointer}
+/* step 5: "From library" picker */
+.ghost{min-height:44px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--ink);
+  font:600 .95rem/1 inherit;padding:0 16px;cursor:pointer;margin:12px 0 0}
+input[type=search]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);
+  font:600 1rem/1.2 inherit;padding:12px}
+.lib-roots{margin:10px 0 0}
+.lib-roots button{min-height:38px;flex:0 1 auto;font-size:.9rem}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0 0;max-height:60vh;overflow-y:auto}
+.lib-grid:empty{display:none}
+.pick{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);border:2px solid var(--line);
+  display:grid;place-items:end center;color:var(--ink);font:600 .75rem/1.2 inherit;text-align:center;padding:0;cursor:pointer}
+.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick span{position:relative;display:block;width:100%;padding:4px;background:rgba(7,5,13,.78);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.pick .kind{position:absolute;top:6px;left:6px;width:auto;padding:3px 7px;border-radius:999px;background:rgba(7,5,13,.85);color:var(--dim)}
+.pick[aria-pressed=true]{border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+.pick[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
+  background:var(--ring);color:#07050d;display:grid;place-items:center;font:700 .85rem/1 inherit}
+.pick:disabled{opacity:.4;cursor:default}
+/* step 3 (2026-11-24): the Recent | Find tabs and the Find result list */
+.tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--dim);
+  font:600 .95rem/1 inherit;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:focus-visible,.frow:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.find-dates{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+/* T1016 (2026-11-24): each date has its own Clear; one Reset filters under them. */
+.find-dates .fd{flex:1 1 9rem;min-width:0}
+.find-dates label{display:block;margin:0;font-size:.85rem;color:var(--dim)}
+.fdate{display:flex;gap:6px;align-items:stretch;margin:4px 0 0}
+.find-dates input{display:block;flex:1 1 auto;min-width:0;width:100%;min-height:44px;margin:0;background:var(--card2);
+  border:1px solid var(--line);border-radius:12px;color:var(--ink);font:600 .95rem/1.2 inherit;padding:10px}
+.fclear{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;
+  background:transparent;color:var(--ink);font:600 .85rem/1 inherit;cursor:pointer}
+.freset{margin:10px 0 0}
+.fclear:focus-visible,.freset:focus-visible,.zipls summary:focus-visible,.zacts .ghost:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.find-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;max-height:60vh;overflow-y:auto}
+.find-list:empty{display:none}
+.frow{display:flex;gap:10px;align-items:center;width:100%;min-height:64px;padding:6px;border-radius:12px;text-align:left;
+  background:var(--card2);border:2px solid var(--line);color:var(--ink);cursor:pointer;font:inherit}
+.frow[aria-pressed=true]{border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+.frow:disabled{opacity:.45;cursor:default}
+.fpic{position:relative;flex:0 0 52px;height:52px;border-radius:8px;overflow:hidden;background:var(--card);display:grid;
+  place-items:center;color:var(--dim);font:700 .7rem/1 inherit;text-transform:uppercase;letter-spacing:.04em}
+.fpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ftxt{min-width:0;flex:1 1 auto}
+.ftxt b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftxt small{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftxt .fpath{opacity:.75}
+.lib-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* T1016: while files are picked, Close + "Add (n)" float at the bottom of the screen, above the phone's gesture bar. */
+.lib-actions.picking{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:5;margin:12px -6px 0;
+  padding:0 6px 10px;border-radius:16px;background:var(--card);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+.lib-actions.picking .copy{min-width:7.5rem;font-size:1rem}
+.lib-actions .ghost{margin:12px 0 0}
+.lib-actions .copy{min-height:44px;margin:12px 0 0}
+.lib-actions .copy:disabled{opacity:.45;cursor:default}
+#void{position:fixed;inset:0;background:#000;z-index:20;display:flex;align-items:center;justify-content:center;color:var(--dim);font:500 15px/1 inherit}
+@media (prefers-reduced-motion:reduce){.sound{animation:none}.bar i{transition:none}}
+/* 2026-11-24: Abyss Stream picture (noVNC fills it) and the Android private-tab gate. No viewer buttons any more. */
+#rb{position:fixed;inset:0;background:#000;z-index:5;touch-action:none}
+#rb canvas{-webkit-user-drag:none}
+#beam{height:2px}
+/* 2026-11-24: shareable links (share.py): Link type, end share date, the share list on /new, the share viewer. */
+input[type=datetime-local]{display:block;width:100%;margin:10px 0 0;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);font:600 1rem/1.2 inherit;padding:12px}
+.share-stage{margin:16px 0 0;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.share-stage img,.share-stage video{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.share-stage audio{display:block;width:100%}
+.share-stage p{margin:0;padding:18px}
+/* PDF pages on a shareable link (sview.js, 2026-11-24): canvases only, drawn lazily, scrolled inside the box */
+.share-stage .pdf-pages{max-height:75vh;overflow-y:auto;background:#222;padding:8px}
+.share-stage .pdf-page{background:#fff;margin:0 0 8px}
+.share-stage .pdf-page:last-child{margin:0}
+.share-stage .pdf-page canvas{display:block;width:100%;height:auto}
+/* The viewers print nothing (2026-11-24 PDF batch; view.js/aview.js also burn on beforeprint) */
+@media print{body.viewer>*{display:none!important}}
+a.go.dl{display:grid;place-items:center;text-decoration:none}
+ul.shares{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.shares>li{border-top:1px solid var(--line);padding-top:12px}
+ul.slinks{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+ul.slinks li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card2);border-radius:12px;padding:8px 10px}
+ul.slinks li small{flex:1 1 auto;min-width:0}
+ul.slinks .ghost,.sactions .ghost{margin:0;min-height:40px}
+.sactions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.sform{margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+/* T1016: Shareable link with several files = "Zip them into one file" (send page); the recipient's zip contents list. */
+.zipbox{margin:10px 0 0}
+.zipbox .ghost{margin:8px 0 0}
+.zipbox .ghost[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.zipls{background:var(--card);color:var(--ink);padding:4px 12px 12px}
+.zipls summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.zipls ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.zrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--card2)}
+.zic{flex:0 0 52px;height:44px;border-radius:8px;background:var(--card);display:grid;place-items:center;color:var(--dim);
+  font:700 .7rem/1 inherit;text-transform:uppercase;letter-spacing:.04em}
+.ztx{flex:1 1 8rem;min-width:0}
+.ztx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ztx small{color:var(--dim)}
+.zacts{display:flex;gap:6px;flex-wrap:wrap}
+.zacts .ghost{min-height:44px;margin:0;padding:0 14px;display:inline-grid;place-items:center;text-decoration:none;font-size:.9rem}
+.zprev{flex:1 1 100%;border-radius:10px;overflow:hidden;background:#000}
+.zprev img,.zprev video{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain}
+.zprev audio{display:block;width:100%}
+.zprev .pdf-pages{max-height:70vh;overflow-y:auto;background:#222;padding:8px}
+.zprev .pdf-page{background:#fff;margin:0 0 8px}
+.zprev .pdf-page canvas{display:block;width:100%;height:auto}

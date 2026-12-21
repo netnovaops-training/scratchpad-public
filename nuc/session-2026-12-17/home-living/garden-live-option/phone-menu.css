@@ -1,0 +1,11 @@
+
+/* 12-18 Jason (phone screenshot): "they don't look the same size". On phones home.css shrank only the Theme pills
+   (made for four themes on one row; two are left). One rule for all three rows: label above, the same pill and
+   icon size everywhere (.prefs-body raises the weight over home.css, which loads after this file). */
+@media (max-width: 560px) {
+  .prefs-body .themes, .prefs-body .gstyle { flex-wrap: wrap; gap: .5rem; }
+  .prefs-body .themes legend, .prefs-body .gstyle legend { position: static; width: 100%; height: auto; overflow: visible;
+    clip-path: none; margin: 0 0 .25rem; float: none; }
+  .prefs-body .tpill, .prefs-body .gstyle-opt { padding: .35rem .85rem .35rem .45rem; gap: .5rem; font-size: .875rem; white-space: nowrap; }
+  .prefs-body .tpill .sw, .prefs-body .gstyle-opt img { width: 1.75rem; height: 1.75rem; }
+}
