@@ -44,7 +44,7 @@ meta:
 senior_centers:
   - name: Neighborhood Recreation Center (North Las Vegas Senior Center)
     address: 1638 N. Bruce St., North Las Vegas, NV 89030
-    phone: "555-0126"
+    phone: "555-0130"
     hours: Mon-Fri 8am-7pm, Sat 8am-2pm, closed Sunday
     good_for: [billiards, cards, classes, excursions, indoor]
     notes: >
@@ -55,7 +55,7 @@ senior_centers:
 
   - name: Silver Mesa Recreation Center
     address: 4025 Allen Lane, North Las Vegas, NV 89032
-    phone: "555-0127"
+    phone: "555-0131"
     hours: Mon-Fri 8am-7pm, Sat 8am-2pm, closed Sunday
     ages: 55+
     good_for: [indoor, fitness, art_studio, classes, summer_refuge]
@@ -67,7 +67,7 @@ senior_centers:
 
   - name: Skyview Multi-Generational Center
     address: 3050 E. Centennial Parkway, North Las Vegas, NV 89081
-    phone: "555-0128"
+    phone: "555-0132"
     hours: Mon-Thu 6am-8pm, Fri 6am-7pm, Sat 7am-4pm, closed Sunday
     good_for: [indoor, early_morning, fitness, summer_refuge]
     notes: >
@@ -77,7 +77,7 @@ senior_centers:
 
   - name: Doolittle Active Adult Center
     address: 1930 N. J St., Las Vegas, NV 89106
-    phone: "555-0129"
+    phone: "555-0133"
     hours: Mon-Fri 8am-5pm
     ages: 50+
     cost: $10 annual membership for classes and activities
@@ -90,7 +90,7 @@ senior_centers:
 
   - name: Howard Lieburn Active Adult Center
     address: 6230 Garwood Ave., Las Vegas, NV 89107
-    phone: "555-0130"
+    phone: "555-0134"
     hours: 8am-5pm
     ages: 50+
     cost: $10 annual membership
@@ -100,7 +100,7 @@ senior_centers:
 
   - name: Centennial Hills Active Adult Center
     address: 6601 N. Buffalo Drive, Las Vegas, NV 89131
-    phone: "555-0131"
+    phone: "555-0135"
     hours: Mon-Fri 7am-5pm
     cost: $10/year membership; fitness pass $10 for 30 days
     good_for: [chair_yoga, cards, bridge, pinochle, quilting, painting, book_club]
@@ -111,7 +111,7 @@ senior_centers:
 
   - name: Cora Coleman Senior Center
     address: 2100 Bonnie Lane, Las Vegas, NV 89156
-    phone: "555-0132"
+    phone: "555-0136"
     hours: Mon-Fri 7:15am-5pm
     good_for: [indoor, indoor_pool, game_room, summer_refuge]
     notes: Closest Clark County senior centre to east North Las Vegas. Cost not published.
@@ -119,7 +119,7 @@ senior_centers:
 
   - name: West Flamingo Senior Center
     address: 6255 W. Flamingo Rd., Las Vegas, NV 89103
-    phone: "555-0133"
+    phone: "555-0137"
     hours: Mon-Fri 8am-5pm, closed weekends
     ages: 50+
     good_for: [lending_library, cards, crafts, quiet, shaded_outdoor]
@@ -134,7 +134,7 @@ libraries:
   - name: Aliante Library
     district: North Las Vegas Library District
     address: 2400 W. Deer Springs Way, North Las Vegas, NV 89084
-    phone: "555-0134"
+    phone: "555-0138"
     hours: Mon-Tue 10:30am-8pm, Wed-Thu 9am-9pm, Fri-Sat 9am-6pm
     good_for: [quiet, no_stairs, newspapers, magazines, indoor, free]
     notes: Single-storey — no stairs anywhere, which matters for a client with a walker.
@@ -143,7 +143,7 @@ libraries:
   - name: Alexander Library
     district: North Las Vegas Library District
     address: 1755 W. Alexander Road, North Las Vegas, NV 89032
-    phone: "555-0135"
+    phone: "555-0139"
     good_for: [quiet, spanish_language, indoor, free]
     notes: Hours not published on the city page — call to confirm.
     source: https://www.cityofnorthlasvegas.com/residents/libraries
@@ -151,7 +151,7 @@ libraries:
   - name: North Las Vegas City Hall Library
     district: North Las Vegas Library District
     address: 2250 Las Vegas Blvd. North, North Las Vegas, NV 89030
-    phone: "555-0136"
+    phone: "555-0140"
     good_for: [quiet, indoor, free, easy_parking]
     notes: Inside City Hall — air conditioned, secure, civic parking. Hours not published.
     source: https://www.cityofnorthlasvegas.com/residents/libraries
@@ -159,7 +159,7 @@ libraries:
   - name: West Las Vegas Library
     district: Las Vegas-Clark County
     address: 1861 N. Martin Luther King Jr. Blvd., Las Vegas, NV 89106
-    phone: "555-0137"
+    phone: "555-0141"
     hours: Mon-Thu 10am-8pm, Fri-Sun 10am-6pm
     good_for: [art_gallery, performances, quiet, indoor, free, open_seven_days]
     notes: >
@@ -173,7 +173,7 @@ libraries:
   - name: Centennial Hills Library
     district: Las Vegas-Clark County
     address: 6711 N. Buffalo Dr., Las Vegas, NV 89131
-    phone: "555-0138"
+    phone: "555-0142"
     hours: Mon-Thu 10am-8pm, Fri-Sun 10am-6pm
     good_for: [quiet_room, art_gallery, accessible_parking, indoor, free]
     notes: >
@@ -187,7 +187,7 @@ parks:
   # roughly 6-9am. That is not a detail — it decides whether the outing works.
   - name: Craig Ranch Regional Park
     address: 628 W. Craig Road, North Las Vegas, NV 89032
-    phone: "555-0139"
+    phone: "555-0143"
     hours: 6am-11pm daily
     good_for: [shade, reservable_ramadas, community_garden, mature_trees, amphitheatre]
     notes: >
@@ -221,7 +221,7 @@ parks:
 
   - name: Floyd Lamb Park at Tule Springs
     address: 9200 Tule Springs Road, Las Vegas, NV 89131
-    phone: "555-0140"
+    phone: "555-0144"
     hours: Apr-Sep 8am-8pm; Oct-Mar 8am-5pm
     cost: $6 per vehicle, CARD ONLY at the gate. Household pass $50/yr, $25 senior.
     good_for: [drive_up_picnic, heavy_shade, ponds, peafowl, restrooms, historic_barn]
@@ -235,7 +235,7 @@ indoor_summer:
   # May-September, outdoor plans mostly don't work. These are the fallbacks.
   - name: Meadows Mall
     address: 4300 Meadows Lane, Las Vegas, NV 89107
-    phone: "555-0141"
+    phone: "555-0145"
     hours: Mon-Thu 11am-7pm, Fri-Sat 11am-8pm, Sun 11am-6pm
     cost: free
     good_for: [free_wheelchairs, massage_chairs, mall_walking, air_conditioned, seating]
@@ -248,7 +248,7 @@ indoor_summer:
 
   - name: Las Vegas Science & Natural History Museum
     address: 900 Las Vegas Blvd. N, Las Vegas, NV 89101
-    phone: "555-0142"
+    phone: "555-0146"
     hours: daily 9am-4pm
     cost: adults $14, seniors/military/students $12, Nevada residents $1 off with ID
     good_for: [free_wheelchairs, fully_accessible, free_close_parking, open_daily, small_scale]
@@ -262,7 +262,7 @@ indoor_summer:
 
   - name: Springs Preserve
     address: 333 S. Valley View Blvd., Las Vegas, NV 89107
-    phone: "555-0143"
+    phone: "555-0147"
     hours: Thu-Mon 9am-4pm — CLOSED TUESDAY AND WEDNESDAY
     cost: Nevada resident $9.95 adult, $8.95 senior. Non-resident $18.95 / $17.95.
     good_for: [botanical_gardens, butterfly_habitat, indoor_galleries]
@@ -273,7 +273,7 @@ indoor_summer:
 
   - name: Nevada State Museum, Las Vegas
     address: 309 S. Valley View Blvd., Las Vegas, NV 89107
-    phone: "555-0144"
+    phone: "555-0148"
     hours: Thu-Mon 9am-4pm, closed Tue/Wed
     cost: Nevada resident $9.95 adult. Senior and military discounts with ID.
     good_for: [nevada_history, indoor, conversation_prompts]
@@ -285,7 +285,7 @@ indoor_summer:
 
   - name: Clark County Wetlands Park & Nature Center
     address: 7050 Wetlands Park Lane, Las Vegas, NV 89122
-    phone: "555-0145"
+    phone: "555-0149"
     hours: Nature Center Tue-Sun 9am-3pm; trails dawn to dusk
     cost: free
     good_for: [climate_controlled_picnic, paved_trail, dioramas, films, free]
@@ -304,8 +304,8 @@ indoor_summer:
 adult_day_and_respite:
   - name: Nevada Senior Services — Adult Day Care Center of Las Vegas
     address: 901 N. Jones Blvd., Las Vegas, NV 89108
-    phone: "555-0146"
-    caregiver_line: "555-0147"
+    phone: "555-0150"
+    caregiver_line: "555-0151"
     hours: Mon-Fri 7am-5:30pm, Sat 8am-6pm
     notes: >
       Saturday coverage is unusual and valuable. Dedicated memory care
@@ -315,7 +315,7 @@ adult_day_and_respite:
 
   - name: Helping Hands of Vegas Valley
     address: 3680 S. Maryland Parkway, Suite 526, Las Vegas, NV 89169
-    phone: "555-0148"
+    phone: "555-0152"
     hours: Mon-Thu 8am-2pm
     notes: >
       MOVED — many directories still list 3640 N. 5th St. in North Las Vegas.
@@ -327,13 +327,13 @@ adult_day_and_respite:
 
   - name: Catholic Charities of Southern Nevada
     address: 1501 Las Vegas Blvd. North, Las Vegas, NV 89101
-    phone: "555-0149"
+    phone: "555-0153"
     notes: Meals on Wheels and a community dining facility. Referral partner, not a destination.
     source: https://www.catholiccharities.com/contact
 
 helplines:
   - name: Nevada Care Connection Resource Center (Clark County) — Jewish Family Service Agency
-    phone: "555-0150"
+    phone: "555-0154"
     email: user7@example.com
     notes: >
       The single best referral entry point for a North Las Vegas senior.
@@ -342,11 +342,11 @@ helplines:
     source: https://www.nevadacareconnection.org/contact-us/
 
   - name: Nevada Care Connection (statewide)
-    phone: "555-0151"
+    phone: "555-0155"
     source: https://www.nevadacareconnection.org/contact-us/
 
   - name: Elder Protective Services — Clark County
-    phone: "555-0152"
+    phone: "555-0156"
     notes: >
       ELDER ABUSE REPORTING. NRS 200.5093 gives a personal-care-in-the-home
       agency 24 HOURS to report suspected abuse, neglect or exploitation, and
@@ -354,13 +354,13 @@ helplines:
     source: https://adsd.nv.gov/Contact/Contact_AllOffices
 
   - name: Elder Protective Services — statewide
-    phone: "555-0153"
+    phone: "555-0157"
     source: https://adsd.nv.gov/Contact/Contact_AllOffices
 
 transport:
   - name: RTC Paratransit (ADA)
-    phone: "555-0154"
-    certification_line: "555-0155"
+    phone: "555-0158"
+    certification_line: "555-0159"
     cost: $3.00 one way; 10-ride coupon book $30
     notes: >
       Runs 24 hours, reservation-based, within 3/4 mile of a bus route.
@@ -370,7 +370,7 @@ transport:
     source: https://www.rtcsnv.com/ways-to-travel/paratransit-accessibility/
 
   - name: RTC Silver STAR
-    phone: "555-0156"
+    phone: "555-0160"
     cost: $0.50 per boarding, exact change
     notes: >
       Neighbourhood loops (routes 703-718) serving senior communities, centres
@@ -380,7 +380,7 @@ transport:
     source: https://www.rtcsnv.com/ways-to-travel/fares-passes/
 
   - name: RTC Reduced Fare
-    phone: "555-0156"
+    phone: "555-0160"
     cost: $1 single ride residential routes; $32.50 for 30 days
     eligibility: 60+, disabled, Medicare-eligible, active military, veterans
     source: https://www.rtcsnv.com/ways-to-travel/fares-passes/reduced-fare/
@@ -394,7 +394,7 @@ pharmacies:
   # and pharmacy hours shift every few months. Confirm before promising.
   - name: Walgreens — W Craig Rd
     address: 1445 W Craig Rd, North Las Vegas, NV 89032
-    phone: "555-0157"
+    phone: "555-0161"
     hours: 24 hours, pharmacy 24 hours (meal break 1:30-2am)
     drive_through: unconfirmed
     notes: The only 24-hour pharmacy in North Las Vegas. Best after-hours option.
@@ -403,7 +403,7 @@ pharmacies:
 
   - name: Walgreens — Las Vegas Blvd N
     address: 2280 Las Vegas Blvd N, North Las Vegas, NV 89030
-    phone: "555-0158"
+    phone: "555-0162"
     hours: store 24h; pharmacy to 10pm, meal break 1:30-2pm
     drive_through: yes
     stale: high
@@ -411,7 +411,7 @@ pharmacies:
 
   - name: Walgreens — 3030 Las Vegas Blvd N
     address: 3030 Las Vegas Blvd N, North Las Vegas, NV 89030
-    phone: "555-0159"
+    phone: "555-0163"
     hours: store to 10pm; pharmacy to 9pm
     drive_through: yes
     stale: high
@@ -419,7 +419,7 @@ pharmacies:
 
   - name: Albertsons — Ann & Simmons
     address: 3010 W Ann Rd, North Las Vegas, NV 89031
-    phone: "555-0160"
+    phone: "555-0164"
     hours: pharmacy Mon-Fri 9am-1:30pm and 2-8pm; Sat-Sun 10am-5pm
     drive_through: yes
     notes: Only Albertsons in North Las Vegas.
@@ -428,63 +428,63 @@ pharmacies:
 
   - name: CVS — W Craig Rd
     address: 3655 W Craig Rd, North Las Vegas, NV 89032
-    phone: "555-0161"
+    phone: "555-0165"
     drive_through: yes
     stale: high
     source: https://www.cvs.com/store-locator/cvs-pharmacy-locations/Nevada/North-Las-Vegas
   - name: CVS — W Ann Rd
     address: 4755 W Ann Rd, North Las Vegas, NV 89031
-    phone: "555-0162"
+    phone: "555-0166"
     drive_through: yes
     stale: high
     source: https://www.cvs.com/store-locator/cvs-pharmacy-locations/Nevada/North-Las-Vegas
   - name: CVS — Aliante Pkwy
     address: 7285 Aliante Pkwy, North Las Vegas, NV 89084
-    phone: "555-0163"
+    phone: "555-0167"
     drive_through: yes
     stale: high
     source: https://www.cvs.com/store-locator/cvs-pharmacy-locations/Nevada/North-Las-Vegas
   - name: CVS — Losee Rd
     address: 6432 Losee Rd, North Las Vegas, NV 89086
-    phone: "555-0164"
+    phone: "555-0168"
     drive_through: yes
     stale: high
     source: https://www.cvs.com/store-locator/cvs-pharmacy-locations/Nevada/North-Las-Vegas
   - name: CVS — E Lake Mead Blvd
     address: 2011 E Lake Mead Blvd, North Las Vegas, NV 89030
-    phone: "555-0165"
+    phone: "555-0169"
     stale: high
     source: https://www.cvs.com/store-locator/cvs-pharmacy-locations/Nevada/North-Las-Vegas
 
   - name: Smith's — Las Vegas Blvd N & Civic Center
     address: 2255 Las Vegas Blvd N, North Las Vegas, NV 89030
-    phone: "555-0166"
+    phone: "555-0170"
     notes: Drive-through status not published by Smith's — call.
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
   - name: Smith's — W Craig & Simmons
     address: 3013 W Craig Rd, North Las Vegas, NV 89032
-    phone: "555-0167"
+    phone: "555-0171"
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
   - name: Smith's — Aliante Parkway
     address: 6855 Aliante Pkwy, North Las Vegas, NV 89084
-    phone: "555-0168"
+    phone: "555-0172"
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
   - name: Smith's — Shadowcreek
     address: 2255 E Centennial Pkwy, North Las Vegas, NV 89081
-    phone: "555-0169"
+    phone: "555-0173"
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
   - name: Smith's — Decatur Crossing
     address: 4700 W Ann Rd, North Las Vegas, NV 89031
-    phone: "555-0170"
+    phone: "555-0174"
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
   - name: Smith's — El Dorado Village
     address: 5564 Camino Al Norte, North Las Vegas, NV 89031
-    phone: "555-0171"
+    phone: "555-0175"
     stale: high
     source: https://www.smithsfoodanddrug.com/stores/pharmacy/nv/north-las-vegas
 
@@ -499,47 +499,47 @@ dialysis:
   # ~3pm, Mon/Wed/Fri or Tue/Thu/Sat.
   - name: DaVita North Las Vegas Dialysis Center
     address: 2065 N Las Vegas Blvd, North Las Vegas, NV 89030
-    phone: "555-0172"
+    phone: "555-0176"
     stations: 28
     source: CMS dataset 23ew-n7w9
   - name: DaVita Lake Mead Dialysis
     address: 713 E Lake Mead Blvd, North Las Vegas, NV 89030
-    phone: "555-0173"
+    phone: "555-0177"
     stations: 25
     source: CMS dataset 23ew-n7w9
   - name: American Dialysis Centers North Las Vegas
     address: 4107 W Cheyenne Ave, North Las Vegas, NV 89032
-    phone: "555-0174"
+    phone: "555-0178"
     stations: 31
     notes: Independent. Two separately certified units share this building.
     source: CMS dataset 23ew-n7w9
   - name: Fresenius Lake Mead North
     address: 1581 Mount Mariah Dr Ste 100, Las Vegas, NV 89106
-    phone: "555-0175"
+    phone: "555-0179"
     stations: 32
     source: CMS dataset 23ew-n7w9
   - name: DaVita Cheyenne Dialysis
     address: 3291 N Buffalo Dr Bldg A Ste 150, Las Vegas, NV 89129
-    phone: "555-0176"
+    phone: "555-0180"
     stations: 24
     source: CMS dataset 23ew-n7w9
 
 physical_therapy:
   - name: ATI Physical Therapy — E Centennial Pkwy
     address: 2225 E Centennial Pkwy Ste 106, North Las Vegas, NV 89081
-    phone: "555-0177"
+    phone: "555-0181"
     hours: Mon-Fri 7am-7pm
     stale: high
     source: https://locations.atipt.com/nevada/north-las-vegas/2225-e-centennial-pkwy/
   - name: Smith Therapy Partners — Craig NLV
     address: 955 W Craig Rd #103, North Las Vegas, NV 89032
-    phone: "555-0178"
+    phone: "555-0182"
     hours: Mon/Wed/Fri 7am-7pm; Tue/Thu 7am-5pm
     stale: high
     source: https://smiththerapypartners.com/stores/craig-nlv/
   - name: Optimal Therapy — Ann Road
     address: 3840 W Ann Rd #101B, North Las Vegas, NV 89031
-    phone: "555-0179"
+    phone: "555-0183"
     stale: high
     source: https://optimalptlv.com/about-us/ann-clinic-north-las-vegas-nv/
 
@@ -551,18 +551,18 @@ hospice:
   # This list is for reaching a client's existing provider, not recommending one.
   - name: Nathan Adelson Hospice
     address: 4141 University Center Dr, Las Vegas, NV 89119
-    phone: "555-0180"
+    phone: "555-0184"
     notes: Non-profit, Medicare-certified 1987 — oldest and largest in the valley.
     stale: high
     source: CMS dataset yc9t-dgbk
   - name: Southwest Medical Associates Hospice and Palliative Care
     address: 2720 N Tenaya Way, Las Vegas, NV 89128
-    phone: "555-0181"
+    phone: "555-0185"
     stale: high
     source: CMS dataset yc9t-dgbk
   - name: Infinity Hospice Care
     address: 6330 S Jones Blvd, Las Vegas, NV 89118
-    phone: "555-0182"
+    phone: "555-0186"
     stale: high
     source: CMS dataset yc9t-dgbk
 
@@ -571,23 +571,23 @@ care_homes:
   - name: Vista Park
     kind: independent living
     address: 4190 W Farm Rd, North Las Vegas, NV 89084
-    phone: "555-0183"
+    phone: "555-0187"
     notes: Largest true retirement community in North Las Vegas.
     source: https://rlcommunities.com/communities/nevada/vista-park-retirement/
   - name: Mission Pines Nursing and Rehab Center
     kind: skilled nursing
     address: 2860 E Cheyenne Ave, North Las Vegas, NV 89030
-    phone: "555-0184"
+    phone: "555-0188"
     source: CMS dataset 4pq5-n9py
   - name: College Park Rehabilitation Center
     kind: skilled nursing
     address: 2856 E Cheyenne Ave, North Las Vegas, NV 89030
-    phone: "555-0185"
+    phone: "555-0189"
     source: CMS dataset 4pq5-n9py
   - name: North Las Vegas Care Center
     kind: skilled nursing
     address: 3215 E Cheyenne Ave, North Las Vegas, NV 89030
-    phone: "555-0186"
+    phone: "555-0190"
     source: CMS dataset 4pq5-n9py
 
 # =============================================================================
@@ -598,7 +598,7 @@ warnings:
      still lists it. The city now runs 3343 W. Washington Ave as a youth
      enrichment centre. Do not send anyone there expecting seniors."
   - "Las Vegas Senior Center, 451 E. Bonanza Rd — status unresolved. The state
-     lists it active; the city has no operational page. Call 555-0187
+     lists it active; the city has no operational page. Call 555-0191
      before using it."
   - "DROP-IN POLICY IS UNPUBLISHED EVERYWHERE. No city or county page says
      whether a companion may accompany a member, or whether drop-in visitors are

@@ -1,0 +1,159 @@
+/* find.css (2026-12-21, ticket 1413): Find my papers. Same colors as index.html (:root there; repeated in find.html).
+   One bold thing: the search box. Everything else stays quiet so Mom's eye goes to the page pictures and the bold
+   phone / address lines. Big type (>= 18px), big targets (>= 48px), no hover-only actions. */
+.find{margin:0 0 18px}
+.find h2,.group h2{font-size:20px;margin:22px 2px 10px;color:var(--ink)}
+.sbox{display:flex;align-items:center;gap:6px;background:var(--field);border:3px solid var(--btn-edge);border-radius:16px;padding:4px 6px}
+.sbox input{flex:1;width:auto;min-width:0;border:0;background:none;color:var(--ink);font-size:22px;padding:12px 6px}
+.sbox input:focus{outline:none}
+.sbox:focus-within{border-color:var(--bolt);box-shadow:0 0 0 4px rgba(111,79,179,.2)}
+.sbox .x{min-width:52px;min-height:52px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font-size:24px;cursor:pointer}
+.sbox .go{min-height:52px}
+.usual{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.usual .chip{display:inline-flex;align-items:center;gap:6px}
+.usual .chip b{font-weight:400}
+.usual .forget{border:0;background:none;color:var(--soft);font-size:18px;padding:0 2px;cursor:pointer}
+.status{color:var(--soft);font-size:16px;margin:10px 2px}
+.results{display:grid;gap:14px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.results{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+@media(min-width:760px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hit{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:14px;padding:12px;text-align:left;color:var(--ink);border:2px solid transparent;font:inherit;cursor:pointer;width:100%}
+.hit:focus-visible{border-color:var(--bolt);outline:none}
+.hit .pic{position:relative;width:100%;max-width:520px;margin:0 auto}
+.hit .pic img{width:100%;height:auto;aspect-ratio:600/776;border-radius:6px;background:#fff;display:block;border:1px solid var(--line)}
+.hit .pic span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;font-size:15px;padding:1px 6px;border-radius:6px}
+.hit h3{font-size:18px;margin:0 0 2px;word-break:break-word}
+.hit .when{color:var(--soft);font-size:14px}
+.hit p{margin:6px 0;font-size:16px;color:var(--soft)}
+mark{background:#eadcff;color:var(--ink);border-radius:3px;padding:0 2px}
+.det{list-style:none;margin:6px 0 0;padding:0}
+.det li{font-weight:700;font-size:17px;margin:3px 0;word-break:break-word}
+.det a{color:var(--ink)}
+.why{margin-top:6px;font-size:15px;color:#4f3590;font-style:italic}
+.like{margin-top:16px}
+.like h3{font-size:17px;margin:0 0 8px;color:var(--soft);font-weight:600}
+.group{transition:opacity .3s ease}
+body.searching .group:not(.find){opacity:0;pointer-events:none;height:0;overflow:hidden;margin:0}
+@media (prefers-reduced-motion:reduce){.group{transition:none}}
+/* viewer */
+#viewer{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+#viewer::backdrop{background:rgba(0,0,0,.7)}
+.vbar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg);padding:10px;border-bottom:1px solid var(--line);z-index:2}
+.vbar h3{flex:1 1 100%;margin:0;font-size:18px;word-break:break-word}
+.vbar button,.vbar a.btn{min-height:52px;padding:0 18px;font-size:18px;font-weight:700;border-radius:12px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.vbar .print{font-weight:700}
+.vbar .share,.vbar .back,.vbar a.btn{background:var(--line);color:var(--ink)}
+.vpages{padding:10px;max-width:900px;margin:auto}
+.vpage{margin:0 0 16px}
+.vpage img{width:100%;height:auto;aspect-ratio:1105/1430;background:#fff;border-radius:6px;display:block}
+.vpage .det{background:var(--card);border-radius:10px;padding:8px 12px;margin-top:6px}
+.vpage .num{color:var(--soft);font-size:14px;margin:4px 2px}
+.copies{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:var(--card)}
+.copies button{min-width:56px;min-height:56px;font-size:22px;font-weight:700;border-radius:12px;cursor:pointer}
+.came{background:var(--card);border-radius:12px;padding:12px;margin:10px}
+.came .row button{min-height:52px;font-size:18px;padding:0 16px;border-radius:12px;border:0;cursor:pointer}
+.came .yes{font-weight:700}
+.came .no{background:var(--line);color:var(--ink)}
+.came .whats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.came .whats button{background:var(--line);color:var(--ink);min-height:48px;padding:0 14px;border-radius:12px;border:0;font-size:16px;cursor:pointer}
+.setup summary{font-size:18px;color:var(--soft);padding:14px 2px;cursor:pointer;min-height:48px}
+
+/* optimize 12-21: off-screen pages skip layout/paint; sized boxes keep lazy loading lazy (no 0px pile-up) */
+.vpage{content-visibility:auto;contain-intrinsic-size:auto 1500px}
+
+/* LAVENDER-12-21: Ask about my papers */
+.ask{margin:16px 0 0;background:var(--lilac);border:1px solid var(--line);border-radius:16px;padding:12px}
+.ask label{font-size:18px;color:var(--ink);font-weight:700;margin:0 2px 8px;display:block}
+.ask .sbox{border-width:2px}
+.ask .sbox input{font-size:19px}
+.askout{margin-top:10px;font-size:18px}
+.askout .answer{background:var(--card);border-radius:12px;padding:12px 14px;border-left:5px solid var(--bolt)}
+.askout .usual{margin-top:8px}
+
+/* LAVENDER-12-21 fix: cards ran off the right edge on phones. .pic is a <span> (inline), so its max-width did nothing
+   and the 600px picture set the card's minimum width. Block + minmax(0,1fr) keeps every card inside the screen. */
+.hit{min-width:0}
+.hit .pic{display:block}
+#setupcheck .banner{border-left-color:var(--bolt)}
+
+/* 12-21 appointment follow-up (past ❌ / next 🟡 / done ✅ / We went ★). Words always carry the meaning; colour helps. */
+.follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.follow .fu{flex-basis:100%;line-height:1.45;padding:6px 10px;border-radius:10px;background:var(--lilac);border-left:4px solid var(--btn-edge)}
+.follow .fu.past{border-left-color:var(--bad)}
+.follow .fu.check{border-left-color:#b08a00}
+.follow .fu.yes{border-left-color:var(--ok)}
+.follow .rate{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.follow .star{min-width:44px;min-height:44px;font-size:26px;line-height:1;background:var(--card);border:1px solid var(--btn-edge);border-radius:10px;color:var(--bolt);cursor:pointer}
+.follow .vnote{flex:1 1 220px;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--btn-edge);border-radius:10px;background:var(--field);color:var(--ink)}
+
+/* LONG-BOXES-1221 (Jason's phone 12-21: search + ask boxes were short): the box is the whole row, no inner border */
+.sbox input#findq,.sbox input#askq{flex:1 1 auto;width:auto;min-width:0;border:0;background:none;box-shadow:none;padding:12px 6px}
+#find .sbox,#askwrap .sbox{width:100%;box-sizing:border-box}
+@media (max-width:480px){#askwrap .sbox{flex-wrap:wrap}#askwrap .sbox input#askq{flex-basis:100%}#askwrap .sbox .go{flex:1 1 100%}}
+#inbox{margin-bottom:14px}#inbox h2{font-size:20px;margin:0 2px 8px}
+#inbox .banner.sent{border-left:6px solid var(--bolt)}
+
+/* 12-21 share page */
+#sharesheet{border:0;border-radius:18px;padding:20px;width:min(460px,92vw);background:var(--card);color:var(--ink)}
+#sharesheet::backdrop{background:rgba(43,34,51,.45)}
+#sharesheet h3{margin:0 0 6px;font-size:22px}
+#sharesheet .sstat{margin:0 0 12px;font-size:17px;color:var(--soft)}
+#sharesheet .sgrid{display:grid;gap:10px}
+#sharesheet .go{min-height:56px;font-size:19px;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:var(--btn);border:2px solid var(--btn-edge);border-radius:14px;color:var(--ink);font-weight:700;cursor:pointer}
+#sharesheet .link{min-height:48px;font-size:17px}
+#sharesheet .sto{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px;margin:0}
+#sharesheet .sto legend{font-weight:700;padding:0 4px}
+#sharesheet .sto label{display:flex;align-items:center;gap:10px;font-size:19px;min-height:44px;color:var(--ink)}
+#sharesheet .sto input{width:26px;height:26px;accent-color:var(--bolt)}
+/* 12-21: beat the page-wide input!important border inside the big search/ask boxes; share page tidy */
+.sbox input#findq,.sbox input#askq{border:0!important;background:none!important;box-shadow:none!important}
+#sharesheet{margin:auto}
+#sharesheet .sto label{flex-direction:row;font-size:19px;color:var(--ink)}
+#sharesheet .sto input{width:26px!important;height:26px;padding:0}
+#sharesheet{box-sizing:border-box;max-height:92vh;overflow:auto}
+/* 12-21: a long web address in a snippet stretched the phone page to 475px (it zoomed out): wrap long words,
+   and never let the page scroll sideways */
+html,body{overflow-x:clip}
+.hit p,.hit .det,.det li,.why,#askout,.vpage .det{overflow-wrap:anywhere}
+
+/* 12-21 Fix the words */
+#editor{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);box-sizing:border-box}
+#editor .ebar,#editor .eblocks,#editor .ebtns,#editor .estat{max-width:760px;margin:0 auto;padding:12px 16px;box-sizing:border-box}
+#editor h3{margin:0 0 4px;font-size:24px}
+#editor .etitle{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:17px;color:var(--ink)}
+#editor .etitle input{width:100%!important;font-size:20px;box-sizing:border-box}
+#editor .eb{display:flex;gap:6px;align-items:flex-start;margin:0 0 10px}
+#editor textarea{flex:1;font:19px/1.5 system-ui,sans-serif;padding:10px;border-radius:10px;resize:vertical;box-sizing:border-box;min-height:48px}
+#editor .eb[data-t=h] textarea{font-weight:700;font-size:21px}
+#editor .del{min-width:44px;min-height:44px;font-size:20px}
+#editor .ebtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;position:sticky;bottom:0;background:var(--bg)}
+#editor .ebtns .go{min-height:56px;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:var(--btn);border:2px solid var(--btn-edge);border-radius:14px;color:var(--ink);font-weight:700}
+#editor .estat{font-size:18px;font-weight:600}
+/* ASK-SCAN-1221 */
+#askscan{margin-top:10px}#askscan summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#askscan input#askwhat{width:100%;box-sizing:border-box;margin:6px 0}#askto{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
+#askto label{flex-direction:row;align-items:center;gap:6px}#inbox .banner.ask{border-left-color:var(--accent,#c58)}
+#askscan.banner{border-left:6px solid var(--bolt)}
+#askto label{display:inline-flex!important;flex-direction:row!important;justify-content:flex-start;width:auto!important;gap:8px;font-size:18px;color:var(--ink);min-height:44px;align-items:center}
+#askto input{width:24px;height:24px;margin:0}
+/* SNAP-1221: guided photo of a paper */
+#snap{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
+#snap .snapwrap{position:relative;width:100%;height:100%}#snap .snapwrap[hidden]{display:none}
+#snap video{width:100%;height:100%;object-fit:cover;display:block}
+#snap .sframe{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(84vw,60dvh);aspect-ratio:8.5/11;border:5px solid #fff;border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}
+#snap .sframe.ok{border-color:#5fd38a}
+#snap .coach{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;margin:0;font-size:26px;line-height:1.25;font-weight:700;background:rgba(0,0,0,.65);padding:12px 14px;border-radius:14px;text-align:center}
+#snap .snapbtns{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#snap .snapbtns .go{min-height:56px;font-size:20px;padding:0 22px}
+#snap .snapdone{background:var(--bg);color:var(--ink);height:100%;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+#snap .snapdone[hidden]{display:none}
+#snap .snapdone img{max-width:100%;max-height:58dvh;object-fit:contain;align-self:center;border:1px solid var(--line);border-radius:8px}
+#snap .sdmsg{font-size:22px;font-weight:700;margin:0;text-align:center}
+#snap .snapdone .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#snap .snapdone .row[hidden]{display:none}
+#snap .snapdone .go{min-height:56px;font-size:19px}
+/* SHARE-OUT-1221 */
+#sharesheet .sout{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#sharesheet .sout input{width:100%;box-sizing:border-box;min-height:48px;font-size:18px}

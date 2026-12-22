@@ -1,0 +1,28 @@
+
+  # Mom's search index builder (2026-12-21, ticket 1413 part 6): pd_index.py reads her Paperless (app token),
+  # shrinks+OCRs each paper with ocrmypdf, writes page text (FTS5), page pictures and details to
+  # /mnt/pat-usb/papers. Reuses the Paperless image (ocrmypdf + poppler + Pillow already on the Pi).
+  # nice 15 + 1.5 CPU + 700 MB so printing and the page always win.
+  papers-indexer:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: papers-indexer
+    network_mode: host
+    restart: unless-stopped
+    depends_on: [paperless]
+    user: "1000:1000"
+    entrypoint: ["python3", "/app/pd_index.py"]
+    environment:
+      HOME: /tmp
+      PAPERS: /papers
+      TOKEN_FILE: /run/secrets/paperless-app.token
+    volumes:
+      - ./pd_index.py:/app/pd_index.py:ro
+      - ./paperless-app.token:/run/secrets/paperless-app.token:ro
+      - /mnt/pat-usb/papers:/papers
+    tmpfs: [/tmp]
+    cpus: 1.5
+    mem_limit: 700m
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: local
+      options: {max-size: 2m, max-file: "2"}

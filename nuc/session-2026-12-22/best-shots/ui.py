@@ -1,0 +1,30 @@
+import json
+from playwright.sync_api import sync_playwright
+B = 'http://127.0.0.1:8612'; OUT = 'M:/photo-convert/gallery-test/shots/'
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); r = {}; errs = []
+    p = b.new_context(**pw.devices['Pixel 7']).new_page()
+    p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    p.goto(B + '/gallery'); p.wait_for_load_state('networkidle'); p.screenshot(path=OUT + 'phone-grid.png')
+    r['n0'] = p.locator('#grid button.ph').count()
+    p.locator('#grid button.ph').first.click(); p.wait_for_timeout(1500); p.screenshot(path=OUT + 'phone-lightbox.png')
+    r['info1'] = p.locator('#lbinfo').text_content()
+    p.keyboard.press('ArrowRight'); p.wait_for_timeout(500); r['info2'] = p.locator('#lbinfo').text_content()
+    p.keyboard.press('k'); p.wait_for_timeout(800); r['m_keep'] = p.locator('#lbmsg').text_content()
+    p.keyboard.press('s'); p.wait_for_timeout(800); r['m_safe'] = p.locator('#lbmsg').text_content()
+    p.keyboard.press('d'); p.wait_for_timeout(2500); r['m_dis'] = p.locator('#lbmsg').text_content()
+    r['n1'] = p.locator('#grid button.ph').count(); p.locator('#lbclose').click()
+    p.goto(B + '/gallery/sets'); p.wait_for_load_state('networkidle')
+    r['prechecked'] = p.locator('input[type=radio]:checked').count(); p.screenshot(path=OUT + 'phone-sets.png')
+    p.locator('.set').first.get_by_role('button', name='Keep only best').click()
+    r['filled'] = p.locator('.set').first.locator('input[type=radio]:checked').count()
+    p.get_by_role('button', name='Save this page').click(); p.wait_for_load_state('networkidle')
+    r['save'] = p.locator('.msg').text_content()
+    p.goto(B + '/gallery/bin'); r['bin'] = p.locator('.sum').text_content(); p.screenshot(path=OUT + 'phone-bin.png', full_page=True)
+    p.locator('input[name=s]').first.check(); p.get_by_role('button', name='Restore ticked').click(); p.wait_for_load_state('networkidle')
+    r['restore'] = p.locator('.msg').text_content()
+    p.locator('input[name=sure]').check(); p.get_by_role('button', name='Empty for good').click(); p.wait_for_load_state('networkidle')
+    r['empty'] = p.locator('.msg').text_content()
+    q = b.new_context(viewport={'width': 1366, 'height': 900}).new_page()
+    q.goto(B + '/gallery?unknown=1&sort=faces'); q.wait_for_load_state('networkidle'); q.screenshot(path=OUT + 'desk-grid.png')
+    r['errs'] = errs; print(json.dumps(r, indent=1)); b.close()

@@ -1,14 +1,14 @@
 # The Scratchpad Catalog (public edition)
 
-*Edition of 2026-12-19. Every script in this repo, one page per topic.*
+*Edition of 2026-12-22. Every script in this repo, one page per topic.*
 
 ## On the cover
 
 This is a guide to the scripts in this repo: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up. Browse by chapter below, or open `catalog/index.html` for the magazine version with a search box.
 
-- **658 scripts** in 9 chapters
-- **369** on the PC, **232** on the NUC, **29** on the Pi, **28** on the NAS
-- **296** have their own doc, **362** have only their header
+- **666 scripts** in 9 chapters
+- **376** on the PC, **233** on the NUC, **29** on the Pi, **28** on the NAS
+- **296** have their own doc, **370** have only their header
 
 How to read an entry: the first line is the script's own header line (the same line as in TOOLS.md). *Run* is the usage line from the header; when the header has none it says so. Regenerate with `py -3.14 -I tools/make_catalog.py`.
 
@@ -16,13 +16,13 @@ How to read an entry: the first line is the script's own header line (the same l
 
 - [01 Sign-in and People](#01-sign-in-and-people): 5 scripts
 - [02 Secrets and Proton Pass](#02-secrets-and-proton-pass): 9 scripts
-- [03 Hermes and AI](#03-hermes-and-ai): 47 scripts
+- [03 Hermes and AI](#03-hermes-and-ai): 48 scripts
 - [05 Documents and Paperless](#05-documents-and-paperless): 7 scripts
 - [06 Website Pages](#06-website-pages): 311 scripts
 - [07 Developer Tools](#07-developer-tools): 32 scripts
 - [08 PC Care](#08-pc-care): 32 scripts
 - [09 Operations and Backups](#09-operations-and-backups): 95 scripts
-- [10 Workshop](#10-workshop): 120 scripts
+- [10 Workshop](#10-workshop): 127 scripts
 
 ---
 
@@ -521,6 +521,14 @@ copy Claude's memory and skills into [path] and commit, so they get a history.
 - **Run:** `py -3.14 -I [path]`
 - **Where:** PC · **File:** `tools/claude_config_sync.py`
 - **Last changed:** 2026-11-21 · **Documented:** no
+
+### `hermes_restore_kit.py`
+
+Hermes restore kit -> Mom's USB drive (12-21, ticket 1413 Part 9). Runs nightly on the PC (task "HermesRestoreKit").
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/hermes_restore_kit.py`
+- **Last changed:** 2026-12-21 · **Documented:** no
 
 ### `skills_prompt.py`
 
@@ -3330,7 +3338,7 @@ bring `main` up to date in every clone on this PC, fast-forward only (2026-11-19
 
 - **Run:** `bash [path]`
 - **Where:** PC · **File:** `tools/sync_main.sh`
-- **Last changed:** 2026-11-19 · **Documented:** no
+- **Last changed:** 2026-12-21 · **Documented:** no
 
 ### `t0931_cycle.py`
 
@@ -4398,6 +4406,22 @@ split the Proton Pass "To Do" note into numbered part notes (2026-10-31).
 - **Where:** PC · **File:** `pc/ai-stack/scripts/split_todo_note.py`
 - **Last changed:** 2026-11-19 · **Documented:** yes
 
+### `afk-best-shots-watch.ps1`
+
+afk-best-shots-watch.ps1 (2026-12-21): start the "Best shots" AFK run as soon as the GPU is free.
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/afk-best-shots-watch.ps1`
+- **Last changed:** 2026-12-21 · **Documented:** no
+
+### `afk-best-shots.ps1`
+
+afk-best-shots.ps1 (2026-12-21): one-shot launcher for the unattended "Best shots" build.
+
+- **Run:** no usage line in the header
+- **Where:** NUC · **File:** `tools/afk-best-shots.ps1`
+- **Last changed:** 2026-12-21 · **Documented:** no
+
 ### `aimode_pdf.py`
 
 a Google AI Mode chat link -> ONE long PDF page (no page breaks), on the PC.
@@ -5341,4 +5365,44 @@ prove which files on [path] already have an identical copy on the NAS. Deletes n
 - **Run:** `py -3 -I [path]`
 - **Where:** NAS · **File:** `tools/verify_photos.py`
 - **Last changed:** 2026-11-19 · **Documented:** no
+
+### `collect_remote.sh`
+
+NUC side of `work sync` for devices with no Gitea login (Pi 5, Pat). 2026-12-21.
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/work/collect_remote.sh`
+- **Last changed:** 2026-12-22 · **Documented:** no
+
+### `test_collect_remote.sh`
+
+checks failure reporting of collect_remote.sh and `work sync` with stub ssh/rclone, no network. 2026-12-22.
+
+- **Run:** `test_collect_remote.sh [collect_remote.sh] [work]`
+- **Where:** PC · **File:** `tools/work/test_collect_remote.sh`
+- **Last changed:** 2026-12-22 · **Documented:** no
+
+### `test_wip_push.sh`
+
+test_wip_push.sh [SCRIPT] - checks wip_push.sh (default: the one beside this file) against throwaway local repos.
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/work/test_wip_push.sh`
+- **Last changed:** 2026-12-21 · **Documented:** no
+
+### `test_work.sh`
+
+test_work.sh [WORK_SCRIPT] [GROUP] - checks `work` test/save/revert/upload (default: the script beside this file).
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/work/test_work.sh`
+- **Last changed:** 2026-12-22 · **Documented:** no
+
+### `wip_push.sh`
+
+wip_push.sh DIR REMOTE_URL DEVICE
+
+- **Run:** no usage line in the header
+- **Where:** PC · **File:** `tools/work/wip_push.sh`
+- **Last changed:** 2026-12-22 · **Documented:** no
 

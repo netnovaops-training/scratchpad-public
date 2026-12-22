@@ -40,6 +40,10 @@ SKIP_TAGS = {  # people and animals wait for face naming (Jason, 2026-12-19)
     "elephant", "monkey", "turtle", "frog", "snake", "lizard", "insect", "butterfly", "bee", "spider",
     "parrot", "pigeon", "seagull", "owl", "eagle", "hamster", "mouse", "rat", "guinea pig", "fox",
 }
+# Phototag link (2026-12-21, design approved by Jason): Phototag's writer rewrites these lists every few seconds.
+PT_DATA = r"M:\phototag\data"
+PT_MAX_AGE = 300   # pending list older than 5 min = Phototag writer down: convert nothing (it may be mid-write)
+EXIFTOOL = r"M:\tools\exiftool\exiftool.exe"
 FIELDS = ["time", "rel", "status", "orig_bytes", "webp_bytes", "psnr", "date", "gps", "tags", "note"]
 
 
@@ -49,7 +53,29 @@ def tags_of(xmp_path):
     return [x for x in re.findall(r"<rdf:li>(.*?)</rdf:li>", m.group(1))] if m else []
 
 
-def candidates(folder, done):
+def _rel(x):
+    return x.replace("/", os.sep).strip(os.sep)
+
+
+def load_phototag():
+    """Read Phototag's lists. Exit 3 if the pending list is missing or stale (fail closed)."""
+    pend = os.path.join(PT_DATA, "pending_paths.txt")
+    if not os.path.exists(pend) or time.time() - os.path.getmtime(pend) > PT_MAX_AGE:
+        print(json.dumps(dict(refused_stale_list=pend)), flush=True)
+        sys.exit(3)
+    pending = {_rel(l.strip()) for l in open(pend, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    conv = {}
+    cp = os.path.join(PT_DATA, "convertible_paths.txt")
+    if os.path.exists(cp):
+        for l in open(cp, encoding="utf-8"):
+            if l.startswith("#") or "\t" not in l:
+                continue
+            r, size, mtime = l.rstrip("\n").split("\t")
+            conv[_rel(r)] = (int(size), int(float(mtime)))
+    return pending, conv
+
+
+def candidates(folder, done, pt):
     root = os.path.join(LIB, folder) if folder else LIB
     for cur, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not d.startswith(("@", "#", ".")))
@@ -60,10 +86,18 @@ def candidates(folder, done):
             rel = os.path.relpath(p, LIB)
             if rel in done or not os.path.exists(p + ".xmp"):
                 continue
-            tags = [t for t in tags_of(p + ".xmp") if t != "st"]
-            if not tags or SKIP_TAGS & set(tags):
+            pending, conv = pt
+            if rel in pending:   # Phototag is writing names into it right now
                 continue
-            yield p, rel, tags
+            tags = [t for t in tags_of(p + ".xmp") if t != "st"]
+            if not tags:
+                continue
+            people = bool(SKIP_TAGS & set(tags))
+            if people:   # people/animal photo: only once every face/pet is decided in Phototag, and unchanged since
+                st = os.stat(p)
+                if conv.get(rel) != (st.st_size, int(st.st_mtime)):
+                    continue
+            yield p, rel, tags, people
 
 
 def xmp_packet(tags):
@@ -89,7 +123,30 @@ def exif_facts(exif):
     return sub.get(0x9003) or exif.get(0x0132), bool(gps)
 
 
-def convert_one(p, rel, tags, dry):
+def exif_json(path, *tags):
+    import subprocess
+    out = subprocess.run([EXIFTOOL, "-j", "-struct", "-m", *tags, path], capture_output=True, timeout=60,
+                         stdin=subprocess.DEVNULL)
+    return (json.loads(out.stdout or b"[{}]") or [{}])[0]
+
+
+def region_names(path):
+    ri = exif_json(path, "-XMP-mwg-rs:RegionInfo").get("RegionInfo") or {}
+    return sorted(str(r.get("Name", "")) for r in ri.get("RegionList", []) or [])
+
+
+def copy_regions(src, dst):
+    """Copy Phototag's face/pet regions (XMP-mwg-rs) into the WebP; return the problem or ''."""
+    import subprocess
+    want = region_names(src)
+    if not want:
+        return ""
+    subprocess.run([EXIFTOOL, "-m", "-P", "-overwrite_original", "-tagsFromFile", src, "-XMP-mwg-rs:RegionInfo", dst],
+                   capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+    return "" if region_names(dst) == want else "regions not copied"
+
+
+def convert_one(p, rel, tags, dry, people=False):
     # 12-20: "with" closes the file. Nikon DSCN JPEGs open as multi-frame MPO, which Pillow keeps open after load();
     # on Windows that open handle made the later move fail ("original locked", 54 of batch B). exif_transpose copies.
     with Image.open(p) as src:
@@ -101,6 +158,10 @@ def convert_one(p, rel, tags, dry):
     exif[0x0112] = 1
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
+    if people:
+        emb = exif_json(p, "-XMP-dc:Subject").get("Subject") or []
+        emb = [emb] if isinstance(emb, str) else emb
+        tags = list(dict.fromkeys(list(tags) + [str(t) for t in emb]))
     out = os.path.splitext(p)[0] + ".webp"
     if os.path.exists(out):
         return dict(status="skip", note="webp already exists")
@@ -126,6 +187,13 @@ def convert_one(p, rel, tags, dry):
     tmp = out + ".part"
     with open(tmp, "wb") as f:
         f.write(buf.getvalue())
+    if people:
+        bad = copy_regions(p, tmp)
+        if bad:
+            os.remove(tmp)
+            return dict(row, status="kept-jpg", note=bad)
+        wbytes = os.path.getsize(tmp)
+        row["webp_bytes"] = wbytes
     st = os.stat(p)
     os.utime(tmp, (st.st_atime, st.st_mtime))
     os.replace(tmp, out)
@@ -171,12 +239,19 @@ def main():
         w.writeheader()
     n = conv = saved = 0
     t0 = time.time()
-    for p, rel, tags in candidates(a.folder, done):
+    pt = load_phototag()
+    for p, rel, tags, people in candidates(a.folder, done, pt):
         if n >= a.limit:
             break
         n += 1
+        if n % 50 == 0:   # refresh: newly queued writes are skipped, a stopped writer stops the run
+            pt[0].clear(); pt[1].clear()
+            new_p, new_c = load_phototag()
+            pt[0].update(new_p); pt[1].update(new_c)
+            if rel in pt[0]:
+                continue
         try:
-            r = convert_one(p, rel, tags, a.dry_run)
+            r = convert_one(p, rel, tags, a.dry_run, people)
         except Exception as e:  # one bad file never stops the batch
             r = dict(status="error", note=type(e).__name__)
         r.update(time=datetime.datetime.now().isoformat(timespec="seconds"), rel=rel)
