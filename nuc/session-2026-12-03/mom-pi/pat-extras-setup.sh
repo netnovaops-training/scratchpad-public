@@ -148,17 +148,19 @@ cat > /usr/local/sbin/pat-ddns <<'EOF'
 #!/bin/bash
 # Keep msdee.ddns.net pointing at this Pi's Tailscale IPv4 (only tailnet devices can use it).
 # /etc/pat/noip.env (root, 600): NOIP_USER=<DDNS key username>  NOIP_PASS=<DDNS key password>
-# Written by the PC (pass-cli -> ssh stdin); never typed, never printed. Missing file = quietly do nothing.
+# Written by the PC (pass-cli -> ssh stdin); never typed, never printed.
+# OUTCOME 2026-12-22: this used to exit 0 without a word when the key was missing or refused, so the timer looked
+# green while the name still pointed at the home IP. Now: missing key = a journal line, refused update = red unit.
 set -u
-[ -r /etc/pat/noip.env ] || exit 0
+[ -r /etc/pat/noip.env ] || { echo "ddns NOT running: /etc/pat/noip.env is missing (No-IP DDNS key)"; exit 0; }
 . /etc/pat/noip.env
-ip=$(tailscale ip -4 2>/dev/null | head -1); [ -n "$ip" ] || exit 0
+ip=$(tailscale ip -4 2>/dev/null | head -1); [ -n "$ip" ] || { echo "ddns skipped: no Tailscale IP yet"; exit 0; }
 last=$(cat /run/pat-ddns.last 2>/dev/null)
 [ "$ip" = "$last" ] && [ "$(find /run/pat-ddns.last -mmin -1440 2>/dev/null)" ] && exit 0
 r=$(curl -s -m 20 -u "$NOIP_USER:$NOIP_PASS" -A "pat-ddns/1.0" \
      "https://dynupdate.no-ip.com/nic/update?hostname=msdee.ddns.net&myip=$ip")
 case "$r" in good*|nochg*) echo "$ip" > /run/pat-ddns.last; echo "ddns ok ${r%% *} $ip";;
-  *) echo "ddns refused: ${r:0:40}";; esac
+  *) echo "ddns refused: ${r:0:40}"; exit 1;; esac
 EOF
 chmod 755 /usr/local/sbin/pat-ddns
 

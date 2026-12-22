@@ -57,16 +57,16 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <div class="wrap"><header class="mast">
 <div class="kicker">Public edition · scripts of the home lab</div>
 <h1>The Scratchpad Catalog</h1>
-<div class="issue">Edition of 2026-12-21</div></header>
+<div class="issue">Edition of 2026-12-22</div></header>
 <div class="cover"><div>
 <p>Every script in this repo, gathered into chapters like a magazine: what each one does, how to run it, which machine it runs on, when it last changed, and whether it has its own write-up.</p>
 <p>Start with the contents, or type in the search box: it filters by name, folder, machine or any word from the description. Each card's first line is the script's own header line.</p>
 </div><div class="stats">
-<div class="stat"><b>661</b><span>scripts</span></div>
+<div class="stat"><b>666</b><span>scripts</span></div>
 <div class="stat"><b>9</b><span>chapters</span></div>
 <div class="stat"><b>296</b><span>with their own doc</span></div>
-<div class="stat"><b>372</b><span>run on the PC</span></div>
-<div class="stat"><b>232</b><span>run on the NUC</span></div>
+<div class="stat"><b>376</b><span>run on the PC</span></div>
+<div class="stat"><b>233</b><span>run on the NUC</span></div>
 <div class="stat"><b>29</b><span>run on the Pi</span></div>
 <div class="stat"><b>28</b><span>run on the NAS</span></div>
 </div></div>
@@ -82,7 +82,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <li><a href="#ch07"><span class="n">7</span><span>Developer Tools</span><span class="c">32</span></a></li>
 <li><a href="#ch08"><span class="n">8</span><span>PC Care</span><span class="c">32</span></a></li>
 <li><a href="#ch09"><span class="n">9</span><span>Operations and Backups</span><span class="c">95</span></a></li>
-<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">122</span></a></li>
+<li><a href="#ch10"><span class="n">10</span><span>Workshop</span><span class="c">127</span></a></li>
 </ol></nav>
 <section class="ch" id="ch01"><div class="kicker">Chapter 1</div>
 <h2>Sign-in and People</h2>
@@ -3374,6 +3374,18 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <span class="tag">changed 2026-11-19</span>
 <span class="tag">documented</span></div>
 <div class="path">pc/ai-stack/scripts/split_todo_note.py</div></article>
+<article data-s="tools/afk-best-shots-watch.ps1 afk-best-shots-watch.ps1 (2026-12-21): start the &quot;best shots&quot; afk run as soon as the gpu is free.  pc workshop undocumented"><h3><code>afk-best-shots-watch.ps1</code></h3>
+<p>afk-best-shots-watch.ps1 (2026-12-21): start the &quot;Best shots&quot; AFK run as soon as the GPU is free.</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-21</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/afk-best-shots-watch.ps1</div></article>
+<article data-s="tools/afk-best-shots.ps1 afk-best-shots.ps1 (2026-12-21): one-shot launcher for the unattended &quot;best shots&quot; build.  nuc workshop undocumented"><h3><code>afk-best-shots.ps1</code></h3>
+<p>afk-best-shots.ps1 (2026-12-21): one-shot launcher for the unattended &quot;Best shots&quot; build.</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-NUC">NUC</span>
+<span class="tag">changed 2026-12-21</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/afk-best-shots.ps1</div></article>
 <article data-s="tools/aimode_pdf.py a google ai mode chat link -&gt; one long pdf page (no page breaks), on the pc. python [path] https://share.google/aimode/xxxx pc workshop undocumented"><h3><code>aimode_pdf.py</code></h3>
 <p>a Google AI Mode chat link -&gt; ONE long PDF page (no page breaks), on the PC.</p><code class="run">python [path] https://share.google/aimode/XXXX</code><div class="meta">
 <span class="tag m-PC">PC</span>
@@ -4085,13 +4097,31 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:.85rem;text-align:center
 <article data-s="tools/work/collect_remote.sh nuc side of `work sync` for devices with no gitea login (pi 5, pat). 2026-12-21.  pc workshop undocumented"><h3><code>collect_remote.sh</code></h3>
 <p>NUC side of `work sync` for devices with no Gitea login (Pi 5, Pat). 2026-12-21.</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-12-21</span>
+<span class="tag">changed 2026-12-22</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/work/collect_remote.sh</div></article>
+<article data-s="tools/work/test_collect_remote.sh checks failure reporting of collect_remote.sh and `work sync` with stub ssh/rclone, no network. 2026-12-22. test_collect_remote.sh [collect_remote.sh] [work] pc workshop undocumented"><h3><code>test_collect_remote.sh</code></h3>
+<p>checks failure reporting of collect_remote.sh and `work sync` with stub ssh/rclone, no network. 2026-12-22.</p><code class="run">test_collect_remote.sh [collect_remote.sh] [work]</code><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-22</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/work/test_collect_remote.sh</div></article>
+<article data-s="tools/work/test_wip_push.sh test_wip_push.sh [script] - checks wip_push.sh (default: the one beside this file) against throwaway local repos.  pc workshop undocumented"><h3><code>test_wip_push.sh</code></h3>
+<p>test_wip_push.sh [SCRIPT] - checks wip_push.sh (default: the one beside this file) against throwaway local repos.</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-21</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/work/test_wip_push.sh</div></article>
+<article data-s="tools/work/test_work.sh test_work.sh [work_script] [group] - checks `work` test/save/revert/upload (default: the script beside this file).  pc workshop undocumented"><h3><code>test_work.sh</code></h3>
+<p>test_work.sh [WORK_SCRIPT] [GROUP] - checks `work` test/save/revert/upload (default: the script beside this file).</p><span class="none">No usage line in the header.</span><div class="meta">
+<span class="tag m-PC">PC</span>
+<span class="tag">changed 2026-12-22</span>
+<span class="tag doc-no">no doc yet</span></div>
+<div class="path">tools/work/test_work.sh</div></article>
 <article data-s="tools/work/wip_push.sh wip_push.sh dir remote_url device  pc workshop undocumented"><h3><code>wip_push.sh</code></h3>
 <p>wip_push.sh DIR REMOTE_URL DEVICE</p><span class="none">No usage line in the header.</span><div class="meta">
 <span class="tag m-PC">PC</span>
-<span class="tag">changed 2026-12-21</span>
+<span class="tag">changed 2026-12-22</span>
 <span class="tag doc-no">no doc yet</span></div>
 <div class="path">tools/work/wip_push.sh</div></article>
 </div></section>

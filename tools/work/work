@@ -6,12 +6,17 @@
 #   work start NAME          save first (Gitea refs/wip), then fast-forward to the latest pushed version
 #   work save [NAME|all]     save unsaved edits + all branches + stashes to Gitea refs/wip/<device>/<slug>/
 #   work test NAME           run the project's tests; the result is tied to the exact files tested
-#   work revert NAME [--yes] save first, then put the folder back to the last tested-good version
+#   work revert NAME [--yes] save first, then put the folder back to the last tested-good version (tested edits included;
+#                            files that could not be saved are kept, or the revert stops)
 #   work promote [NAME|all]  push branches whose CURRENT files passed `work test` to Gitea (normal branches)
 #   work upload [NAME|all]   encrypted copy of the current files to Google Drive (no history, no caches)
-#   work sync                save all + upload all + Bin report (cron/Task Scheduler every 4 h, and /goodnight)
+#   work upload-extra        encrypted copy of the live folders listed in ~/.config/work/extra (outside ~/projects)
+#   work sync                save all + upload all (projects + extra) + Bin report (cron/Task Scheduler every 4 h, and /goodnight)
 #
 # Saving never touches the working folder, the index or HEAD (see wip_push.sh). Nothing here pushes to GitHub.
+# A Drive upload that wants more than 100 deletes stops and only copies from then on, until someone looks and runs it once
+# with WORK_MAX_DELETE=<number> work upload NAME.
+# Tests: tools/work/test_work.sh, test_wip_push.sh, test_collect_remote.sh (throwaway folders, no network).
 # Settings: ~/.config/work/conf (WORK_DEVICE, WORK_PROJECTS, WORK_GITEA, ...), ~/.config/work/repos ("name repo").
 set -uo pipefail
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
@@ -24,6 +29,7 @@ CONF=${WORK_CONF:-$HOME/.config/work/conf}
 : "${WORK_DRIVE:=}"            # rclone remote for Google Drive, e.g. gdrive: (empty = this device does not upload)
 : "${WORK_PASS_CMD:=}"         # prints the crypt passphrase (Proton Pass); never echoed
 : "${WORK_FILTER:=$HERE/drive-filter.txt}"
+: "${WORK_EXTRA:=$HOME/.config/work/extra}"   # "name /abs/path" lines: live code outside ~/projects to upload too
 STATE=${WORK_STATE:-$HOME/.local/state/work}; mkdir -p "$STATE"
 # PC: the Gitea token only exists inside `pass-cli run` (never on disk); re-run this command inside it once.
 if [ -n "${WORK_TOKEN_ENV:-}" ] && [ -z "${GITEA_TOKEN:-}" ] && [ -z "${WORK_IN_PASS:-}" ]; then
@@ -36,7 +42,9 @@ say() { printf '%s\n' "$*"; printf '[%s] %s\n' "$(date '+%F %T')" "$*" >> "$LOG"
 
 repo_of() { local r; r=$(awk -v n="$1" '$1==n{print $2}' "$HOME/.config/work/repos" 2>/dev/null); echo "${r:-$1}"; }
 proj_dir() { [ -e "$WORK_PROJECTS/$1" ] || { echo "no project $1 in $WORK_PROJECTS" >&2; return 1; }; (cd "$WORK_PROJECTS/$1" && pwd -P); }
-names() { if [ "${1:-all}" = all ]; then (cd "$WORK_PROJECTS" && for d in */; do echo "${d%/}"; done); else echo "$1"; fi; }
+# names: an empty projects folder prints nothing. WAS (until 2026-12-22): bash leaves an unmatched */ as text, so Pat (empty
+# ~/projects) got a project called "*" and every `work save all` there failed ("[pat] save on device failed" each sync).
+names() { if [ "${1:-all}" = all ]; then (cd "$WORK_PROJECTS" && for d in */; do [ -d "$d" ] && echo "${d%/}"; done; true); else echo "$1"; fi; }
 
 tunnel() {
   [ -n "$WORK_TUNNEL" ] || return 0
@@ -51,7 +59,7 @@ url_of() {
     case "$r" in *://*|/*) echo "$r";; *) echo "$WORK_GITEA/$r.git";; esac; fi
 }
 tree_now() {   # tree hash of the folder as it is now (tracked + untracked, .gitignore respected), index untouched
-  local d=$1 t; t=$(mktemp); cp "$(gp "$d" index)" "$t" 2>/dev/null || rm -f "$t"
+  local d=$1 t; t=$(mktemp); cp -p "$(gp "$d" index)" "$t" 2>/dev/null || rm -f "$t"
   GIT_INDEX_FILE=$t git -C "$d" add -A 2>/dev/null; GIT_INDEX_FILE=$t git -C "$d" write-tree; rm -f "$t"
 }
 
@@ -60,8 +68,11 @@ cmd_save() {
   local n rc=0
   for n in $(names "${1:-all}"); do
     local d; d=$(proj_dir "$n") || { rc=1; continue; }
-    local out; out=$(bash "$HERE/wip_push.sh" "$d" "$(url_of "$n")" "$WORK_DEVICE" < /dev/null 2>&1 | tail -1)
+    local out all; all=$(WIP_SKIPLIST="$STATE/skipped-$n" bash "$HERE/wip_push.sh" "$d" "$(url_of "$n")" "$WORK_DEVICE" < /dev/null 2>&1)
+    out=$(tail -1 <<< "$all"); SAVE_SNAP=$(sed -n 's/^SNAP //p' <<< "$all")   # cmd_revert reads SAVE_SNAP
     case "$out" in OK*) say "saved $n"; date -Is > "$(gp "$d" work-saved)";; *) say "SAVE FAILED $n: $out"; rc=1;; esac
+    # 2026-12-22: name what was left out. WAS: only the last line was kept, so a save without the .env still read as complete.
+    [ -s "$STATE/skipped-$n" ] && say "$n: NOT in the save, only on this disk (key-like name or over 50 MB): $(tr '\0' ' ' < "$STATE/skipped-$n" | cut -c1-300)"
   done; return $rc
 }
 
@@ -113,26 +124,67 @@ cmd_test() {
   local n=${1:?work test NAME}; local d; d=$(proj_dir "$n") || return 1
   local c; c=$(test_cmd "$d")
   [ -n "$c" ] || { say "$n: no tests found (add a .work-test file with the command)"; return 2; }
-  local tree; tree=$(tree_now "$d")
+  local tree snap; tree=$(tree_now "$d")
+  # 2026-12-22: keep the exact files being tested (local snapshot, no push). WAS: only HEAD was recorded, so after a pass on
+  # uncommitted edits `work revert` went back to the older commit and the passing edits were gone from the folder.
+  # refs/worktree/ is local to this folder: it keeps the snapshot alive and is never pushed by save or promote.
+  snap=$(WIP_LOCAL=1 bash "$HERE/wip_push.sh" "$d" none "$WORK_DEVICE" < /dev/null 2>/dev/null | sed -n 's/^SNAP //p')
   if (cd "$d" && bash -c "$c") > "$STATE/test-$n.log" 2>&1; then r=pass; else r=fail; fi
-  printf '%s %s %s %s\n' "$r" "$(git -C "$d" rev-parse HEAD)" "$tree" "$(date -Is)" > "$(gp "$d" work-test)"
+  printf '%s %s %s %s %s\n' "$r" "$(git -C "$d" rev-parse HEAD)" "$tree" "$(date -Is)" "$snap" > "$(gp "$d" work-test)"
   # the last PASSING version is kept apart, so a later failed test cannot erase the version revert goes back to
-  [ "$r" = pass ] && cp "$(gp "$d" work-test)" "$(gp "$d" work-good)"
+  [ "$r" = pass ] && cp "$(gp "$d" work-test)" "$(gp "$d" work-good)" && [ -n "$snap" ] && git -C "$d" update-ref refs/worktree/work-good "$snap"
   say "$n: test $r ($c; log $STATE/test-$n.log)"; [ "$r" = pass ]
 }
 
+# at_risk DIR SAVED TARGET SKIPLIST: files on disk that are NOT in the save and that `git reset --hard TARGET` would overwrite or
+# remove: skipped files git tracks, and files of TARGET that the save does not hold (for example ignored since then).
+at_risk() {
+  local d=$1 f
+  while IFS= read -r -d '' f; do git -C "$d" --literal-pathspecs ls-files --error-unmatch -- "$f" > /dev/null 2>&1 && echo "$f"; done < "$4"
+  git -C "$d" diff --no-renames --name-only --diff-filter=A -z "$2" "$3" | while IFS= read -r -d '' f; do [ -e "$d/$f" ] && echo "$f"; done
+  return 0
+}
+
+# cmd_revert NAME [--yes]. OUTCOME 2026-12-22: WAS reset --hard + `git clean -fd`, which deleted every untracked file, also the .env and
+# big files the save had skipped (shown in a throwaway repo: the new .env was gone from the folder and from the save). Now it
+# removes only untracked files that are in the save it just made, and stops first when at_risk finds something.
+# Confirmed by test_work.sh 1a-1j and 2a-2d; the old version fails them.
 cmd_revert() {
   local n=${1:?work revert NAME [--yes]}; local d; d=$(proj_dir "$n") || return 1
-  local f; f=$(gp "$d" work-good); local target=""
-  [ -f "$f" ] && read -r _ sha _ < "$f" && target=$sha
+  local f sha="" tree="" snap="" target=""; f=$(gp "$d" work-good)
+  [ -f "$f" ] && read -r _ sha tree _ snap < "$f" && target=$sha
+  if [ -n "$snap" ] && git -C "$d" cat-file -e "$snap^{commit}" 2>/dev/null; then target=$snap
+  elif [ -n "$sha" ] && [ "$tree" != "$(git -C "$d" rev-parse "$sha^{tree}")" ]; then
+    say "$n: that test passed on edits that were not committed or kept (tests before 2026-12-22); going back to the commit under them"; fi
   [ -n "$target" ] || target=$(git -C "$d" rev-parse -q --verify '@{u}') || { say "$n: no tested-good version and no upstream"; return 1; }
   if [ "${2:-}" != --yes ]; then say "$n: would save, then reset to $(git -C "$d" log -1 --format='%h %s' "$target" | cut -c1-60). Run: work revert $n --yes"; return 0; fi
   cmd_save "$n" || { say "$n: save failed, revert stopped (nothing changed)"; return 1; }
-  git -C "$d" reset -q --hard "$target" && git -C "$d" clean -fdq && say "$n: reverted to $(git -C "$d" log -1 --format=%h); the attempt is saved in refs/wip/$WORK_DEVICE"
+  local saved=$SAVE_SNAP risk gone="$STATE/revert-$n"
+  [ -n "$saved" ] || { say "$n: the save gave no snapshot, revert stopped (nothing changed)"; return 1; }
+  risk=$(at_risk "$d" "$saved" "$target" "$STATE/skipped-$n")
+  [ -z "$risk" ] || { say "$n: revert stopped (nothing changed). These files are not in the save and would be overwritten: $(tr '\n' ' ' <<< "$risk" | cut -c1-300)Copy them somewhere else first."; return 1; }
+  # untracked now AND in the save = safe to remove
+  LC_ALL=C comm -z -12 <(git -C "$d" ls-files -z -o --exclude-standard | LC_ALL=C sort -z) <(git -C "$d" ls-tree -r -z --name-only "$saved" | LC_ALL=C sort -z) > "$gone"
+  git -C "$d" reset -q --hard "$target" || { say "$n: git could not go back, see above"; return 1; }
+  xargs -0 -r git -C "$d" --literal-pathspecs clean -fdq -- < "$gone"
+  # tested edits come back as unsaved work on the commit they were made on; the branch gets no snapshot commit
+  [ "$target" = "$snap" ] && [ "$snap" != "$sha" ] && git -C "$d" reset -q "$sha"
+  say "$n: reverted to $(git -C "$d" log -1 --format=%h)$([ "$target" = "$snap" ] && [ "$snap" != "$sha" ] && echo ' plus the tested edits'); the attempt is saved in refs/wip/$WORK_DEVICE"
 }
 
+# git_auth: hand the Gitea token to git for this run only (a header in the environment, never on disk or in a command line).
+# OUTCOME 2026-12-22 (P1-BAK-print-dammit-live-code-git): promote had no token, so on the PC git opened a sign-in window and
+# waited forever; nothing reached Gitea. wip_push.sh (save) already did it this way. Without GITEA_TOKEN (NUC, Pi, Pat)
+# git keeps using its stored credential. No prompts either way: a missing sign-in now fails at once.
+git_auth() {
+  export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
+  [ -n "${GITEA_TOKEN:-}" ] || return 0
+  GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'Jason:%s' "$GITEA_TOKEN" | base64 -w0)"; export GIT_CONFIG_VALUE_0
+  export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_KEY_1=credential.helper GIT_CONFIG_VALUE_1=
+}
 cmd_promote() {
   tunnel || return 1
+  git_auth
   local n
   for n in $(names "${1:-all}"); do
     local d; d=$(proj_dir "$n") || continue
@@ -156,14 +208,28 @@ crypt_env() {
   export RCLONE_CONFIG_WCRYPT_FILENAME_ENCRYPTION=standard RCLONE_CONFIG_WCRYPT_DIRECTORY_NAME_ENCRYPTION=true
   RCLONE_CONFIG_WCRYPT_PASSWORD=$(printf %s "$pw" | "$RCLONE" obscure -); export RCLONE_CONFIG_WCRYPT_PASSWORD
 }
-upload_one() {   # upload_one SRC DEST_NAME DEVICE : one rclone sync, deletions go to the Drive Bin (30 days)
-  local src=$1 name=$2 dev=$3 log; log="$STATE/upload-$dev-$name.log"; : > "$log"
-  "$RCLONE" sync -L "$src" "wcrypt:$dev/projects/$name" --filter-from "$WORK_FILTER" ${WORK_FILTER_EXTRA:+--filter-from "$WORK_FILTER_EXTRA"} \
-    --max-size 200M --drive-use-trash=true --transfers 8 --checkers 16 --log-level INFO --log-file "$log" --stats 0
+upload_one() {   # upload_one SRC DEST_NAME DEVICE [KIND] : one rclone sync, deletions go to the Drive Bin (30 days)
+  # KIND = projects (default, ~/projects/<name>) or folders (~/.config/work/extra lines; added 2026-12-21, P1-BAK step 3)
+  # A folder holding a file named .nodrive is skipped (2026-12-21: Pi studio-mcp/bin = 174 MB pandoc, out/, log/).
+  # Brake (2026-12-22): WAS a plain sync, so a project folder that was empty or wrong by mistake sent its whole Drive copy to the
+  # Bin. Now an empty local folder is refused, and over 100 deletes stops the run and leaves a hold file: later runs only
+  # copy (new files still get there, nothing is deleted) and keep failing, so the alert stays until someone looks.
+  local src=$1 name=$2 dev=$3 kind=${4:-projects} log verb=sync max=${WORK_MAX_DELETE:-100} hold
+  hold="$STATE/hold-$dev-$kind-$name"
+  case "$src" in :*) ;; *) [ -n "$(ls -A "$src" 2>/dev/null)" ] || { say "UPLOAD STOPPED $dev/$name: the folder is empty or missing; the Drive copy was left alone"; return 1; };; esac
+  if [ -n "${WORK_MAX_DELETE:-}" ]; then : > "$hold"; elif [ -s "$hold" ]; then verb=copy; fi
+  local limit=(--max-delete "$max"); [ $verb = sync ] || limit=()
+  log="$STATE/upload-$dev-$name.log"; [ "$kind" = projects ] || log="$STATE/upload-$dev-$kind-$name.log"; : > "$log"
+  "$RCLONE" $verb -L "$src" "wcrypt:$dev/$kind/$name" ${limit[@]+"${limit[@]}"} --filter-from "$WORK_FILTER" ${WORK_FILTER_EXTRA:+--filter-from "$WORK_FILTER_EXTRA"} \
+    --exclude-if-present .nodrive --max-size 200M --drive-use-trash=true --transfers 8 --checkers 16 --log-level INFO --log-file "$log" --stats 0
   local rc=$? del; del=$(grep -c ': Deleted$' "$log")
-  [ $rc -eq 0 ] && say "uploaded $dev/$name (deleted to Bin: $del)" || say "UPLOAD FAILED $dev/$name rc=$rc (see $log)"
+  if [ $verb = sync ] && [ $rc -ne 0 ] && grep -q 'max-delete' "$log"; then
+    date -Is > "$hold"; say "DELETES STOPPED $dev/$name: more than $max files would leave Drive. Look at the folder; if it is right, run: WORK_MAX_DELETE=5000 work upload $name"
+  elif [ $verb = copy ]; then say "HOLD $dev/$name: copied only, deletes are off since $(cat "$hold")"; [ $rc -ne 0 ] || rc=1; fi
+  local shown=$dev/$name; [ "$kind" = projects ] || shown=$dev/$kind/$name
+  [ $rc -eq 0 ] && say "uploaded $shown (deleted to Bin: $del)" || say "UPLOAD FAILED $shown rc=$rc (see $log)"
   if [ "$del" -gt 0 ]; then
-    { echo "[$(date '+%F %T')] $dev/$name: $del file(s) went to the Google Drive Bin (restore within 30 days):"
+    { echo "[$(date '+%F %T')] $shown: $del file(s) went to the Google Drive Bin (restore within 30 days):"
       grep ': Deleted$' "$log" | sed -E 's/^.*INFO  : (.*): Deleted$/  \1/' | head -20; } >> "$STATE/bin-report.txt"
   fi
   return $rc
@@ -172,13 +238,36 @@ cmd_upload() {
   crypt_env || return 1
   local n rc=0
   for n in $(names "${1:-all}"); do local d; d=$(proj_dir "$n") || continue; upload_one "$d" "$n" "$WORK_DEVICE" || rc=1; done
+  [ "${1:-all}" = all ] && { cmd_upload_extra || rc=1; }
   return $rc
 }
 
-cmd_upload_remote() {   # NUC only: upload_remote DEVICE HOST NAME ABS_PATH (Pi/Pat folders over sftp, port 850)
+cmd_upload_extra() {
+  # 2026-12-21 (P1-BAK step 3): live code outside ~/projects was never uploaded (NUC: ~/learning-src = the site servers,
+  # ~/bin = work itself + job wrappers, compose folders). Each "name /abs/path" line of $WORK_EXTRA goes to
+  # wcrypt:<device>/folders/<name>, same filter and Bin rules as projects. A missing path is logged, not fatal.
+  # The crontab has no file, so it is exported to $STATE/export/crontab.txt and uploaded as folders/device-export.
+  # Tested 2026-12-21 on the NUC: see the ticket history for the restore-drill result.
+  [ -f "$WORK_EXTRA" ] || return 0
   crypt_env || return 1
-  local dev=$1 host=$2 name=$3 path=$4
-  upload_one ":sftp,host=$host,user=jason,port=850,key_file=$HOME/.ssh/id_ed25519,known_hosts_file=$HOME/.ssh/known_hosts:$path" "$name" "$dev"
+  local rc=0 name path rest
+  mkdir -p "$STATE/export"
+  command -v crontab > /dev/null && crontab -l > "$STATE/export/crontab.txt" 2>/dev/null
+  [ -n "$(ls -A "$STATE/export")" ] && { upload_one "$STATE/export" device-export "$WORK_DEVICE" folders || rc=1; }
+  while read -r name path rest; do
+    case "$name" in ''|'#'*) continue;; esac
+    [ -d "$path" ] || { say "UPLOAD SKIPPED $WORK_DEVICE/folders/$name: no folder $path"; rc=1; continue; }
+    upload_one "$path" "$name" "$WORK_DEVICE" folders || rc=1
+  done < "$WORK_EXTRA"
+  return $rc
+}
+
+cmd_upload_remote() {   # NUC only: upload_remote DEVICE HOST NAME ABS_PATH [KIND] (Pi/Pat folders over sftp, port 850)
+  # 2026-12-21: host_key_algorithms pinned to ssh-ed25519. WAS unset: rclone (Go ssh) negotiated another key type and
+  # failed "knownhosts: key mismatch" although known_hosts holds the right ED25519 key, so Pi/Pat uploads never ran.
+  crypt_env || return 1
+  local dev=$1 host=$2 name=$3 path=$4 kind=${5:-projects}
+  upload_one ":sftp,host=$host,user=jason,port=850,key_file=$HOME/.ssh/id_ed25519,known_hosts_file=$HOME/.ssh/known_hosts,host_key_algorithms=ssh-ed25519:$path" "$name" "$dev" "$kind"
 }
 
 cmd_status() {
@@ -213,7 +302,9 @@ cmd_sync() {
   say "== sync $WORK_DEVICE start"
   cmd_save all; local r1=$?
   local r2=0; [ -n "$WORK_DRIVE" ] && { cmd_upload all; r2=$?; }
-  [ -n "${WORK_SYNC_HOOK:-}" ] && bash -c "$WORK_SYNC_HOOK"
+  # 2026-12-22: the hook's failure counts. WAS: its exit code was dropped, so the NUC run of 12-22 04:35 logged
+  # "UPLOAD FAILED pat/*" and still ended "upload rc=0" (jobrun showed green for a failed Pi/Pat copy).
+  if [ -n "${WORK_SYNC_HOOK:-}" ]; then bash -c "$WORK_SYNC_HOOK" || r2=1; fi
   if [ -s "$STATE/bin-report.txt" ]; then
     if [ -n "${WORK_ALERT_CMD:-}" ]; then bash -c "$WORK_ALERT_CMD" < "$STATE/bin-report.txt" && : > "$STATE/bin-report.txt"
     else cat "$STATE/bin-report.txt" >> "$HOME/drive-save.alert" && : > "$STATE/bin-report.txt"; fi
@@ -225,6 +316,6 @@ cmd_sync() {
 c=${1:-status}; shift || true
 case "$c" in
   status) cmd_status;; start) cmd_start "$@";; save) cmd_save "${1:-all}";; test) cmd_test "$@";;
-  revert) cmd_revert "$@";; promote) cmd_promote "${1:-all}";; upload) cmd_upload "${1:-all}";; upload-remote) cmd_upload_remote "$@";; sync) cmd_sync;;
+  revert) cmd_revert "$@";; promote) cmd_promote "${1:-all}";; upload) cmd_upload "${1:-all}";; upload-extra) cmd_upload_extra;; upload-remote) cmd_upload_remote "$@";; sync) cmd_sync;;
   *) sed -n '2,15p' "$0"; exit 2;;
 esac

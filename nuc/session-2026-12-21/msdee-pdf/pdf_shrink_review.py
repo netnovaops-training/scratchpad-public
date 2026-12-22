@@ -56,7 +56,7 @@ def approve(c, sha):
     the row is claimed first (status shrunk -> approving, one winner), the trash copy is hash-checked before the swap,
     and an existing trash copy is never overwritten (review fix 12-21)."""
     with LOCK:
-        if c.execute("update items set status='approving' where sha=? and status='shrunk'", (sha,)).rowcount != 1:
+        if c.execute("update items set status='approving' where sha=? and status='shrunk' and source='lib'", (sha,)).rowcount != 1:
             c.commit()
             return "skip"
         c.commit()
@@ -148,8 +148,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(rows), "application/json")
         c = db()
         rows = c.execute("select sha, path, class, pages, bytes_in, bytes_out, chars_in, chars_out from items "
-                         "where status='shrunk' order by bytes_in - bytes_out desc limit 60").fetchall()
-        n = c.execute("select count(*) from items where status='shrunk'").fetchone()[0]
+                         "where status='shrunk' and source='lib' order by bytes_in - bytes_out desc limit 60").fetchall()
+        n = c.execute("select count(*) from items where status='shrunk' and source='lib'").fetchone()[0]
         saved = c.execute("select coalesce(sum(bytes_in-bytes_out),0) from items where status='done'").fetchone()[0]
         cards = "".join(CARD.format(sha=r[0], name=html.escape(Path(r[1]).name), cls=r[2], pages=r[3],
                                     bi=r[4] / 1e6, bo=r[5] / 1e6, pct=100 * (1 - r[5] / r[4]), ci=r[6], co=r[7])

@@ -1,0 +1,18 @@
+# ~/.config/work/extra (Pi 5) - live folders outside ~/projects that the NUC's `work sync` (collect_remote.sh) uploads
+# to Drive (encrypted) as wcrypt:pi5/folders/<name>. Format: name /absolute/path. A folder holding .nodrive is skipped.
+# Written 2026-12-21 by autopilot, ticket P1-BAK-universal-save-google-drive-one-command step 3.
+# Skipped inside: studio-mcp/bin (pandoc binary), studio-mcp/out + log (output). Left out: archive, backups, stack.scp-backup.
+secrets-page /home/user/secrets-page
+studio-mcp /home/user/studio-mcp
+bin /home/user/bin
+alloy /home/user/alloy
+gotenberg /home/user/gotenberg
+sharedrive /home/user/sharedrive
+sharedrive-setup /home/user/sharedrive-setup
+serve-pat /home/user/serve-pat
+print-assets /home/user/print-assets
+auto-update /home/user/auto-update
+security-scan /home/user/security-scan
+tools /home/user/tools
+sheets /home/user/sheets
+work-config /home/user/.config/work

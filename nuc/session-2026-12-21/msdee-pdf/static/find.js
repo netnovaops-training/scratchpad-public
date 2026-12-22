@@ -49,7 +49,7 @@
     stat.textContent = n ? `${n} page${n > 1 ? "s" : ""} found for “${q}”` : `Nothing found for “${q}”. Try a shorter word or a name.`;
     out.innerHTML = r.results.map(h => `
       <div class="hit" role="button" tabindex="0" data-id="${h.id}" data-page="${h.page}">
-        <span class="pic"><img loading="lazy" decoding="async" width="300" height="388" alt="" src="/api/paper/${h.id}/p${h.page}.webp"><span>page ${h.page} of ${h.pages}</span></span>
+        <span class="pic"><img loading="lazy" decoding="async" width="600" height="776" alt="" src="/api/paper/${h.id}/p${h.page}.webp?v=2"><span>page ${h.page} of ${h.pages}</span></span>
         <span><h3>${esc(h.title)}</h3><span class="when">${esc(h.date || "")}</span>
         <p>${marked(h.snippet)}</p>${detList(h.details)}${h.note ? `<div class="why">${esc(h.note)}</div>` : ""}</span>
       </div>`).join("");

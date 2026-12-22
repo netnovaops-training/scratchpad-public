@@ -1,2 +1,22 @@
 # NUC-only exclusions (2026-12-21): Loki log storage rebuilds itself (7.6 GB).
 - logging/data/**
+# 2026-12-21 16:14 (P1-BAK-universal-save-google-drive-one-command): these made every nuc-homelab upload end with errors, so
+# rclone returned non-zero ("UPLOAD FAILED") and skipped the mirror deletes. They never reached Drive before this either.
+# Broken links the Brave container makes (targets exist only inside it):
+- /brave/config/.XDG/selkies-cups/bin/*
+- /brave/config/.config/BraveSoftware/Brave-Browser/Singleton*
+# Private container files (mode 600, other owner) that user server cannot read. NOT on Drive: the nightly NAS Kopia
+# snapshot, which runs as root, is their backup.
+- /auth-data/admin-keys.json
+- /auth-data/email-links.json
+- /auth-data/oidc-key.pem
+- /auth-data/passkeys-com.json
+- /frigate/config/notifications.pem
+- /mosquitto/data/mosquitto.db
+# Same fault, found before their first upload (16:15 pre-check of every waiting folder on all 4 devices):
+# weather-validation-src container secrets (in Kopia, not on Drive) and Pat security-scan output (root-only, rebuilds itself).
+- /weather-validation/secrets/fc_client.env
+- /weather-validation/secrets/nightly_client.env
+- /weather-validation/secrets/ref_client.env
+- /lynis.dat
+- /lynis.log

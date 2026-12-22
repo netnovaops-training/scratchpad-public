@@ -1,0 +1,41 @@
+# docs-host (12-22). No published ports: jobs arrive only as `docker exec -i docs-tools python /app/job.py` over ssh.
+name: docs-host
+services:
+  docs-tools:
+    build: .
+    image: docs-tools:1
+    container_name: docs-tools
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=1g"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 3g
+    networks: [inside]
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: docs-gotenberg
+    restart: unless-stopped
+    command: ["gotenberg", "--chromium-deny-list=^(?!file:///tmp).*", "--api-timeout=120s"]
+    mem_limit: 3g
+    networks: [inside]
+  docling:
+    image: ghcr.io/docling-project/docling-serve-cpu:latest
+    container_name: docs-docling
+    restart: unless-stopped
+    environment: {DOCLING_SERVE_ENABLE_UI: "false", OMP_NUM_THREADS: "8", DOCLING_SERVE_MAX_SYNC_WAIT: "600"}
+    mem_limit: 10g
+    networks: [inside]
+  ollama:
+    image: ollama/ollama:latest
+    container_name: docs-ollama
+    restart: unless-stopped
+    environment: {OLLAMA_KEEP_ALIVE: "20m", OLLAMA_NUM_PARALLEL: "1"}
+    volumes: [ollama:/root/.ollama]
+    mem_limit: 10g
+    networks: [inside, pull]
+networks:
+  inside: {internal: true}
+  pull: {}
+volumes:
+  ollama:

@@ -37,3 +37,7 @@
 - cargo-tgt-*/**
 - *-target/**
 - tmp/**
+# personal documents (Budget, Family, health PDFs; D:\ai-stack\All-Documents behind a link in jasons-site). Not code, site,
+# pictures, audio or config (Jason's 12-21 scope); Kopia already backs it up. Autopilot default 2026-12-21, ticket
+# P1-BAK-universal-save-google-drive-one-command; delete this line to upload it again.
+- /All-Documents/**

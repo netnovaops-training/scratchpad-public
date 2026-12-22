@@ -8,7 +8,7 @@ reaches Paperless on 127.0.0.1:8000; capped 700 MB / 1.5 CPU; nice 15 so printin
   3. shrink + OCR: ocrmypdf --skip-text -O2 --jobs 1 -> opt.pdf. Kept only if it opens, has the same page count,
      keeps the text, and is smaller; otherwise opt.pdf = a copy of the original. (Mom's Pi cannot reach the NUC
      Stirling worker -- it has no published port -- and her volume is small, so ocrmypdf does all of hers.)
-  4. one row per PAGE: text into FTS5 (porter words + trigram for close spellings), a 300 px WebP per page
+  4. one row per PAGE: text into FTS5 (porter words + trigram for close spellings), a 600 px WebP per page (was 300 px until 12-21)
   5. details per page by pattern: phone, email, website, opening hours, US street address, ZIP
      (names, categories and "like this" come later from Hermes over pd-mcp; this pass is the free, local one)
 Database: /papers/papers.db (SQLite WAL) on the PAT-USB drive; schema below, versioned in schema_version.
@@ -129,12 +129,12 @@ def thumbs(opt, folder, n):
     from PIL import Image
     tmp = folder / "tmp"
     tmp.mkdir(exist_ok=True)
-    sh("nice", "-n", "15", "pdftoppm", "-r", "45", "-png", str(opt), str(tmp / "p"))
+    sh("nice", "-n", "15", "pdftoppm", "-r", "90", "-png", str(opt), str(tmp / "p"))   # 600 px cards (12-21)
     for png in sorted(tmp.glob("p-*.png")):
         k = int(png.stem.split("-")[-1])
         im = Image.open(png).convert("RGB")
-        im.thumbnail((300, 400))
-        im.save(folder / f"p{k}.webp", "WEBP", quality=70, method=4)
+        im.thumbnail((600, 800))
+        im.save(folder / f"p{k}.webp", "WEBP", quality=72, method=4)
         png.unlink()
     tmp.rmdir()
 
@@ -225,6 +225,11 @@ def main():
     c = db()
     if "--redetails" in sys.argv:
         return redetails(c)
+    if "--rethumb" in sys.argv:   # remake every page picture at the current size (12-21: 300 -> 600 px)
+        for opt in sorted(FILES.glob("*/opt.pdf")):
+            thumbs(opt, opt.parent, 0)
+            print(f"rethumb {opt.parent.name}", flush=True)
+        return None
     while True:
         try:
             once(c)

@@ -17,9 +17,15 @@ STAG = r"M:\tools\stag-run-library.cmd"
 LOG = r"M:\photo-convert\nightly.log"
 
 
-def say(msg):
+ALERT = r"M:\photo-convert\nightly.alert"
+
+
+def say(msg, bad=False):
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(f"{time.strftime('%F %T')} {msg}\n")
+    if bad:   # 12-21 audit: a failed step leaves a file to notice, not only a log line
+        with open(ALERT, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%F %T')} {msg}\n")
 
 
 def running(word):
@@ -31,6 +37,11 @@ def running(word):
     me = str(os.getpid())
     if any(word in line for line in out.splitlines() if line.split(" ", 1)[0] != me):
         return True
+    if word == "stag.py":   # 12-21 audit: log mtime missed a hand-started STAG (NTFS does not refresh mtime while
+        try:                # the file is held open); its cmd >> redirect locks the log, so a refused append = running
+            open(r"M:\tools\stag-library.log", "a").close()
+        except PermissionError:
+            return True
     # 12-21: this task runs non-elevated, so it cannot read the command line of an elevated python (a long run
     # started by hand): 01:53 started a second converter beside a running one. Fallback = its log is fresh.
     import glob
@@ -48,7 +59,7 @@ def main():
         say("STAG already running: not started again")
     else:
         r = subprocess.run(["cmd", "/c", STAG])
-        say(f"STAG done, exit {r.returncode}")
+        say(f"STAG done, exit {r.returncode}", bad=r.returncode != 0)
     procs = []
     for kind in ("photos", "videos"):
         if running(f"run_all.py {kind}"):
@@ -56,14 +67,14 @@ def main():
             continue
         procs.append((kind, subprocess.Popen([PY, "-I", os.path.join(HERE, "run_all.py"), kind])))
     for kind, p in procs:
-        say(f"{kind}: done, exit {p.wait()}")
+        rc = p.wait(); say(f"{kind}: done, exit {rc}", bad=rc != 0)
     # 12-20: then tags INTO the photos the converter left as JPG/PNG (no people/animals; those wait for Jason)
     EMB = r"D:\scratchpad\nuc\session-2026-12-20\photos\embed_keywords.py"
     if running("embed_keywords.py"):
         say("embed: already running")
     else:
         r = subprocess.run([PY, "-I", EMB, "--limit", "100000"])
-        say(f"embed: done, exit {r.returncode}")
+        say(f"embed: done, exit {r.returncode}", bad=r.returncode != 0)
     say("end")
 
 
