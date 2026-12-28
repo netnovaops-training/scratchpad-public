@@ -1,0 +1,24 @@
+/* 12-22 My jobs (jobs.js). Same tokens and card as appts.css. */
+#jobs .ap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-box,16px);padding:14px 16px;margin:0 0 10px}
+#jobs .apwhen{font-size:18px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+#jobs .aptitle{font-size:18px;margin-top:6px}
+#jobs .apmeta{color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+#jobs .apbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:10px}
+#jobs .apbtns .go{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;
+  background:var(--btn);color:var(--ink);border:2px solid var(--btn-edge);border-radius:var(--r-field,12px);font-weight:700;font-size:17px}
+#jobs .jbapply{grid-column:1/-1}
+#jobs .jbmarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-top:10px}
+#jobs .jbmarks .chip{min-height:48px;text-align:center}
+#jobs .jbmarks .chip[aria-pressed=true]{background:var(--bolt);border-color:var(--bolt);color:#fff;font-weight:700}
+#jobs .apdone{margin-top:8px;color:var(--ok);font-weight:700}
+#jobs .jbmore{width:100%;min-height:52px}
+#jobs .jbask{display:grid;gap:10px;margin-top:10px}
+#jobs .jbask label{display:grid;gap:4px;font-weight:700}
+#jobs .jbask input,#jobs .jbask textarea{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-weight:400;padding:10px;border:2px solid var(--line);border-radius:var(--r-field,12px);background:var(--card);color:var(--ink)}
+#jobs .jbask textarea{min-height:140px}
+#jobs .apmore2{margin-top:8px;color:var(--soft)}
+#jobs .apmore2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+#jobs .jbans dt{font-weight:700;color:var(--ink);margin-top:8px}
+#jobs .jbans dd{margin:2px 0 0;overflow-wrap:anywhere}
+#jobs .jbans .chip,#jobs .apmeta .chip{min-height:44px}
+#jobs .apbtns button.go{cursor:pointer;font-family:inherit}

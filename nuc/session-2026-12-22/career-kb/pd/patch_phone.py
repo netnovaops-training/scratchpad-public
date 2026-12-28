@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""patch_phone.py (12-22, Jason: the add-on does not work in the installed app). Phones can't run Chrome add-ons, so My jobs shows the phone's own way: Share a job to Print Dammit, or the "Read this job" bookmark,
+which reads the open page (Indeed too) and fills the form here. A page can fill the form this way but never press the button. Run in ~/print-dammit; safe to run twice."""
+import sys
+from pathlib import Path
+BM = "javascript:(()=>{function%20h(){const%20r=o=>new%20DOMParser().parseFromString(String(o||%22%22).replace(/<(br|%5C/p|%5C/li|%5C/h%5Cd|%5C/div)[%5E>]*>/gi,%60$&%0A%60),%22text/html%22).body.textContent.replace(/[%20%5Ct]+/g,%22%20%22).replace(/%5Cn%5Cs*%5Cn+/g,%60%0A%60).trim(),s=(...o)=>{for(const%20e%20of%20o){const%20p=document.querySelector(e);if(p?.innerText?.trim())return%20p.innerText.trim()}return%22%22};let%20t={title:%22%22,company:%22%22,text:%22%22};for(const%20o%20of%20document.querySelectorAll('script[type=%22application/ld+json%22]'))try{const%20e=JSON.parse(o.textContent),i=(Array.isArray(e)?e:e[%22@graph%22]||[e]).find(u=>u?.[%22@type%22]===%22JobPosting%22);if(i){t={title:r(i.title),company:r(i.hiringOrganization?.name||i.hiringOrganization),text:r(r(i.description).includes(%22<%22)?r(i.description):i.description)};break}}catch{}const%20c=String(getSelection()).trim();let%20l=t.text.length>=300;const%20d=s(%22%23jobDescriptionText%22,%22.jobs-description__content%22,%22.jobs-description%22,%22.show-more-less-html__markup%22,%22[data-automation-id=jobPostingDescription]%22,%22%23content%20.job__description%22,%22[itemprop=description]%22,%22.posting-page%20.content%22),b=c.length>300?c:d||s(%22article%22,%22main%22);l||=d.length>=300||c.length>300,(c.length>300||t.text.length<300)&&(t.text=b||document.body.innerText),t.title||=s(%22[data-testid=jobsearch-JobInfoHeader-title]%22,%22.job-details-jobs-unified-top-card__job-title%22,%22.top-card-layout__title%22,%22[data-automation-id=jobPostingHeader]%22,%22[itemprop=title]%22,%22.posting-headline%20h2%22,%22h1%22),t.company||=s(%22[data-testid=inlineHeader-companyName]%22,%22[data-company-name]%22,%22.job-details-jobs-unified-top-card__company-name%22,%22.topcard__org-name-link%22,%22[itemprop=hiringOrganization]%22,%22.company-name%22)||document.querySelector('meta[property=%22og:site_name%22]')?.content||%22%22;const%20m=(o,e)=>o.replace(/%5Cs*-%20job%20post$/i,%22%22).replace(/%5Cs+/g,%22%20%22).trim().slice(0,e),n=new%20URL(location.href),g=n.searchParams.get(%22jk%22)||n.searchParams.get(%22vjk%22),j=/(%5E|%5C.)indeed%5C.com$/.test(n.hostname)&&g?%60https://www.indeed.com/viewjob?jk=${encodeURIComponent(g)}%60:n.origin+n.pathname+(/linkedin|greenhouse|lever/.test(n.hostname)?%22%22:n.search);return{title:m(t.title,100),company:m(t.company,60),text:t.text.trim().slice(0,12e3),link:j.slice(0,400),sure:l}}const%20a=h();if(!a||a.text.length<300)return%20alert(%22Open%20the%20job%20so%20the%20whole%20description%20shows,%20then%20try%20again.%22);delete%20a.sure,window.open(%22https://msdee.example.com/jason?view=jobs%23job=%22+encodeURIComponent(JSON.stringify(a)),%22_blank%22)})();"
+E = {"static/index.html": [
+ ('<details class="banner jbform">', """<details class="banner jbphone" hidden><summary>&#128241; Make a r&eacute;sum&eacute; from a job site on this phone</summary><p>Chrome add-ons only work on a computer. On this phone, do this instead:</p>
+<ol><li>Open the job in Chrome or the Indeed app.</li><li>Tap <b>Share</b>, then <b>Print Dammit</b>.</li><li>Your r&eacute;sum&eacute; and letter go to Downloads. On the job site tap Upload and pick them.</li></ol>
+<p><b>If it says the site can&rsquo;t be read</b> (Indeed does this), use a bookmark that reads the page. Set it up once:</p>
+<ol><li><button class="chip" type="button" data-bm>Copy the bookmark</button></li><li>In Chrome, tap the three dots, then the star, to save any page. Tap <b>Edit</b>.</li><li>Name it <b>resume</b>. Clear the URL box, paste, and go back.</li><li>On a job page, tap the address bar, type <b>resume</b>, and tap the bookmark with the star. This page opens with the boxes filled in.</li></ol></details>
+<details class="banner jbform">"""), ("/jobs.js?v=pr1222", "/jobs.js?v=ph1222")],
+"static/jobs.js": [
+ ("    if (me !== \"jason\" || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) return;   // Chrome on a phone can't run add-ons", """    const phone = box.querySelector(".jbphone");
+    if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) { phone.hidden = me !== "jason"; return; }   // Chrome on a phone can't run add-ons
+    if (me !== "jason") return;"""),
+ ("  // A job link shared from another app", """  box.querySelector("[data-bm]").onclick = async e => { try { await navigator.clipboard.writeText(BM); e.target.textContent = "\u2713 Copied"; } catch { e.target.textContent = "That did not copy. Tap again."; } };
+  if (location.hash.startsWith("#job=")) {   // from the bookmark: fill the boxes only. Another site could open this address too, so the button stays yours to press
+    let j = null; try { j = JSON.parse(decodeURIComponent(location.hash.slice(5))); } catch {} history.replaceState(null, "", location.pathname + location.search);
+    if (j && typeof j === "object") { toJobs(); fbox.hidden = false; fbox.open = true; for (const [k, n] of [["link", 400], ["title", 100], ["company", 60], ["text", 12000]]) form.elements[k].value = typeof j[k] === "string" && (k !== "link" || /^https:/.test(j[k])) ? j[k].slice(0, n) : ""; fs.textContent = "I read this job. Check the boxes, then tap Make my r\u00e9sum\u00e9 and letter."; setTimeout(() => form.scrollIntoView({block: "start"}), 600); }
+  }
+  // A job link shared from another app"""),
+ ("(() => {\n  const box = document.getElementById(\"jobs\");", "(() => {\n  const BM = " + __import__("json").dumps(BM) + ";\n  const box = document.getElementById(\"jobs\");")]}
+for f, edits in E.items():
+    s = Path(f).read_text(encoding="utf-8")
+    for a, b in edits:
+        if b in s: continue
+        if s.count(a) != 1: sys.exit(f"{f}: found {s.count(a)} times: {a[:60]!r}")
+        s = s.replace(a, b, 1)
+    Path(f).write_text(s, encoding="utf-8")
+print("patched")

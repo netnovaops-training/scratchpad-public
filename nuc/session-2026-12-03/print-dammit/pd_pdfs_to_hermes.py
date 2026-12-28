@@ -47,6 +47,29 @@ def main():
              f"b=${{t%.txt}}; {'' if test else '[ -e $b.hermes ] && continue;'} case $b in selftest-*) {'' if test else 'continue;'} esac; "
              f"echo \"$b $(date -r $b.pdf +%F)\"; done")
     rows = [l.split() for l in ls.stdout.splitlines() if l.strip()]
+    # 12-23 private guard: skip any PDF whose SHA-256 is a private I-9 paper (list kept by pat-pdfs-pull.sh).
+    # Fail closed: if the list can't be read, load nothing this run.
+    priv = ssh("cat ~/pat-pdfs/.private-sha256")
+    if priv.returncode:
+        return print("private list unreadable: nothing loaded")
+    if rows and priv.stdout.strip():
+        sums = ssh("cd ~/pat-pdfs && sha256sum -- " + " ".join(f"{fid}.pdf" for fid, _ in rows)).stdout
+        bad = {l.split()[1].lstrip("*")[:-4] for l in sums.splitlines()
+               if len(l.split()) == 2 and l.split()[0] in set(priv.stdout.split())}
+        if bad:
+            print(f"skipped {len(bad)} private paper(s)")
+        rows = [r for r in rows if r[0] not in bad]
+    # 12-23 review M3: only Mom's own PDFs go into Mom's store. pat-pdfs-pull.sh writes ~/pat-pdfs/.owners
+    # ("<id> <by>" from pat's queue). Fail closed: no owner list, or no owner for a PDF, loads nothing for it.
+    own = ssh("cat ~/pat-pdfs/.owners") if not test else subprocess.CompletedProcess([], 0,
+        "".join(f"{r[0]} Mom\n" for r in rows), "")   # --test: its own selftest files count as Mom's
+    if own.returncode:
+        return print("owner list unreadable: nothing loaded")
+    owners = dict(l.split(None, 1) for l in own.stdout.splitlines() if len(l.split()) == 2)
+    others = [r for r in rows if owners.get(r[0]) != "Mom"]
+    if others:
+        print(f"skipped {len(others)} PDF(s) that are not Mom's")
+    rows = [r for r in rows if owners.get(r[0]) == "Mom"]
     if not rows:
         return print("nothing new")
     docs = []

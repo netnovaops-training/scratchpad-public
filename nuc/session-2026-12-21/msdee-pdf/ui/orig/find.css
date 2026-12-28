@@ -1,0 +1,63 @@
+/* find.css (2026-12-21, ticket 1413): Find my papers. Same colors as index.html (:root there; repeated in find.html).
+   One bold thing: the search box. Everything else stays quiet so Mom's eye goes to the page pictures and the bold
+   phone / address lines. Big type (>= 18px), big targets (>= 48px), no hover-only actions. */
+.find{margin:0 0 18px}
+.find h2,.group h2{font-size:20px;margin:22px 2px 10px;color:var(--ink)}
+.sbox{display:flex;align-items:center;gap:6px;background:#0f1116;border:3px solid var(--bolt);border-radius:16px;padding:4px 6px}
+.sbox input{flex:1;width:auto;min-width:0;border:0;background:none;color:var(--ink);font-size:22px;padding:12px 6px}
+.sbox input:focus{outline:none}
+.sbox:focus-within{box-shadow:0 0 0 4px rgba(255,201,40,.25)}
+.sbox .x{min-width:52px;min-height:52px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font-size:24px;cursor:pointer}
+.sbox .go{min-height:52px}
+.usual{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.usual .chip{display:inline-flex;align-items:center;gap:6px}
+.usual .chip b{font-weight:400}
+.usual .forget{border:0;background:none;color:var(--soft);font-size:18px;padding:0 2px;cursor:pointer}
+.status{color:var(--soft);font-size:16px;margin:10px 2px}
+.results{display:grid;gap:14px;margin-top:12px;grid-template-columns:1fr}
+@media (min-width:720px){.results{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+@media(min-width:760px){.results{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.results{grid-template-columns:1fr 1fr 1fr}}
+.hit{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:14px;padding:12px;text-align:left;color:var(--ink);border:2px solid transparent;font:inherit;cursor:pointer;width:100%}
+.hit:focus-visible{border-color:var(--bolt);outline:none}
+.hit .pic{position:relative;width:100%;max-width:520px;margin:0 auto}
+.hit .pic img{width:100%;height:auto;aspect-ratio:600/776;border-radius:6px;background:#fff;display:block}
+.hit .pic span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.75);color:#fff;font-size:15px;padding:1px 6px;border-radius:6px}
+.hit h3{font-size:18px;margin:0 0 2px;word-break:break-word}
+.hit .when{color:var(--soft);font-size:14px}
+.hit p{margin:6px 0;font-size:16px;color:var(--soft)}
+mark{background:var(--bolt);color:#14161c;border-radius:3px;padding:0 2px}
+.det{list-style:none;margin:6px 0 0;padding:0}
+.det li{font-weight:700;font-size:17px;margin:3px 0;word-break:break-word}
+.det a{color:var(--ink)}
+.why{margin-top:6px;font-size:15px;color:#cfe3ff}
+.like{margin-top:16px}
+.like h3{font-size:17px;margin:0 0 8px;color:var(--soft);font-weight:600}
+.group{transition:opacity .3s ease}
+body.searching .group:not(.find){opacity:0;pointer-events:none;height:0;overflow:hidden;margin:0}
+@media (prefers-reduced-motion:reduce){.group{transition:none}}
+/* viewer */
+#viewer{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+#viewer::backdrop{background:rgba(0,0,0,.7)}
+.vbar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg);padding:10px;border-bottom:1px solid var(--line);z-index:2}
+.vbar h3{flex:1 1 100%;margin:0;font-size:18px;word-break:break-word}
+.vbar button,.vbar a.btn{min-height:52px;padding:0 18px;font-size:18px;font-weight:700;border-radius:12px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.vbar .print{background:var(--ok);color:#06210f}
+.vbar .share,.vbar .back,.vbar a.btn{background:var(--line);color:var(--ink)}
+.vpages{padding:10px;max-width:900px;margin:auto}
+.vpage{margin:0 0 16px}
+.vpage img{width:100%;height:auto;aspect-ratio:1105/1430;background:#fff;border-radius:6px;display:block}
+.vpage .det{background:var(--card);border-radius:10px;padding:8px 12px;margin-top:6px}
+.vpage .num{color:var(--soft);font-size:14px;margin:4px 2px}
+.copies{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:var(--card)}
+.copies button{min-width:56px;min-height:56px;font-size:22px;font-weight:700;border-radius:12px;border:0;background:var(--bolt);color:#14161c;cursor:pointer}
+.came{background:var(--card);border-radius:12px;padding:12px;margin:10px}
+.came .row button{min-height:52px;font-size:18px;padding:0 16px;border-radius:12px;border:0;cursor:pointer}
+.came .yes{background:var(--ok);color:#06210f;font-weight:700}
+.came .no{background:var(--line);color:var(--ink)}
+.came .whats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.came .whats button{background:var(--line);color:var(--ink);min-height:48px;padding:0 14px;border-radius:12px;border:0;font-size:16px;cursor:pointer}
+.setup summary{font-size:18px;color:var(--soft);padding:14px 2px;cursor:pointer;min-height:48px}
+
+/* optimize 12-21: off-screen pages skip layout/paint; sized boxes keep lazy loading lazy (no 0px pile-up) */
+.vpage{content-visibility:auto;contain-intrinsic-size:auto 1500px}

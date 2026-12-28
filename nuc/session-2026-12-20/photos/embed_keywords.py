@@ -13,7 +13,7 @@ tags inside every WebP it makes; this covers the photos that stay as they are:
 Per photo: copy to M:, exiftool writes XMP-dc:Subject + IPTC:Keywords (tags only, -P keeps the file time),
 decoded pixels must be byte-identical before/after, tags read back, then the NAS file is replaced through a
 temp name (same modified time). One row per photo in M:\\photo-convert\\embed-state.csv; re-runs skip done rows.
-Undo: the NAS daily snapshot; or `exiftool -XMP-dc:Subject= -IPTC:Keywords= -P -overwrite_original <file>`.
+Undo: the copy in _originals-holding/embed-backup (this share has no snapshots); or `exiftool -XMP-dc:Subject= -IPTC:Keywords= -P -overwrite_original <file>`.
 Usage: python -I embed_keywords.py --folder Library\\2025\\05 [--limit 50] [--dry-run]
 """
 import argparse, csv, datetime, hashlib, os, re, shutil, subprocess, sys, time
@@ -49,7 +49,13 @@ def done_rows():
     if not os.path.exists(STATE):
         return set()
     with open(STATE, encoding="utf-8", newline="") as f:
-        return {r["rel"] for r in csv.DictReader(f) if r["status"] in ("embedded", "already")}
+        rows = list(csv.DictReader(f))
+    errs = {}
+    for r in rows:
+        if r["status"] == "error":
+            errs[r["rel"]] = errs.get(r["rel"], 0) + 1
+    # 12-21 audit: 139 damaged files were retried every pass (554 error rows); two failures = skipped from now on
+    return {r["rel"] for r in rows if r["status"] in ("embedded", "already")} | {k for k, n in errs.items() if n >= 2}
 
 
 def candidates(folder, done, kept):

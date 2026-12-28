@@ -5,9 +5,12 @@ Reads M:\\photo-convert\\manifest.csv (written by webp_convert.py). For each "co
   - the WebP must still be in Photos with the exact byte size recorded at conversion, else the original is KEPT;
   - only then the original (and its .xmp) in _originals-holding is deleted.
 Each deletion is logged to M:\\photo-convert\\purged.csv. Never touches Photos itself.
+2026-12-21 (Jason: purge only "when everything from the original is complete"): an original is deleted only when
+metadata_reconcile.py's last row for it is complete/fixed. A "fixed" copy was rewritten (metadata copied in), so its
+size no longer matches the conversion record; the reconcile re-read stands in for the size check there.
 Usage: python holding_purge.py [--dry-run] [--days 7]
 """
-import argparse, csv, datetime, os
+import sys, argparse, csv, datetime, os
 
 LIB = r"\\192.168.1.68\home\Photos"
 HOLD = r"\\192.168.1.68\home\_originals-holding\Photos"
@@ -41,8 +44,22 @@ def main():
         if os.path.exists(path):
             rows += [(r, ext, field) for r in csv.DictReader(open(path, encoding="utf-8"))]
     size = 0
+    # 2026-12-21 (Phototag design): keep originals of NSFW-flagged photos (owner review / tamper evidence).
+    # Matched by path without extension, so it holds before (.jpg) and after (.webp) conversion.
+    qf = r"M:\phototag\data\quarantine_paths.txt"
+    if not os.path.exists(qf):
+        sys.exit("quarantine list missing: Phototag writer down? purging nothing")
+    keep = {os.path.splitext(l.split("\t")[0].strip().replace("/", os.sep))[0].lower()
+            for l in open(qf, encoding="utf-8") if l.strip() and not l.startswith("#")}
+    recon = {}
+    rp = os.path.join(WORK, "metadata-reconcile.csv")
+    if os.path.exists(rp):
+        for x in csv.DictReader(open(rp, encoding="utf-8")):
+            recon[x["rel"]] = x["status"]
     for r, ext, field in rows:
         if r["status"] != "converted" or r["rel"] in done:
+            continue
+        if os.path.splitext(r["rel"])[0].lower() in keep:
             continue
         if datetime.datetime.fromisoformat(r["time"]) > cutoff:
             continue
@@ -51,7 +68,9 @@ def main():
             result = "bad-path"
         elif not os.path.exists(orig):
             result = "already-gone"
-        elif not os.path.exists(webp) or os.path.getsize(webp) != int(r[field]):
+        elif recon.get(r["rel"]) not in ("complete", "fixed"):
+            result = "kept-metadata-not-confirmed"
+        elif not os.path.exists(webp) or (recon[r["rel"]] == "complete" and os.path.getsize(webp) != int(r[field])):
             result = "kept-webp-missing-or-changed"
         else:
             size = os.path.getsize(orig)
@@ -61,7 +80,7 @@ def main():
                     os.remove(orig + ".xmp")
             result, freed = "deleted", freed + size
         counts[result] = counts.get(result, 0) + 1
-        if not a.dry_run and result != "kept-webp-missing-or-changed":
+        if not a.dry_run and result not in ("kept-webp-missing-or-changed", "kept-metadata-not-confirmed"):
             w.writerow(dict(time=datetime.datetime.now().isoformat(timespec="seconds"), rel=r["rel"],
                             result=result, freed_bytes=size if result == "deleted" else 0))
     print(datetime.datetime.now().isoformat(timespec="seconds"), counts,

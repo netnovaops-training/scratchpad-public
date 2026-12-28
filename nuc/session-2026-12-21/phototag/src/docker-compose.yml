@@ -1,0 +1,90 @@
+# Phototag (2026-12-21, ticket P2-UI-photos-group-look-alike-people-animal; plan in Claude plans "Phototag")
+# Faces + pets grouped by look-alike; Jason names a few, the rest auto-tag; names are written INTO the files.
+# - Files are the truth (XMP-dc:Subject, IPTC:Keywords, XMP-mwg-rs regions). The SQLite DB is a rebuildable cache.
+# - Synology Photos is optional: it only reads the same files.
+# - indexer mounts the NAS READ-ONLY; only writer mounts it read-write (NAS user photo-tagger; homes/jay/Photos).
+#   (AbyssPhotos is a read-only bind mount on the NAS itself, so it cannot be the write path.)
+# - web has no NAS mount. Reached only through the NUC Caddy SSO gate (tags.example.com) over Tailscale;
+#   published on this PC's tailnet address only; Windows Firewall allows 8560 only from the NUC.
+# Start/stop ONLY with pt-compose.cmd (fills the pass:// values). Never plain docker compose.
+#   pt-compose.cmd build                                      build the image (models baked in)
+#   pt-compose.cmd up -d web writer                           the page + the file writer
+#   pt-compose.cmd run --rm indexer --limit 200 --folder X    index (GPU), then cluster
+x-common: &common
+  image: phototag:latest
+  restart: unless-stopped
+  environment: &env
+    PHOTOTAG_ALLOWED_EMAILS: "user1@example.com,user3@example.com"
+    PHOTOTAG_BACKUP_DAYS: "14"
+    PHOTOTAG_SEED_NAMES: "Jason,Mom,Casey,Roman,EZ,Grandma,Robin Lee"
+  volumes: &vols
+    - phototag_db:/db
+    - M:/phototag/data:/data
+
+services:
+  web:
+    <<: *common
+    build: ./app
+    container_name: phototag-web
+    environment:
+      <<: *env
+      PHOTOTAG_SVC: web
+      PHOTOTAG_KEY: ${PHOTOTAG_KEY}
+    ports:
+      - "100.64.0.13:8560:8560"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  writer:
+    <<: *common
+    container_name: phototag-writer
+    command: ["python", "writer.py"]
+    environment:
+      <<: *env
+      PHOTOTAG_SVC: writer
+    volumes:
+      - phototag_db:/db
+      - M:/phototag/data:/data
+      - nas_photos_rw:/photos
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  indexer:
+    <<: *common
+    container_name: phototag-indexer
+    restart: "no"
+    profiles: [jobs]
+    entrypoint: ["python", "index.py"]
+    environment:
+      <<: *env
+      PHOTOTAG_SVC: indexer
+    volumes:
+      - phototag_db:/db
+      - M:/phototag/data:/data
+      - nas_photos_ro:/photos:ro
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  phototag_db:
+  nas_photos_rw:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.68/homes/jay/Photos"
+      o: "username=photo-tagger,password=${NAS_TAGGER_PASSWORD},vers=3.0,rw,uid=1000,gid=1000,file_mode=0664,dir_mode=0775,iocharset=utf8,nobrl"
+  nas_photos_ro:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//192.168.1.68/homes/jay/Photos"
+      o: "username=photo-tagger,password=${NAS_TAGGER_PASSWORD},vers=3.0,ro,uid=1000,gid=1000,file_mode=0444,dir_mode=0555,iocharset=utf8"

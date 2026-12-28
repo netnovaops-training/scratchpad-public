@@ -3,4 +3,4 @@
 ' Uses Git's bash by full path on purpose: plain "bash" on this PC is WSL (WindowsApps\bash.exe), which
 ' does not have the PC's ssh key for the NUC. The script copy lives in tools\backlog\push-feed-changed.sh;
 ' the live one is in D:\Garden for all\_local-data\pipeline\dash-rust\ (that is the one this runs).
-CreateObject("WScript.Shell").Run """C:\Program Files\Git\bin\bash.exe"" -lc ""sh '/d/Garden for all/_local-data/pipeline/dash-rust/push-feed-changed.sh'""", 0, False
+CreateObject("WScript.Shell").Run """C:\Program Files\Git\bin\bash.exe"" -lc ""sh '/d/Garden for all/_local-data/pipeline/dash-rust/push-feed-changed.sh'""", 0, True
