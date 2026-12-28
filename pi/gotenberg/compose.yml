@@ -1,0 +1,53 @@
+# Gotenberg on the Pi 5 (T1146, 2026-11-30): the one document-to-PDF service. Word/Excel/PowerPoint/ODF via
+# LibreOffice, HTML/Markdown via Chromium. Free, offline, no key. Same major version and flags as the NUC's.
+# Loopback only (no new open port): callers use ~/bin/topdf on the Pi, or ssh from the PC/NUC (topdf.ps1).
+# Memory capped: the Pi has 3.9 GB and runs 15 other containers.
+# OUTCOME: test results in T1146's Review line (TODO-ALL.md on the NUC).
+services:
+  gotenberg:
+    # 2026-12-24 (P1-SEC-pi-critical-images-uptime-kuma-1): kev-layer/ build = :8 + apt upgrade (chromium .159, KEV fix).
+    # Trivy on the NUC: CRITICAL 7 -> 1, HIGH 1229 -> 154. Rollback: image gotenberg/gotenberg:before-20261224.
+    image: kev-patch/gotenberg:2026-12-24
+    container_name: gotenberg
+    restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+      - --api-timeout=180s
+      - --libreoffice-restart-after=10
+    ports:
+      - "127.0.0.1:3005:3000"
+    mem_limit: 1200m
+    cpus: 2
+    pids_limit: 512
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  # 2026-12-08: ticket PDFs in the Tickets app look (NUC learning-src/print_pdf.py -> ~/print-assets/pi_print.sh).
+  # A SEPARATE instance because the page draws itself with JavaScript; the main one above keeps JS off for the
+  # studio Markdown. Chromium only (LibreOffice routes off), loopback only, and it may load nothing but the
+  # uploaded files and the two Google Fonts hosts.
+  gotenberg-print:
+    # 2026-12-24 (P1-SEC-pi-critical-images-uptime-kuma-1): kev-layer/ build = :8 + apt upgrade (chromium .159, KEV fix).
+    # Trivy on the NUC: CRITICAL 7 -> 1, HIGH 1229 -> 154. Rollback: image gotenberg/gotenberg:before-20261224.
+    image: kev-patch/gotenberg:2026-12-24
+    container_name: gotenberg-print
+    restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=false
+      - --chromium-allow-list=^(file:///tmp/.*|https://fonts[.](googleapis|gstatic)[.]com(:443)?(/.*)?)$$
+      - --libreoffice-disable-routes=true
+      - --api-timeout=180s
+    ports:
+      - "127.0.0.1:3006:3000"
+    mem_limit: 700m
+    cpus: 2
+    pids_limit: 512
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

@@ -1,0 +1,43 @@
+# drive-filter.txt: what the universal save leaves out (rclone --filter-from). Written 2026-12-21.
+# Jason: current code + files only; no history (Gitea has it), no caches or build output (they rebuild).
+- .git/**
+- node_modules/**
+- target/**
+- .venv/**
+- venv/**
+- __pycache__/**
+- *.pyc
+- .gradle/**
+- app/build/**
+- .cxx/**
+- .kotlin/**
+- .idea/**
+- .cache/**
+- .pytest_cache/**
+- .ruff_cache/**
+- .mypy_cache/**
+- .next/**
+- dist/**
+- *_cache/**
+- .Trash-*/**
+- Thumbs.db
+- .DS_Store
+- *.mmdb
+- *.mmdb.prev
+# archived copies (Jason 12-21: Drive keeps only the current version)
+- *.old-*/**
+- *.old-*
+- *.before-*
+- *.before-*/**
+- *.bak
+- *.bak-*
+- archive/**
+- _archive/**
+- target-*/**
+- cargo-tgt-*/**
+- *-target/**
+- tmp/**
+# personal documents (Budget, Family, health PDFs; D:\ai-stack\All-Documents behind a link in jasons-site). Not code, site,
+# pictures, audio or config (Jason's 12-21 scope); Kopia already backs it up. Autopilot default 2026-12-21, ticket
+# P1-BAK-universal-save-google-drive-one-command; delete this line to upload it again.
+- /All-Documents/**

@@ -12,7 +12,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 WORK = r"M:\photo-convert"
 TICKET = "P2-OPS-photos-convert-nas-photos-webp-videos"
-KIND = {"photos": ("webp_convert.py", 1000), "videos": ("video_h264.py", 200)}
+# 12-23: photos run 4 PC workers + the laptop lane (100 MB series, ramps up); 5,000 a batch so the library walk
+# (minutes over SMB) happens less often. Extra args per kind:
+KIND = {"photos": ("webp_convert.py", 5000), "videos": ("video_h264.py", 200)}
+EXTRA = {"photos": ["--workers", "4", "--laptop", "--batch-mb", "100"], "videos": []}
 
 
 def last_json(path):
@@ -44,17 +47,26 @@ def main():
         while last_json(wait_for) is None:
             time.sleep(60)
     total_conv = total_saved = 0.0
-    n = 0
+    n = crashes = 0
     while True:
         n += 1
         log = os.path.join(WORK, f"run-all-{kind}-{n:03}.log")
         with open(log, "w", encoding="utf-8") as f:
-            subprocess.run([PY, "-I", os.path.join(HERE, script), "--limit", str(size)], stdout=f, stderr=subprocess.STDOUT)
+            subprocess.run([PY, "-I", os.path.join(HERE, script), "--limit", str(size), *EXTRA[kind]], stdout=f, stderr=subprocess.STDOUT)
         res = last_json(log) or {}
         total_conv += res.get("converted", 0)
         total_saved += res.get("saved_gb", 0)
         line = f"{time.strftime('%F %T')} {kind} batch {n}: {json.dumps(res)} running total {int(total_conv)} converted, {total_saved:.2f} GB saved"
         open(os.path.join(WORK, f"run-all-{kind}.log"), "a", encoding="utf-8").write(line + "\n")
+        if not res:   # 12-23: no summary line = the batch crashed (a Japanese file name broke the print); not "done"
+            crashes += 1
+            if crashes <= 3:
+                note(f"{kind} batch {n} crashed (no summary), retry {crashes}/3 in 2 min; see {log}")
+                time.sleep(120)
+                continue
+            note(f"{kind} STOPPED: 3 crashed batches in a row; see {log}")
+            break
+        crashes = 0
         if res.get("looked_at", 0):
             note(f"{kind} batch {n}: {res.get('converted')} converted, {res.get('saved_gb')} GB saved (run total {int(total_conv)}, {total_saved:.2f} GB)")
             continue

@@ -121,37 +121,9 @@ if ! tailscale status >/dev/null 2>&1; then
 fi
 tailscale ip -4 | head -1 | sed 's/^/Tailscale IP: /'
 
-echo "== 5b Dynamic DNS: msdee.ddns.net follows Mom's home IP (No-IP via ddclient)"
-# Jason 12-03: her Spectrum IP changes, so No-IP keeps msdee.ddns.net pointed at it. This ONLY updates the name;
-# it opens nothing (no router port forward). Use a No-IP "DDNS Key" (No-IP site -> Dynamic DNS -> DDNS Keys),
-# not the account password. Asked here with hidden input, stored root-only (600) in /etc/ddclient.conf.
-DDNS_HOST="msdee.ddns.net"
-if ! grep -q "$DDNS_HOST" /etc/ddclient.conf 2>/dev/null; then
-  apt-get -y install ddclient
-  read -rp  "No-IP DDNS Key username (Enter to skip): " NOIP_USER
-  if [ -n "$NOIP_USER" ]; then
-    read -rsp "No-IP DDNS Key password (hidden): " NOIP_PASS; echo
-    umask 077
-    cat > /etc/ddclient.conf <<CONF
-daemon=300
-ssl=yes
-use=web, web=https://api.ipify.org/
-protocol=dyndns2
-server=dynupdate.no-ip.com
-login=$NOIP_USER
-password='$NOIP_PASS'
-$DDNS_HOST
-CONF
-    unset NOIP_PASS
-    chmod 600 /etc/ddclient.conf
-    systemctl enable ddclient >/dev/null 2>&1 || true
-    systemctl restart ddclient && sleep 5
-    ddclient -query 2>/dev/null | tail -2 || true
-    echo "$DDNS_HOST now resolves to: $(getent hosts $DDNS_HOST | awk '{print $1}')"
-  else
-    echo "skipped DDNS (run the script again later to add it)"
-  fi
-fi
+echo "== 5b Dynamic DNS: done by pat-extras-setup.sh (pat-ddns), run it after this script"
+# 2026-12-22: the ddclient step that stood here pointed msdee.ddns.net at her public home IP. The ticket
+# (P1-OPS-ms-pat-pi-ssh-850-tailscale) wants her Tailscale IP, so two updaters would have fought over the name.
 
 echo "== 6/6 Firewall + key-only SSH"
 ufw --force reset >/dev/null
@@ -160,16 +132,20 @@ ufw default allow outgoing
 ufw allow in on tailscale0                       # Jason: SSH + CUPS admin, from anywhere, over Tailscale only
 for net in 192.168.1.0/16 10.0.0.0/8 172.16.0.0/12; do
   ufw allow from "$net" to any port 631 proto tcp  # printing from devices on Mom's home network
-  ufw allow from "$net" to any port 22 proto tcp   # SSH on the home network (key only) for setup/rescue
 done
 ufw allow 5353/udp                               # AirPrint/Bonjour discovery (local network only by nature)
 ufw --force enable
+# 2026-12-22: SSH on 850 only, over Tailscale only (same file pat-extras-setup.sh writes). Before this, re-running
+# this script opened port 22 to her home network again.
+printf 'Port 850\n' > /etc/ssh/sshd_config.d/05-port.conf
 cat > /etc/ssh/sshd_config.d/10-keys-only.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 EOF
-systemctl reload ssh || systemctl reload sshd
+sshd -t
+systemctl daemon-reload
+systemctl restart ssh.socket 2>/dev/null || systemctl restart ssh   # the socket owns the port on Ubuntu 24.04
 
 echo
 echo "DONE. Next (on the PC): Tailscale admin -> Machines -> $HOST -> ... -> Disable key expiry."

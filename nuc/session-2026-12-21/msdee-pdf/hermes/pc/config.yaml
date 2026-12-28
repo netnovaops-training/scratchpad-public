@@ -1,0 +1,32 @@
+# Hermes Agent (upstream Nous v1.0.8) - Mom's profile, 12-21, ticket P2-OPS-hermes-agent-v1-0-8-beside (1419).
+# Used ONLY by hermes-bridge (Print Dammit "Ask about my papers" + "why this matches" notes). Beside the old Hermes;
+# nothing is switched over. No published port: the API server listens inside the compose network only.
+# Privacy: model "mama" = local gemma on the PC GPU through LiteLLM (private tier); Mom's papers never leave the house.
+# Tools: memory only (built-in notes + Mom's MemoryStore facts over hermes-memory-mcp with HER token). No terminal,
+# file, browser, web, code or delegation tools: a question from Mom's page can only read/write her own memories.
+model:
+  default: "mama-agent"   # gemma4:12b at 64K (Hermes Agent minimum); see litellm/config.yaml
+  provider: "custom"
+  base_url: "http://litellm:4000/v1"
+  api_key: "${LITELLM_MASTER_KEY}"
+  context_length: 65536
+
+platform_toolsets:
+  api_server: [memory]
+
+platforms:
+  api_server:
+    enabled: true
+    host: "0.0.0.0"   # container-internal; the compose file publishes NO port
+    port: 8642
+
+mcp_servers:
+  memory:
+    url: "http://hermes-memory-mcp:8650/mcp"
+    headers:
+      Authorization: "Bearer ${HERMES_MEM_TOKEN_MOM}"
+    timeout: 30
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true

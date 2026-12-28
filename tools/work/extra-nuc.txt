@@ -1,0 +1,23 @@
+# ~/.config/work/extra (NUC) - live folders outside ~/projects that `work sync` uploads to Drive (encrypted),
+# as wcrypt:nuc/folders/<name>. Format: name /absolute/path. Same filter as projects (drive-filter.txt + filter-extra).
+# Written 2026-12-21 by autopilot, ticket P1-BAK-universal-save-google-drive-one-command step 3 (gap list in its history).
+# Left out on purpose: backups, build, deps-job, documents, drive, export-staging, music-*, sandbox, shrink,
+# sprite-recut, oneoff, reboot-hold (data, music or one-offs); va-search (document copies + 48 MB index = data);
+# security-scan/<date> (scan output, rebuilds).
+learning-src /home/user/learning-src
+bin /home/user/bin
+money-autopilot /home/user/money-autopilot
+team-mcp /home/user/team-mcp
+tickets-src /home/user/tickets-src
+todo-deploy /home/user/todo-deploy
+weather-validation-src /home/user/weather-validation-src
+litellm-gw-tools /home/user/litellm-gw-tools
+mcp-memory /home/user/mcp-memory
+hwmon /home/user/hwmon
+config-export /home/user/config-export
+scratchpad-src /home/user/scratchpad-src
+yt-list /home/user/yt-list
+scheduled /home/user/scheduled
+security-scan-tools /home/user/security-scan/tools
+email-outbox /home/user/email-outbox
+work-config /home/user/.config/work
